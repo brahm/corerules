@@ -28,10 +28,10 @@ with their reasons, and the F, B, K and X catalogues go on there.
 
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
-| D-052 | 2026-12-09 | The roadmap writes the work done before the kit as phases P1 to P4 (Linux 1.0, confirming 1.0, Windows 11, macOS), each done, and step 4 as P5, in progress. What is left of P5 is estimated at 10 to 40 working days, 20 likely, as a placeholder until the owner lists the next features. | Current (assumed, not contested) |
+| D-053 | 2026-12-09 | Development is paused. Phase P5 closes with what 1.2.0 shipped (Import Add-ons and the add-ons `.zip`); the rest of step 4 (PL-009 to PL-012) and the audits B-001 and B-002 move to P6, which has no plan and no estimate until Wagner Brahm resumes development and plans it again. | Current |
 | D-051 | 2026-12-09 | main is protected once the owner runs the kit's GitHub step: it changes only through pull requests whose checks pass. The release (v* tags) and add-ons (addons tag) workflows push no commits to main, so they are not affected. | Current |
-| D-050 | 2026-12-09 | The kit's workflows keep their names (checks.yml, review.yml) beside ci.yml, pages.yml, release.yml and addons.yml; the Rust build, lint and tests stay in ci.yml and are run locally by scripts/check-all.sh. | Current (assumed, not contested) |
-| D-049 | 2026-12-09 | REUSE.toml keeps MIT for the project's own files and marks the third-party material apart: the box art and the screenshots of the original program (fair use, owned by Wizards of the Coast), and the Community Add-ons Collection (each add-on belongs to its author). | Current (assumed, not contested) |
+| D-050 | 2026-12-09 | The kit's workflows keep their names (checks.yml, review.yml) beside ci.yml, pages.yml, release.yml and addons.yml; the Rust build, lint and tests stay in ci.yml and are run locally by scripts/check-all.sh. Confirmed by Wagner Brahm. | Current |
+| D-049 | 2026-12-09 | REUSE.toml keeps MIT for the project's own files and marks the third-party material apart: the box art and the screenshots of the original program, owned by Wizards of the Coast and used as fair use, and the Community Add-ons Collection (each add-on belongs to its author). Everything else, the logo included, was made for the project or is in the public domain. Confirmed by Wagner Brahm. | Current |
 | D-048 | 2026-12-09 | The progress dashboard is published by the Landing page workflow (pages.yml) at /dashboard/ of the website, beside the site and the Flatpak repository; the kit's separate dashboard workflow is not used, since two workflows deploying GitHub Pages would replace each other's site. | Current |
 | D-047 | 2026-12-09 | Decisions from here on are D-nnn rows of this page. The ids used before the kit (S, P, F, B, K, X) stay valid where they are cited: the S and P decisions are copied here, each naming its old id, and the catalogues of features and behaviour keep their own tables below. | Current |
 | D-046 | 2026-12-09 | The project adopts Project Kit 1.23.3 for Claude only: its rules (AGENTS.md), skills, checks, records and automatic review. The other agents' folders are not installed. | Current |
@@ -82,6 +82,7 @@ with their reasons, and the F, B, K and X catalogues go on there.
 
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
+| D-052 | 2026-12-09 | The roadmap writes the work done before the kit as phases P1 to P4 (Linux 1.0, confirming 1.0, Windows 11, macOS), each done, and step 4 as P5, in progress. What is left of P5 is estimated at 10 to 40 working days, 20 likely, as a placeholder until the owner lists the next features. | Replaced by D-053 |
 | D-026 | 2026-10-24 | The add-ons AppImage is also published as the file itself on GitHub Packages, in its Maven registry (`io.github.brahm:corerules-community-addons`), since GitHub Packages has no registry for plain files; the OCI artifact on ghcr.io and the addons release stay, the release being the direct download link. (was P14) | Replaced by D-045 |
 | D-023 | 2026-10-24 | Windows and macOS builds come after the Flathub publication; until then the backend stays free of GTK. Replaced by P15. (was P11) | Replaced by D-027 |
 | D-022 | 2026-10-24 | Flathub publication waits until 1.0 is confirmed stable. Replaced by P15. (was P10) | Replaced by D-027 |

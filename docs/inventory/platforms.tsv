@@ -9,9 +9,9 @@ PL-005	Windows	Windows 11 app in WinUI 3 over the same backend, every screen por
 PL-006	Windows	Every action declared once in cr-app; a test fails when the apps differ	In	Done	-	P3	PR #99 (P23), crates/cr-app/tests/parity.rs
 PL-007	macOS	macOS app in SwiftUI over UniFFI, Apple Silicon, .dmg on the release	In	Done	-	P4	1.1.0; P27 to P30
 PL-008	Release	One v* tag builds, tests and publishes Linux, Windows and macOS	In	Done	-	P4	S14
-PL-009	Independence	Improvements that keep compatibility with the original's files	In	Missing	-	P5	Step 4.1; the list of features waits for the owner
-PL-010	Independence	The app's own data, in files of its own beside the original's	In	Missing	-	P5	Step 4.2
-PL-011	Independence	Rules content without the discs	In	Missing	-	P5	Step 4.3; open question: the source of the content
-PL-012	Independence	Leaving the original's formats, with an export to them kept	In	Missing	-	P5	Step 4.4, only when nothing depends on them
+PL-009	Independence	Improvements that keep compatibility with the original's files	In	Missing	-	P6	Step 4.1; the list of features waits for the owner
+PL-010	Independence	The app's own data, in files of its own beside the original's	In	Missing	-	P6	Step 4.2
+PL-011	Independence	Rules content without the discs	In	Missing	-	P6	Step 4.3; open question: the source of the content
+PL-012	Independence	Leaving the original's formats, with an export to them kept	In	Missing	-	P6	Step 4.4, only when nothing depends on them
 PL-013	Out of scope	The original's animations, sounds, animated assistant and TSR web links	Out: left out of the parity audit, the pages no longer exist	Missing	-	-	X5
 PL-014	Out of scope	Windows-only User Options and the Options › Interface and Updates pages	Out: they configure Windows-only behaviour	Missing	-	-	X6

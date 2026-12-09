@@ -62,12 +62,12 @@ the time they took. The sections below tell each one in full.
 | **P2** Confirm 1.0 is stable | Real-user fixes in 1.0.0-rc2, 1.0.0 and the signed Flatpak repository ([step 1](#step-1-confirm-that-10-is-stable-done)) | 2 | 2 |
 | **P3** Windows 11 | The WinUI 3 app on the Microsoft Store, released as 1.0.1 ([step 2](#step-2-windows-11-done)) | 2 | 3 |
 | **P4** macOS | The SwiftUI app for Apple Silicon, released as 1.1.0 ([step 3](#step-3-macos-done)) | 2 | 2 |
-| **P5** New features and independence | Import Add-ons (1.2.0), then the features Wagner Brahm chooses and the road away from the original's files ([step 4](#step-4-new-features-and-independence-from-the-original-in-progress)) | 6 | 20 |
+| **P5** Import Add-ons | The first release of step 4: Import Add-ons and the Community Add-ons Collection as a `.zip`, in 1.2.0 ([step 4](#step-4-new-features-and-independence-from-the-original-paused)) | 2 | 1 |
+| **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits | 4 | Paused |
 
-**Estimate: about 43 working days** for the whole plan, between 33 and
-63: the 23 that P1 to P4 took, and 20 for P5, between 10 and 40. The P5
-part is a placeholder until Wagner Brahm lists the features of the next
-releases, and P5 corrects it when they are planned (decision D-052).
+**Estimate: 24 working days**, the time P1 to P5 took. P6 has no
+estimate while development is paused; it gets one when it is planned
+(decision D-053).
 
 ## How a phase runs
 
@@ -689,7 +689,7 @@ The phases run in order:
 
 Done on 2026-10-29 with 1.1.0.
 
-### Step 4: new features, and independence from the original (in progress)
+### Step 4: new features, and independence from the original (paused)
 
 From 1.0 on, the app improves on the original and moves away from it step
 by step, until it no longer needs the original's files to work
@@ -712,8 +712,10 @@ starts, from Wagner Brahm's ideas and the users' requests; this is the direction
    on them, and with an export to the original's formats kept for as long
    as users ask for it.
 
-Needs Wagner Brahm: the list of features for each release, and how far
-independence goes (step 4.3).
+Paused on 2026-12-09: Wagner Brahm is not developing the app for now,
+and will plan the rest of this step again when development resumes
+(decision D-053). Needs Wagner Brahm then: the list of features for each
+release, and how far independence goes (step 4.3).
 
 Released so far:
 
@@ -725,4 +727,4 @@ Released so far:
 ## Decisions pending
 
 - The first features after 1.0, and the source of rules content without
-  the discs (step 4, inventory rows PL-009 to PL-012).
+  the discs (step 4, inventory rows PL-009 to PL-012), when development resumes.

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 id	date	item	rows	task_set	reason	from_phase	to_phase	status	closed_by
-B-001	2026-12-09	The ponytail-audit of the whole repository that adopting the kit asks for	-	Adopting Project Kit	A pass over about 175,000 lines of Rust and Swift is a task of its own; the adoption only installs and fits the kit	P5	P5	open	-
-B-002	2026-12-09	The standard security-audit of the whole repository that adopting the kit asks for, recorded in docs/security	-	Adopting Project Kit	Same as B-001: its own task, with its findings fixed in their own pull requests	P5	P5	open	-
+B-001	2026-12-09	The ponytail-audit of the whole repository that adopting the kit asks for	-	Adopting Project Kit	A pass over about 175,000 lines of Rust and Swift is a task of its own; the adoption only installs and fits the kit	P5	P6	open	-
+B-002	2026-12-09	The standard security-audit of the whole repository that adopting the kit asks for, recorded in docs/security	-	Adopting Project Kit	Same as B-001: its own task, with its findings fixed in their own pull requests	P5	P6	open	-

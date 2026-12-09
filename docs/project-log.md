@@ -49,7 +49,9 @@ locked in its formats.
 - The work done so far written as phases P1 to P4, step 4 as P5, and an
   inventory of 48 rows in four tracks (D-052).
 - Left undone: the ponytail and security audits of the whole repository
-  that adoption asks for, moved to P5 (B-001, B-002).
+  that adoption asks for (B-001, B-002), now in P6.
+- Development paused (D-053): P5 closed with 1.2.0, and P6 holds the rest
+  of step 4 and the two audits, unplanned until development resumes.
 
 ### 2026-10-09 to 2026-10-30: from the first plan to 1.2.0
 
@@ -98,9 +100,24 @@ repository with the dashboard alone, and the other way round.
 workflows beside the project's (D-050), and the phases and estimate of
 the roadmap (D-052).
 
-**Why.** The kit needs each of them and the owner had not said; each is
-`Current (assumed, not contested)` until Wagner Brahm confirms or
-changes it.
+**Why.** The kit needs each of them and the owner had not said, so each
+was first recorded as `Current (assumed, not contested)`.
+
+**What followed.** The same day Wagner Brahm confirmed D-049 ("the
+third-party art is used as fair use; the rest is original, made for the
+project, or in the public domain") and D-050. D-052 was replaced by D-053
+the same day.
+
+### D-053: development paused (2026-12-09)
+
+**Decision.** P5 closes with 1.2.0; what is left of step 4 waits in P6,
+with no plan and no estimate.
+
+**Why.** In Wagner Brahm's words: "I will not continue development for
+now; suspend P5. When I resume development I will restart the planning."
+
+**Consequences.** The dashboard shows no phase in progress and no
+forecast beyond the work done.
 
 ## What changed direction, and what it cost
 
@@ -110,9 +127,9 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 
 ## Where the project stands, and what comes next
 
-On 2026-12-09: 1.2.0 is the latest release, on the three systems. P5 is in
-progress and waits for Wagner Brahm's list of the next features and an
-answer on the source of rules content without the discs.
+On 2026-12-09: 1.2.0 is the latest release, on the three systems.
+Development is paused (D-053); the rest of step 4 waits in P6 until
+Wagner Brahm resumes it and plans it again.
 
 ## Keeping this log
 
