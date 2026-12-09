@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-License-Identifier: MIT
+key	value	source
+baseline_date	2026-12-09	docs/roadmap.md, the day the plan was written
+days_low	10	docs/roadmap.md
+days_likely	12	docs/roadmap.md
+days_high	18	docs/roadmap.md

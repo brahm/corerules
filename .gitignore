@@ -5,3 +5,13 @@
 /original/
 /dist
 /smoke.png
+
+# Added by the agent project kit
+/_site/
+__pycache__/
+/.review/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+graphify-out/

@@ -1,0 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-License-Identifier: MIT
+id	date	item	rows	task_set	reason	from_phase	to_phase	status	closed_by
+B-001	2026-12-09	Example: write the reference case of F-002	F-002	Planning	Example row; delete it once the project has a real one	P0	P1	open	-

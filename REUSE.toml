@@ -1,0 +1,45 @@
+version = 1
+
+# Default for every file without an SPDX header of its own. Change the
+# licence to the project's. The last matching table wins, so put the
+# exceptions (libraries under another licence, fonts, third-party assets)
+# below this one, each with its own copyright and licence.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Core Rules contributors"
+SPDX-License-Identifier = "MIT"
+
+# The review, audit and shortcut skills adapt ponytail by Dietrich Gebert.
+[[annotations]]
+path = ".claude/skills/ponytail-*/**"
+SPDX-FileCopyrightText = "2026 DietrichGebert, 2026 Core Rules contributors"
+SPDX-License-Identifier = "MIT"
+
+# The code review skill adapts open-code-review by Alibaba.
+[[annotations]]
+path = ".claude/skills/open-code-review/**"
+SPDX-FileCopyrightText = "2026 alibaba/open-code-review Contributors, 2026 Core Rules contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "LICENSES/Apache-2.0.txt"
+SPDX-FileCopyrightText = "Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The security skills adapt security-audit by Cloudflare, Inc.
+[[annotations]]
+path = [".claude/skills/security-audit/**", ".claude/skills/security-review/**"]
+SPDX-FileCopyrightText = "2025-2026 Cloudflare, Inc., 2026 Core Rules contributors"
+SPDX-License-Identifier = "MIT"
+
+# The writing pass adapts humanizer by Siqi Chen.
+[[annotations]]
+path = ".claude/skills/humanizer/**"
+SPDX-FileCopyrightText = "2025 Siqi Chen, 2026 Core Rules contributors"
+SPDX-License-Identifier = "MIT"
+
+# The interview, prototype, diagnosis and setup wizard skills adapt mattpocock/skills by Matt Pocock.
+[[annotations]]
+path = [".claude/skills/interview-owner/**", ".claude/skills/build-prototype/**", ".claude/skills/diagnose-bug/**", ".claude/skills/write-setup-wizard/**"]
+SPDX-FileCopyrightText = "2026 Matt Pocock, 2026 Core Rules contributors"
+SPDX-License-Identifier = "MIT"

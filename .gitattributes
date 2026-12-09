@@ -3,3 +3,17 @@
 * text=auto eol=lf
 # The add-on lists keep the CRLF line ends they were published with.
 addons/*.csv -text
+
+# Added by the agent project kit
+HISTORY.md merge=union
+docs/project-log.md merge=union
+docs/decisions.md merge=union
+docs/lessons.md merge=union
+docs/backlog/deferred.tsv merge=union
+docs/inventory/*.tsv merge=union
+docs/security/*.tsv merge=union
+docs/dashboard/history.tsv merge=union
+docs/dashboard/changes.tsv merge=union
+docs/dashboard/scope.tsv merge=union
+docs/dashboard/sessions.tsv merge=union
+docs/dashboard/reviews.tsv merge=union
