@@ -644,9 +644,9 @@ impl<'a> Gen<'a> {
     fn pick_kit(&mut self) {
         let mut low = 100_000;
         for k in &self.classes {
-            for i in 0..6 {
-                if k.v(0x34 + 4 * i as u32) != 0 && self.ab[i] < low {
-                    low = self.ab[i];
+            for (i, &a) in self.ab.iter().enumerate().take(6) {
+                if k.v(0x34 + 4 * i as u32) != 0 && a < low {
+                    low = a;
                 }
             }
         }

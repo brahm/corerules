@@ -18,6 +18,7 @@ on top.
 * Added: The project follows Project Kit: rules for coding agents, the
   backlog, the inventory, the progress dashboard on the website, and an
   automatic review of each pull request.
+* Fixed: Two loops that the clippy of Rust 1.100 refuses (`needless_range_loop`). (#144)
 
 ## Changes in 1.2.0 (2026-10-30)
 
