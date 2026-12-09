@@ -78,9 +78,9 @@ fn adding_experience_matches_the_original() {
         assert_eq!(lirael.data.unknown_0x1778[0], after.data.unknown_0x1778[0]);
         assert_eq!(levels(&rules, &lirael), [3, 3]);
         // Rolls above level 1 are already divided between the two classes.
-        for g in 0..2 {
-            for l in 1..3 {
-                assert!((1..=5).contains(&lirael.data.unknown_0xc60[g][l]));
+        for rolls in &lirael.data.unknown_0xc60[..2] {
+            for roll in &rolls[1..3] {
+                assert!((1..=5).contains(roll));
             }
         }
 

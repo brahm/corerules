@@ -1,0 +1,59 @@
+{
+  "rules": [
+    {
+      "path": "**",
+      "rule": "Apply also the checklist of docs/review.md (bug, risk, scale, missing test, speed, lean) and the decisions of docs/decisions.md. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-formats/**",
+      "rule": "A reader or writer of a file of the original must match docs/formats and write the same bytes the original writes; any difference needs a decision of docs/decisions.md and a test against a fixture. Untrusted input: a damaged or hostile file must give an error, never a panic, an out-of-bounds read or an unbounded allocation.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-store/**",
+      "rule": "No GTK, WinUI or Swift dependency here (docs/architecture.md). Every write of user data keeps a .bak copy of the file it replaces. Text shown to the user is wrapped for translation.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-app/**",
+      "rule": "No GTK, WinUI or Swift dependency here (docs/architecture.md). Every write of user data keeps a .bak copy of the file it replaces. Text shown to the user is wrapped for translation.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-gtk/**",
+      "rule": "An interface only draws and calls the backend: a rule of the game or a reading of data here belongs in cr-app or the backend. Actions come from cr_app::action, and a new one reaches the three apps or is listed as not yet ported.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-win/**",
+      "rule": "An interface only draws and calls the backend: a rule of the game or a reading of data here belongs in cr-app or the backend. Actions come from cr_app::action, and a new one reaches the three apps or is listed as not yet ported.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-mac-ffi/**",
+      "rule": "An interface only draws and calls the backend: a rule of the game or a reading of data here belongs in cr-app or the backend. Actions come from cr_app::action, and a new one reaches the three apps or is listed as not yet ported.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "macos/**",
+      "rule": "Swift only draws; every rule stays in Rust behind cr-mac-ffi (decision D-041).",
+      "merge_system_rule": true
+    },
+    {
+      "path": "crates/cr-i18n/po/**",
+      "rule": "Every entry translated in all six catalogues; the approved pt-BR terms of decision F4 kept.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "packaging/**",
+      "rule": "No secret printed or written to a file that is uploaded; signing keys only from secrets. A change to pages.yml keeps the website, the Flatpak repository and the dashboard in the one Pages deployment (D-048).",
+      "merge_system_rule": true
+    },
+    {
+      "path": ".github/workflows/**",
+      "rule": "No secret printed or written to a file that is uploaded; signing keys only from secrets. A change to pages.yml keeps the website, the Flatpak repository and the dashboard in the one Pages deployment (D-048).",
+      "merge_system_rule": true
+    }
+  ]
+}

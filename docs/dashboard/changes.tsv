@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+date	kind	id	from	to
+2026-12-09	phase	P5	in-progress	done
+2026-12-09	phase	P6	new	not-started

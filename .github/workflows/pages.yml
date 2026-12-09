@@ -10,6 +10,15 @@ on:
       - "addons/icon.png"
       - "packaging/flatpak/repo.sh"
       - ".github/workflows/pages.yml"
+      # The progress dashboard (decision D-048).
+      - "docs/goals.md"
+      - "docs/inventory/**"
+      - "docs/roadmap.md"
+      - "docs/backlog/**"
+      - "docs/decisions.md"
+      - "docs/dashboard/**"
+      - "docs/security/**"
+      - "scripts/dashboard.py"
   pull_request:
     paths:
       - "site/**"
@@ -21,6 +30,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -32,6 +42,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 site/build.py _site
+      # The progress dashboard goes in the same site, at /dashboard/: a
+      # second workflow deploying Pages would replace this one's site
+      # (decision D-048).
+      - name: Progress dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/dashboard.py --out _site/dashboard/index.html
       - run: sudo apt-get update && sudo apt-get install -y flatpak ostree
       # The Flatpak repository is signed with the key in the
       # FLATPAK_GPG_PRIVATE_KEY secret. A pull request without the secret

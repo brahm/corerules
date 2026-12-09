@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+key	value	source
+baseline_date	2026-10-09	docs/roadmap.md, the day the first plan was written
+days_low	24	docs/roadmap.md
+days_likely	24	docs/roadmap.md
+days_high	24	docs/roadmap.md

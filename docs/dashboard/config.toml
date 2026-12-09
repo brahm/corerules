@@ -1,0 +1,18 @@
+# Settings of scripts/dashboard.py. Everything else on the page is read
+# from the repository.
+
+title = "Core Rules dashboard"
+target = "a paridade com o AD&D Core Rules 2.0 Expansion"      # shown as "N of M items of <target>"
+repo = "brahm/corerules"                            # owner/name on GitHub, or "" for none
+site = "https://brahm.github.io/corerules/"                                  # link in the footer, or ""
+timezone = "America/Sao_Paulo"
+language = "pt-BR"              # "en" or "pt-BR"; add others in LABELS
+web_fonts = true                             # Figtree and JetBrains Mono from Google Fonts; false uses the fonts of the system
+show_cost = true                             # what the agent's tokens would cost at API prices; false hides it
+
+# One file of docs/inventory per track: file stem = label on the page.
+[tracks]
+characters = "Personagens"
+toolkit = "Ferramentas do Mestre"
+data = "Dados, editores e pacotes"
+platforms = "Plataformas e independência"

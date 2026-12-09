@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+id	area	item	scope	status	review	phase	note
+PL-001	Linux	GTK 4 and libadwaita app; .deb, .rpm, pacman package, Flatpak and AppImage tested on clean systems	In	Done	-	P1	P1, P3, P4, P6 to P8; 1.0.0
+PL-002	Linux	The project's own signed Flatpak repository on the website	In	Done	-	P2	P16
+PL-003	Languages	Interface in English, Português (Brasil), Español, Italiano, Français and Deutsch	In	Done	-	P1	PR #7, 0.7.0 (F4); every package started in each language (P5)
+PL-004	Command line	The cr command, doing most of what the app does from a terminal	In	Done	-	P1	0.1.0 onward (F2)
+PL-005	Windows	Windows 11 app in WinUI 3 over the same backend, every screen ported, MSIX on the Microsoft Store	In	Done	-	P3	1.0.1; P17 to P26
+PL-006	Windows	Every action declared once in cr-app; a test fails when the apps differ	In	Done	-	P3	PR #99 (P23), crates/cr-app/tests/parity.rs
+PL-007	macOS	macOS app in SwiftUI over UniFFI, Apple Silicon, .dmg on the release	In	Done	-	P4	1.1.0; P27 to P30
+PL-008	Release	One v* tag builds, tests and publishes Linux, Windows and macOS	In	Done	-	P4	S14
+PL-009	Independence	Improvements that keep compatibility with the original's files	In	Missing	-	P6	Step 4.1; the list of features waits for the owner
+PL-010	Independence	The app's own data, in files of its own beside the original's	In	Missing	-	P6	Step 4.2
+PL-011	Independence	Rules content without the discs	In	Missing	-	P6	Step 4.3; open question: the source of the content
+PL-012	Independence	Leaving the original's formats, with an export to them kept	In	Missing	-	P6	Step 4.4, only when nothing depends on them
+PL-013	Out of scope	The original's animations, sounds, animated assistant and TSR web links	Out: left out of the parity audit, the pages no longer exist	Missing	-	-	X5
+PL-014	Out of scope	Windows-only User Options and the Options › Interface and Updates pages	Out: they configure Windows-only behaviour	Missing	-	-	X6

@@ -1,0 +1,51 @@
+# Core Rules history
+
+A short record of what is being done in Core Rules, newest first, for
+anyone visiting the repository. Each line is one change; the reasons and the
+details are in the [project log](docs/project-log.md), the
+[decisions](docs/decisions.md) and the pull requests, and the current state
+is on the [progress dashboard](docs/dashboard/README.md). The full notes of
+each release are on its [GitHub release](https://github.com/brahm/corerules/releases).
+
+How to write a line: one change, one sentence or two, in plain words for a
+visitor, prefixed `Added:`, `Changed:`, `Fixed:` or `Removed:`, with the
+pull request numbers at the end. When a release is made, the "since"
+heading becomes "Changes in VERSION (DATE)" and a new "since" heading goes
+on top.
+
+## Changes since 1.2.0 (unreleased)
+
+* Added: The project follows Project Kit: rules for coding agents, the
+  backlog, the inventory, the progress dashboard on the website, and an
+  automatic review of each pull request.
+* Changed: Development is paused after 1.2.0; the plan for the rest of step 4
+  will be made again when it resumes. (#144)
+* Fixed: Two loops that the clippy of Rust 1.100 refuses (`needless_range_loop`). (#144)
+
+## Changes in 1.2.0 (2026-10-30)
+
+* Added: Import Add-ons… imports a folder of add-ons, with its subfolders
+  and ZIP archives, in one go. (#141)
+* Changed: The Community Add-ons Collection ships as a `.zip`; the Linux
+  add-ons installer is gone. (#140, #141)
+
+## Changes in 1.1.0 (2026-10-29)
+
+* Added: The macOS version, as a `.dmg` for Apple Silicon.
+
+## Changes in 1.0.1 (2026-10-27)
+
+* Added: The Windows 11 version, on the Microsoft Store.
+* Added: The project's own signed Flatpak repository.
+
+## Changes in 1.0.0 (2026-10-24)
+
+* Added: The first stable release: everything the AD&D Core Rules 2.0
+  Expansion does, on Linux, with the About window and the website.
+
+## Changes in 0.1.0 to 1.0.0-rc2 (2026-10-10 to 2026-10-24)
+
+* Added: Character creation and editing, the DM Toolkit generators, the
+  user database editors, packages, the books and help, six interface
+  languages, and Extract Data from CD; release by release in the
+  [roadmap](docs/roadmap.md#releases).

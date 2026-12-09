@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+id	area	item	scope	status	review	phase	note
+DB-001	Reading	Read the base and user databases of Core Rules 2.0 and the Expansion, every format specified in docs/formats	In	Done	-	P1	Phase 0 and 1 of the first plan
+DB-002	Library	Library of characters, races, classes, items, spells, psionics and monsters, with icons and Windows sorting	In	Done	-	P1	0.1.0 onward
+DB-003	Editors	Editors for every user database: races, classes, combinations, parts, spells, psionics, monsters, attacks, types, traps, treasure tables, templates	In	Done	-	P1	0.4.0 onward; F10, B5, B10, B11
+DB-004	Packages	Export, Import, New and Edit Package for .xpx, byte for byte; .xpt imported and converted; Name Conflict	In	Done	-	P1	0.5.0; F5
+DB-005	Data	Extract Data from CD from the ISO, the mounted CD, an installation or a Wine prefix	In	Done	-	P1	PR #10, 0.8.0 (F6)
+DB-006	Data	Import Core Rules 2.0 into an Expansion installation; 2.0 opens read-only	In	Done	-	P1	0.6.0 (S5)
+DB-007	Data	A read-only Expansion folder is copied into the app's data folder and opened there	In	Done	-	P2	PR #85, 1.0.0-rc2 (B12)
+DB-008	Books and help	The Core Rules books in a reader with contents and search	In	Done	-	P1	0.4.0
+DB-009	Books and help	Help window reading the original's WinHelp files, F1 and right-click help, Tome of Help, About	In	Done	-	P1	PRs #29 to #31 (F9); 1.0.0 About
+DB-010	Add-ons	Import Add-ons: a folder, its subfolders and ZIP archives at once, with backup, pictures and log	In	Done	-	P5	1.2.0 (P31)
+DB-011	Add-ons	Community Add-ons Collection as a .zip on the addons release	In	Done	-	P5	1.2.0 (P31); F12
+DB-012	Out of scope	Core Rules 1.0 files and the original's patch files	Out: decision D-009 (was S7)	Missing	-	-	X3
+DB-013	Out of scope	A .mon monster file	Out: decision D-010 (was S8)	Missing	-	-	The format never existed

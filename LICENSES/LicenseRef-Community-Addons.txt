@@ -1,0 +1,7 @@
+These files are not under the licence of this project.
+
+They hold the add-ons of the AD&D Core Rules community: classes, races,
+kits, spells, monsters, items and their pictures and texts, each written
+by the author the collection names. The project converted them to the
+Expansion's format and bundled them so that they can still be used; each
+add-on remains its author's, under whatever terms its author gave.

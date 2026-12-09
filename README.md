@@ -130,6 +130,9 @@ preserved by the Internet Archive:
 The [roadmap](docs/roadmap.md) has the plan, what is done and what each
 step needs; the [decision log](docs/decisions.md) records every decision
 that shaped the app's scope and behavior.
+The [progress dashboard](https://brahm.github.io/corerules/dashboard/)
+shows where the plan stands, and [HISTORY.md](HISTORY.md) has one line per
+change.
 
 ## Features
 
@@ -726,6 +729,10 @@ Say which package you installed, which disc your data came from, and
 attach the character or package file when one is involved.
 
 ## Development
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [documentation](docs/README.md)
+first; coding agents follow [AGENTS.md](AGENTS.md). `scripts/check-all.sh`
+runs every check of the CI.
 
 ### Testing against your own installation
 
