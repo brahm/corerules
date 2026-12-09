@@ -6,10 +6,28 @@ the same rules, stated for them in [AGENTS.md](AGENTS.md).
 
 ## Build and test
 
+You need Rust 1.88 or newer, GTK 4.14 or newer and libadwaita 1.5 or
+newer; the commands for Fedora, Ubuntu and Arch Linux are in the
+[README](README.md#building).
+
 ```sh
-# How to build and run the project: fill in.
-scripts/check-all.sh          # every check the CI runs
+cargo build --release                 # the GNOME app, cr and the backend
+cargo test                            # the default members' tests
+./target/release/corerules            # run the app (or: cargo run -p cr-gtk)
+cargo run -p cr-cli -- chars          # the cr command
+cargo run -p cr-i18n --example update-po   # after adding or changing texts
+scripts/check-all.sh                  # fmt, clippy, tests and the project's checks
 ```
+
+On Windows 11, `cargo build -p cr-win` and `cargo run -p cr-win` (with the
+Windows App Runtime 2.4); on macOS, `macos/scripts/make-bindings.sh` and
+the Xcode project in `macos/` ([macos/README.md](macos/README.md)). CI
+builds and tests the three systems on every pull request. Tests against
+your own installation of the original run with `CORERULES_DIR` set
+([docs/verification.md](docs/verification.md#reference-cases)).
+
+Never commit files of the original program or its discs: they are
+copyrighted, and `/original/` is ignored for them.
 
 While you work, run the tests of what you changed; run
 `scripts/check-all.sh` once before you send the change.

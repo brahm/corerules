@@ -16,8 +16,7 @@ code: it says what each number means and what to do next.
 
 | Where | How it is updated |
 | --- | --- |
-| A file in the repository's site (optional) | `.github/workflows/dashboard.yml` regenerates it from `main` and publishes it with GitHub Pages |
-| A hosted page of the maker (optional, for example a claude.ai Artifact) | By the agent that ends a set of tasks, with step 3 below, always at the same address: https://brahm.github.io/corerules/dashboard/ |
+| https://brahm.github.io/corerules/dashboard/, in the project's website | The Landing page workflow (`.github/workflows/pages.yml`) regenerates it from `main` with the site and the Flatpak repository, whenever its sources change (decision D-048) |
 
 ## Update it when a set of tasks ends
 
@@ -25,15 +24,13 @@ A set of tasks is a pull request, a phase or a thread of work. Before its
 last commit:
 
 1. Bring the sources up to date (next section).
-2. Run `python3 scripts/dashboard.py --record --artifact _site/dashboard.html`.
+2. Run `python3 scripts/dashboard.py --record`.
    `--record` writes today's row in [`history.tsv`](history.tsv) and the
    changes of status in `changes.tsv` (the first record also writes
    `snapshot.tsv` and [`scope.tsv`](scope.tsv)); commit them with the
    rest of the change.
-3. If the maker has a hosted page, publish `_site/dashboard.html` to it **at
-   the same address**. With a claude.ai Artifact: read the address first,
-   then publish the file with `url` set to it. Never publish without the
-   address, which would create a second page.
+3. Nothing else: the Landing page workflow publishes the page once the
+   change reaches `main`.
 
 The same moment is when the set of tasks gets its entry in the
 [project log](../project-log.md) and its lines in

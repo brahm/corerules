@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 """Says where the project stands, in a few lines, for an agent starting a session.
 

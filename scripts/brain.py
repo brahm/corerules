@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 """Finds, indexes and checks what the project knows: the Second Brain of docs/brain.
 

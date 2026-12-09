@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 """Builds the dashboard of the project from files of the repository.
 

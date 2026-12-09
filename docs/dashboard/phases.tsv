@@ -1,7 +1,8 @@
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 phase	status	started	ended	track
-P0	in-progress	2026-12-09	-	-
-P1	not-started	-	-	-
-P2	not-started	-	-	-
-P3	not-started	-	-	-
+P1	done	2026-10-09	2026-10-24	-
+P2	done	2026-10-24	2026-10-27	-
+P3	done	2026-10-25	2026-10-27	-
+P4	done	2026-10-28	2026-10-29	-
+P5	in-progress	2026-10-30	-	-

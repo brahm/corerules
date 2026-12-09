@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+id	area	item	scope	status	review	phase	note
+CH-001	Creation	New Character wizard: campaign setting, ability methods I to VI, race and subrace, class, details, proficiencies, languages	In	Done	-	P1	PR #4, 0.2.0; compared with the original's files
+CH-002	Creation	Enter Character, the wizard for a character that already exists on paper	In	Done	-	P1	Parity audit, PRs #32 to #73
+CH-003	Creation	Kits in New Character, with their warnings, skills, schools, equipment and money	In	Done	-	P1	Parity audit
+CH-004	Creation	Class and kit proficiencies and kit weapon proficiencies, with the original's warnings and specialization	In	Done	-	P1	Parity audit
+CH-005	Creation	Player's Option (Skills & Powers) creation: methods VII to X, character points, traits, weapon groups, fighting styles	In	Done	-	P1	0.2.0, parity audit
+CH-006	Creation	Spells learned with the chance to learn and the original's limits; psionics and wild talents	In	Done	-	P1	Parity audit
+CH-007	Creation	Portraits from the race's set or from the user's own picture, in the original's palette	In	Done	-	P1	PRs #18 to #21 (F8)
+CH-008	Editing	Editing every part of a character as Update Character does, with its costs, questions and warnings	In	Done	-	P1	0.2.0 onward; test round B07 (B9)
+CH-009	Editing	Experience and levels per class, the Levels dialog, hit point and PSP arrows, dual-classing for humans	In	Done	-	P1	0.3.0; S4
+CH-010	Sheet	Character sheet shown, printed, saved as PDF, exported as TXT, HTML and Markdown, with the Expansion's options	In	Done	-	P1	0.3.0; F3, F7; exports match line for line
+CH-011	Characters	Parties, delete with Undo, Group Encounter, rebuild the character list	In	Done	-	P1	0.6.0; PR #73 (B4)
+CH-012	Characters	Convert to NPC and Convert to Character	In	Done	-	P1	Parity audit, first round (PRs #22 to #31)
+CH-013	Characters	Campaign settings as the first step of New Character	In	Done	-	P1	PR #4 (F1), not in the original

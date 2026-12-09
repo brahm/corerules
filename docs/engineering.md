@@ -128,13 +128,16 @@ added under [The technology of this project](#the-technology-of-this-project).
 
 ## The interface
 
-Delete this section if the project has none.
-
 - Everything works from the keyboard and is named for a screen reader.
   Colour is never the only signal, and the text keeps its contrast.
 - Every view has its empty, loading and failure states.
 - Text shown to the user lives apart from the code, so that it can be
-  reviewed and translated.
+  reviewed and translated: wrapped in `tr`, `tr!` or `trn!` and
+  translated in the six catalogues of `crates/cr-i18n/po`
+  (`cargo test` fails on a missing translation).
+- Each app follows its own system's guidelines (GNOME HIG, Microsoft's
+  Fluent design, Apple's HIG) while keeping the same organisation and
+  the same actions on the three.
 
 ## Git and pull requests
 
@@ -164,6 +167,23 @@ not instead of it.
 
 ## The technology of this project
 
-Filled in when the project starts: the language and its version, the
-formatter and linter with their commands, the test runner, the layout of
-the source tree, and the idioms the code follows.
+- **Language:** Rust, edition 2024, 1.88 or newer, one Cargo workspace
+  (`Cargo.toml`); Swift for the macOS interface only. `Cargo.lock` is
+  committed.
+- **Format and lint:** `cargo fmt --check` and
+  `cargo clippy --workspace --all-targets -- -D warnings`; warnings are
+  fixed, not allowed.
+- **Tests:** `cargo test --workspace`. Byte-exact tests compare with files
+  the original wrote (`tests/fixtures`); tests against the original's
+  databases run when `CORERULES_DIR` is set. The parity test of
+  `cr-app` keeps the apps' actions the same.
+- **Where each part builds:** the default members (backend, `cr-cli`,
+  `cr-gtk`) on Linux; `cr-win` on Windows (`cargo build -p cr-win`);
+  `cr-mac-ffi` and the Swift app on macOS
+  (`macos/scripts/make-bindings.sh`). CI builds the three.
+- **Layout:** see [architecture.md](architecture.md); file formats in
+  [formats](formats/README.md); packages in `packaging/`.
+- **Idioms:** errors with `thiserror` in the library crates; text of the
+  original read as Windows-1252 with `encoding_rs`; a place where the app
+  deliberately differs from the original says so in a comment that names
+  its decision.

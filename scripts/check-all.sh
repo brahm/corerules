@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 
 # Runs every check of the CI on the working tree, in the same order, and
@@ -14,11 +14,20 @@ step() {
     printf '\n==> %s\n' "$1"
 }
 
-# --- The checks of the project's language go here, for example:
-# step 'Formatting';    cargo fmt --all --check
-# step 'Lint';          cargo clippy --all-targets -- --deny warnings
-# step 'Tests';         cargo test
-# step 'Documentation'; RUSTDOCFLAGS='--deny warnings' cargo doc --no-deps
+# The Rust checks of ci.yml's Linux job. On a machine without GTK 4 and
+# libadwaita, the GNOME app is left out and the rest still runs; the CI
+# runs it all.
+step 'Formatting'
+cargo fmt --all --check
+packages=(--workspace)
+if ! pkg-config --exists gtk4 libadwaita-1 2>/dev/null; then
+    printf '(GTK 4 or libadwaita is missing: cr-gtk is left out here; the CI checks it)\n'
+    packages=(-p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli)
+fi
+step 'Lint'
+cargo clippy "${packages[@]}" --all-targets -- -D warnings
+step 'Tests'
+cargo test "${packages[@]}"
 
 step 'Backlog register'
 python3 scripts/check-backlog.py

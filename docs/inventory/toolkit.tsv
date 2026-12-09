@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-License-Identifier: MIT
+id	area	item	scope	status	review	phase	note
+DM-001	Generators	NPC generator, single and group, Core Rules and Player's Option, same NPCs as the Expansion for the same seed	In	Done	-	P1	0.4.0; B3
+DM-002	Generators	Treasure generator: types A to Z, intelligent weapons, scrolls, saved bundles, byte for byte with both originals	In	Done	-	P1	0.4.0
+DM-003	Generators	Encounter generator from templates, the Encounter dialog, saved encounters, 2-20 tables, View and Print	In	Done	-	P1	0.4.0; B6
+DM-004	Tables	Table Rolls on every table of the books, with follow-up rolls	In	Done	-	P1	0.4.0; B1, B2, B8, K1
+DM-005	Pictures	Monster pictures with Next Image and Full Screen	In	Done	-	P1	Parity audit, item 25
+DM-006	Out of scope	Map Maker II and the Campaign Mapper	Out: decision D-008 (was S6)	Missing	-	-	X1, X11
+DM-007	Out of scope	The dice roller	Out: decision D-008 (was S6)	Missing	-	-	X2
+DM-008	Out of scope	Creating NPCs, treasure or encounters in a Core Rules 2.0 installation	Out: decision D-007 (was S5)	Missing	-	-	X4

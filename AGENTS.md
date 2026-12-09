@@ -1,23 +1,14 @@
 # Instructions for coding agents
 
-You are working on Core Rules, a Linux, Windows 11 and macOS version of AD&D Core Rules 2.0 and its Expansion, written in Rust. Wagner Brahm owns
-the project: they decide, supervise and approve; you plan, write the code,
-the tests and the documentation. Read these rules before changing anything.
+You are working on Core Rules, a Linux, Windows 11 and macOS version of
+AD&D Core Rules 2.0 and its Expansion, written in Rust, that reads and
+writes the original program's own files. Wagner Brahm owns the project:
+they decide, supervise and approve; you plan, write the code, the tests
+and the documentation. Read these rules before changing anything.
 They are short on purpose and point to the full pages in [docs](docs/README.md).
 
 This file is the single source of the rules. `CLAUDE.md` and the files of
 other agents only point here.
-
-<!-- kit:not-started begin -->
-## This project has not been started
-
-This repository was just made from the template. Before any other work,
-and without waiting to be asked, follow
-[the start-project skill](.claude/skills/start-project/SKILL.md), taking
-what the owner wrote as the brief. It fills the placeholders, plans the
-project, fits the rules, the skills and the checks to it, and deletes this
-section.
-<!-- kit:not-started end -->
 
 ## How the work is run
 
@@ -100,11 +91,11 @@ is the code never written: solve the whole problem with least new code.
 - **Never cut:** validation at trust boundaries, error handling that
   prevents data loss, security, accessibility, anything the owner asked for.
 - Every report ends with what you skipped or did not check, and any risk.
+<!-- ponytail end -->
 
 Level **lite** builds what was asked and names the smaller option;
 **ultra** also pushes back on any part the need does not justify. The
 owner's choice of level for the project is a decision.
-<!-- ponytail end -->
 
 ## Before you start
 
@@ -153,7 +144,10 @@ owner's choice of level for the project is a decision.
     recorded.
 15. **Third-party material.** Do not copy code, assets, skills or
     definitions whose licence does not allow it. Every file has an SPDX
-    header or is covered by `REUSE.toml`.
+    header or is covered by `REUSE.toml`. Never commit a file of the
+    original program or its discs, nor text taken from them: the app reads
+    them from the user's copy at run time (D-003, D-011), and tests that
+    need them read `CORERULES_DIR`.
 16. **Work lean, on the task.** Tokens and the owner's attention are part
     of the cost. Open a page of `docs` only when the task touches it,
     search the TSV files with `grep` instead of reading them whole, send a

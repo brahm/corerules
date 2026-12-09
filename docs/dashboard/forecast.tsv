@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 key	value	source
-baseline_date	2026-12-09	docs/roadmap.md, the day the plan was written
-days_low	10	docs/roadmap.md
-days_likely	12	docs/roadmap.md
-days_high	18	docs/roadmap.md
+baseline_date	2026-10-09	docs/roadmap.md, the day the first plan was written
+days_low	33	docs/roadmap.md
+days_likely	43	docs/roadmap.md
+days_high	63	docs/roadmap.md

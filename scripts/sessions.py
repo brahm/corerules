@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Core Rules contributors
+# SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 """Records how the coding agent worked in each session, for the dashboard.
 
@@ -36,7 +36,7 @@ SPLIT = ['build', 'check', 'fix']        # tokens by kind of work; the rest of `
 COLUMNS = ['session', 'agent', 'started', 'task', 'model', 'turns', 'agent_minutes', 'tokens',
            'output_tokens', 'cost_usd', 'reused', 'new', 'tests'] + SPLIT
 # REUSE-IgnoreStart
-HEADER = ('# SPDX-FileCopyrightText: 2026 Core Rules contributors\n'
+HEADER = ('# SPDX-FileCopyrightText: 2026 Wagner Brahm\n'
           '# SPDX-License-Identifier: MIT\n')
 # REUSE-IgnoreEnd
 IDLE = datetime.timedelta(minutes=30)  # a longer pause inside a turn is waiting, not work

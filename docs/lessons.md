@@ -14,7 +14,6 @@ because something was not specified.
 
 | Id | Date | What went wrong | Cause | Guard | Status |
 | --- | --- | --- | --- | --- | --- |
-| L-001 | YYYY-MM-DD | Example: an item was called done without being compared with its reference | The check was by eye and was not recorded | Rule 14 of AGENTS.md and the `review` column of the inventory | guarded |
 
 | Column | Meaning |
 | --- | --- |
