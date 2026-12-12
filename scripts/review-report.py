@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-FileCopyrightText: 2026 Core Rules contributors
 # SPDX-License-Identifier: MIT
 """Turns the result of the automatic review of a pull request into its comment.
 
@@ -36,7 +36,7 @@ result is refused when it holds the value of a secret named with
 --secret-env, so that a key the model was led to read is never posted.
 
 The words of the comment are in the language of docs/dashboard/config.toml;
-the model writes the summary and the findings in the owner's language.
+the model writes the summary and the findings in the maker's language.
 """
 import argparse
 import json

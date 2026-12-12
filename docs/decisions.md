@@ -28,6 +28,8 @@ with their reasons, and the F, B, K and X catalogues go on there.
 
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
+| D-055 | 2026-12-12 | The Linux checks (format, lint and tests of the whole workspace) run from scripts/project-checks.sh, in the job test of the kit's project.yml; ci.yml keeps the Windows and macOS jobs. The required check test of main stays the same. | Current (assumed, not contested) |
+| D-054 | 2026-12-12 | The project follows Project Kit 2.0.1 on the frontier profile, the profile docs/profiles.tsv gives Claude Opus: the rules of AGENTS.md alone, without the steps of docs/guided.md at every task. A weaker model, or a project that skips steps, goes back to guided in docs/kit.toml. | Current (assumed, not contested) |
 | D-053 | 2026-12-09 | Development is paused. Phase P5 closes with what 1.2.0 shipped (Import Add-ons and the add-ons `.zip`); the rest of step 4 (PL-009 to PL-012) and the audits B-001 and B-002 move to P6, which has no plan and no estimate until Wagner Brahm resumes development and plans it again. | Current |
 | D-051 | 2026-12-09 | main is protected once the owner runs the kit's GitHub step: it changes only through pull requests whose checks pass. The release (v* tags) and add-ons (addons tag) workflows push no commits to main, so they are not affected. | Current |
 | D-050 | 2026-12-09 | The kit's workflows keep their names (checks.yml, review.yml) beside ci.yml, pages.yml, release.yml and addons.yml; the Rust build, lint and tests stay in ci.yml and are run locally by scripts/check-all.sh. Confirmed by Wagner Brahm. | Current |

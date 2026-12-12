@@ -21,22 +21,22 @@ in `crates/`; the macOS interface is in `macos/`.
 
 ## The boundaries
 
-1. `cr-formats`, `cr-i18n`, `cr-store` and `cr-app` depend on no
+1. Keep `cr-formats`, `cr-i18n`, `cr-store` and `cr-app` free of any
    interface toolkit: no GTK, no WinUI, no Swift (D-001, D-028).
-2. Every rule of the game and every reading or writing of data is in the
-   backend crates or `cr-app`; `cr-gtk`, `cr-win` and the Swift code only
-   draw and call them (D-028, D-041).
-3. Every action of an app is declared once in `cr_app::action`; the apps
-   name it only from there, and `crates/cr-app/tests/parity.rs` fails when
-   they differ (D-036).
-4. A file the original reads is written byte for byte as the original
-   writes it, or the difference is a decision (D-002).
-5. No file of the original program or its discs is committed; tests that
-   need them read `CORERULES_DIR` (D-003).
-6. User data is written one changed file at a time, with a `.bak` copy of
-   the file it replaces (B10 in the [earlier log](decisions.md#behavior-that-differs-from-the-original)).
+2. Keep every game rule and every data access in the backend crates or
+   `cr-app` (D-028, D-041). `cr-gtk`, `cr-win` and the Swift code only
+   draw and call them.
+3. Declare every action once in `cr_app::action` (D-036). The apps name
+   it only from there, and `crates/cr-app/tests/parity.rs` fails when
+   they differ.
+4. Write a file of the original byte for byte as the original does
+   (D-002). A difference needs a decision.
+5. Commit no file of the original program or its discs (D-003). Tests
+   that need them read `CORERULES_DIR`.
+6. Write user data one changed file at a time, with a `.bak` copy. See B10
+   in the [earlier log](decisions.md#behavior-that-differs-from-the-original).
 
-A change that needs to break a boundary is a decision for the owner.
+A change that needs to break a boundary is a decision for the maker.
 
 ## How data flows
 
@@ -54,6 +54,6 @@ flowchart LR
 
 ## Extensions to standards
 
-The app reads and writes the original's formats as they are; where it
-keeps data the original cannot hold, the file and its fallback are
-described in [formats](formats/README.md) in the same change.
+The app reads and writes the original's formats as they are. When it
+keeps data the original cannot hold, the same change describes the file
+and its fallback in [formats](formats/README.md).

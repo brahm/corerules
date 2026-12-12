@@ -1,0 +1,31 @@
+# The checks of this project's language: scripts/project-checks.sh, with
+# the setup its tools need (a toolchain, a cache) added before it. This
+# file is the project's: an update of the kit never replaces it.
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Named `test`, the check the rules of main require (it was the Linux
+  # job of ci.yml before the kit 2.0).
+  project:
+    name: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Run the project's checks
+        run: scripts/project-checks.sh

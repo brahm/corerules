@@ -1,3 +1,4 @@
 # SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 date	source	pr	head	fingerprint	engine	files	reviewed	skipped	critical	high	medium	low	fixed	deferred	dismissed	open	open_blocking	behavior_changes	categories
+2026-12-12	local		27dfe9e7d290	2d10d6d1de103991	git	73	14	59	0	2	2	1	4	0	1	0	0	3	bug:3,documentation:2

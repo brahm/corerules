@@ -6,17 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - run: cargo fmt --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+  # The Linux checks (format, lint, tests of the whole workspace) are the
+  # job `test` of project.yml, which runs scripts/project-checks.sh.
 
   # The backend, `cr` and the Windows app on Windows; the GTK crates are
   # left out. The MSIX package is not signed (the Microsoft Store signs

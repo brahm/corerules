@@ -7,3 +7,26 @@
 # It runs where both CLIs are installed and signed in, so on the maker's
 # computer; anywhere else it is skipped with a notice. true or false.
 cross_review = false
+
+# The local review (review.md, "When the change needs a local review").
+# The automatic review of the pull requests runs when the repository has the
+# secret CLAUDE_CODE_OAUTH_TOKEN (scripts/setup-github.sh sets it, and this
+# key). true says it has: then a small change of code that touches nothing
+# below goes to its pull request without a review here. false: every change
+# of code is reviewed here first. true or false.
+ci_review = true
+# A change of more lines of code than this (added plus removed, text pages
+# not counted) is reviewed here first.
+local_review_lines = 200
+# Paths whose change is always reviewed here first: globs from the root, **
+# for any folders. A change of dependencies or of a migration is too.
+sensitive_paths = [
+    ".github/**",
+    ".claude/**",
+    "scripts/**",
+    "**/auth/**",
+    "**/security/**",
+    "**/*.sql",
+    "**/.env*",
+    "crates/cr-formats/**",
+]

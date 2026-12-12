@@ -41,6 +41,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the dashboard reads its history from git
       - run: python3 site/build.py _site
       # The progress dashboard goes in the same site, at /dashboard/: a
       # second workflow deploying Pages would replace this one's site

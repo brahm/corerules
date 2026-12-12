@@ -6,10 +6,9 @@ decision led to. It is the source for posts about the project and for the
 project page, and the long form of [decisions.md](decisions.md), which
 keeps one row per decision.
 
-**This is a living document.** Whoever closes a set of tasks adds an entry
-to [the timeline](#timeline) and, when a decision was taken or replaced, to
-[the decisions](#decisions-with-their-reasons-and-consequences). See
-[Keeping this log](#keeping-this-log).
+This is a living document. [The timeline](#timeline) is built from the
+pull requests merged into main; [the decisions](#decisions-with-their-reasons-and-consequences)
+are written by hand. See [Keeping this log](#keeping-this-log).
 
 Dates are the owner's local dates (America/Sao_Paulo).
 
@@ -34,6 +33,15 @@ under Wine or on old machines, and its users' characters and add-ons are
 locked in its formats.
 
 ## Timeline
+
+Each change merged into main, newest first, with the description of its
+pull request: what was delivered, the decisions it follows or assumed,
+and what was left undone. `scripts/records.py` writes it between the
+markers. The entries below the markers were written by hand before the
+kit 2.0.
+
+<!-- records: begin, after 689e0ad -->
+<!-- records: end -->
 
 ### 2026-12-09: the project adopts its kit
 
@@ -68,56 +76,71 @@ The decisions taken before the kit keep their reasons in the
 
 ### D-046: the project adopts Project Kit (2026-12-09)
 
-**Decision.** The project follows Project Kit 1.23.3, for Claude only.
+Decision. The project follows Project Kit 1.23.3, for Claude only.
 
-**Why.** Wagner Brahm asked for the project to follow the kit.
+Why. Wagner Brahm asked for the project to follow the kit.
 
-**What followed.** Every pull request now updates the inventory, the
+What followed. Every pull request now updates the inventory, the
 dashboard, `HISTORY.md` and this log, and gets an automatic review.
 
 ### D-047: the earlier decision ids stay (2026-12-09)
 
-**Decision.** New decisions are `D-nnn`; the S and P decisions are copied
+Decision. New decisions are `D-nnn`; the S and P decisions are copied
 as `D-001` to `D-045` with their old id, and the catalogues F, B, K and X
 keep their tables.
 
-**Why.** The kit's checks read only `D-nnn` rows, and the old ids are
+Why. The kit's checks read only `D-nnn` rows, and the old ids are
 cited in the README, the roadmap, a workflow and comments of the code;
 renumbering them all would touch code for no change of behaviour.
 Recommended and chosen by Wagner Brahm.
 
 ### D-048: the dashboard inside the website (2026-12-09)
 
-**Decision.** `pages.yml` builds the dashboard into `_site/dashboard/`.
+Decision. `pages.yml` builds the dashboard into `_site/dashboard/`.
 
-**Why.** GitHub Pages serves one deployment per repository: the kit's
+Why. GitHub Pages serves one deployment per repository: the kit's
 `dashboard.yml` would have replaced the website and the Flatpak
 repository with the dashboard alone, and the other way round.
 
 ### D-049, D-050 and D-052: assumed while adopting (2026-12-09)
 
-**Decision.** The licence marks of `REUSE.toml` (D-049), the kit's
+Decision. The licence marks of `REUSE.toml` (D-049), the kit's
 workflows beside the project's (D-050), and the phases and estimate of
 the roadmap (D-052).
 
-**Why.** The kit needs each of them and the owner had not said, so each
+Why. The kit needs each of them and the owner had not said, so each
 was first recorded as `Current (assumed, not contested)`.
 
-**What followed.** The same day Wagner Brahm confirmed D-049 ("the
+What followed. The same day Wagner Brahm confirmed D-049 ("the
 third-party art is used as fair use; the rest is original, made for the
 project, or in the public domain") and D-050. D-052 was replaced by D-053
 the same day.
 
 ### D-053: development paused (2026-12-09)
 
-**Decision.** P5 closes with 1.2.0; what is left of step 4 waits in P6,
+Decision. P5 closes with 1.2.0; what is left of step 4 waits in P6,
 with no plan and no estimate.
 
-**Why.** In Wagner Brahm's words: "I will not continue development for
+Why. In Wagner Brahm's words: "I will not continue development for
 now; suspend P5. When I resume development I will restart the planning."
 
-**Consequences.** The dashboard shows no phase in progress and no
+Consequences. The dashboard shows no phase in progress and no
 forecast beyond the work done.
+
+### D-054 and D-055: the kit 2.0 (2026-12-12)
+
+Decision. The project moves to Project Kit 2.0.1 on the frontier profile
+(D-054). The Linux checks move from ci.yml to the kit's project.yml, in a
+job still named `test` (D-055).
+
+Why. Wagner Brahm asked for the newest kit. The kit gives Claude Opus the
+frontier profile. The kit 2.0 runs a project's own checks from
+`scripts/project-checks.sh`, so the Linux job of ci.yml would have run
+them twice.
+
+What followed. Every kit update brings back `dashboard.yml` and drops the
+line-end rules of `.gitattributes`. `scripts/project-checks.sh` now fails
+until both are fixed.
 
 ## What changed direction, and what it cost
 
@@ -127,22 +150,23 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 
 ## Where the project stands, and what comes next
 
-On 2026-12-09: 1.2.0 is the latest release, on the three systems.
+On 2026-12-12: the project follows the kit 2.0.1. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
 Development is paused (D-053); the rest of step 4 waits in P6 until
 Wagner Brahm resumes it and plans it again.
 
 ## Keeping this log
 
-This log is one of the documents updated throughout the project, with the
+This log is one of the documents kept throughout the project, with the
 inventory, the backlog register, the dashboard and HISTORY.md.
 
-1. At the end of each set of tasks, add an entry to the timeline: the
-   date, what was delivered with its pull requests, and what was left
-   undone and where it went. Add the same changes, one short line each, to
-   [HISTORY.md](../HISTORY.md).
-2. When the owner takes a decision, or one is replaced, add it to
+1. The timeline and [HISTORY.md](../HISTORY.md) are written once, as the
+   title and the description of each pull request, which become the
+   commit message on main when it is merged with squash.
+   `python3 scripts/records.py` copies them here; never edit them
+   between the markers.
+2. When the maker takes a decision, or one is replaced, add it to
    [decisions.md](decisions.md) first, then here with its reason, in the
-   owner's words where they exist, and its consequences. Never rewrite an
+   maker's words where they exist, and its consequences. Never rewrite an
    old entry to fit a new decision: add the new one and say what it
    replaced.
 3. When a consequence only shows later (an estimate missed, a decision
