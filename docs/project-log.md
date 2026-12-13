@@ -138,6 +138,9 @@ frontier profile. The kit 2.0 runs a project's own checks from
 `scripts/project-checks.sh`, so the Linux job of ci.yml would have run
 them twice.
 
+Wagner Brahm confirmed D-055 on 2026-12-13, and it replaced D-050,
+whose clause on ci.yml it changes.
+
 What followed. Every kit update brings back `dashboard.yml` and drops the
 line-end rules of `.gitattributes`. `scripts/project-checks.sh` now fails
 until both are fixed.
