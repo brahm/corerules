@@ -129,7 +129,7 @@ forecast beyond the work done.
 
 ### D-054 and D-055: the kit 2.0 (2026-12-12)
 
-Decision. The project moves to Project Kit 2.0.1 on the frontier profile
+Decision. The project moves to Project Kit 2.0 on the frontier profile
 (D-054). The Linux checks move from ci.yml to the kit's project.yml, in a
 job still named `test` (D-055).
 
@@ -153,7 +153,7 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 
 ## Where the project stands, and what comes next
 
-On 2026-12-12: the project follows the kit 2.0.1. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
+On 2026-12-12: the project follows the kit 2.0. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
 Development is paused (D-053); the rest of step 4 waits in P6 until
 Wagner Brahm resumes it and plans it again.
 
