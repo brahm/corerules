@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-FileCopyrightText: 2026 Core Rules contributors
 # SPDX-License-Identifier: MIT
 """Records how the coding agent worked in each session, for the dashboard.
 
@@ -34,9 +34,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATH = ROOT / 'docs' / 'dashboard' / 'sessions.tsv'
 SPLIT = ['build', 'check', 'fix']        # tokens by kind of work; the rest of `tokens` is reading and planning
 COLUMNS = ['session', 'agent', 'started', 'task', 'model', 'turns', 'agent_minutes', 'tokens',
-           'output_tokens', 'cost_usd', 'reused', 'new', 'tests'] + SPLIT
+           'output_tokens', 'cost_usd', 'reused', 'new', 'tests'] + SPLIT + ['kit']
 # REUSE-IgnoreStart
-HEADER = ('# SPDX-FileCopyrightText: 2026 Wagner Brahm\n'
+HEADER = ('# SPDX-FileCopyrightText: 2026 Core Rules contributors\n'
           '# SPDX-License-Identifier: MIT\n')
 # REUSE-IgnoreEnd
 IDLE = datetime.timedelta(minutes=30)  # a longer pause inside a turn is waiting, not work
@@ -333,7 +333,7 @@ def write_rows(rows, path=PATH):
                    if l.startswith('#')) if path.exists() else HEADER
     out = io.StringIO()
     w = csv.DictWriter(out, COLUMNS, delimiter='\t', quoting=csv.QUOTE_NONE, escapechar='\\',
-                       lineterminator='\n', extrasaction='ignore')
+                       lineterminator='\n', extrasaction='ignore', restval='-')   # `-`: a row from before the column
     w.writeheader()
     w.writerows(rows)
     tmp = path.with_name(path.name + '.tmp')       # replaced in one step, never left half written
@@ -369,7 +369,17 @@ def row_for(hook):
         'output_tokens': session.output, 'cost_usd': f'{session.cost:.2f}' if session.priced else '-',
         'reused': reused, 'new': new, 'tests': session.tests,
         **(session.split or dict.fromkeys(SPLIT, '-')),      # `-`: the log of this agent does not tell them apart
+        'kit': kit_version(),
     }
+
+
+def kit_version():
+    """The version of the kit the project runs, from docs/kit.md, so that a session can be read against it."""
+    try:
+        m = re.search(r'^\| Kit version \| ([^|\s]+) \|', (ROOT / 'docs' / 'kit.md').read_text(encoding='utf-8'), re.M)
+    except OSError:
+        return '-'
+    return m.group(1) if m else '-'
 
 
 def record(stdin):

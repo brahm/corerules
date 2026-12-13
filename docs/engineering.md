@@ -1,7 +1,7 @@
 # Engineering standards
 
 The defaults of design, code, tests and safety in Core Rules. They
-answer the questions the owner should not have to answer again in every
+answer the questions the maker should not have to answer again in every
 task. An agent applies them without being told; where a task needs
 something else, that is written in its [specification](specs/README.md).
 Changing a default of this page is a [decision](decisions.md).
@@ -13,24 +13,24 @@ added under [The technology of this project](#the-technology-of-this-project).
 
 ## Design
 
-1. **The smallest complete change.** Climb the ladder of
-   [AGENTS.md](../AGENTS.md#how-the-code-is-written) and stop at the first
+1. The smallest complete change. Climb the ladder of
+   [docs/guided.md](guided.md#how-the-code-is-written) and stop at the first
    rung that holds: not needed, already in the code, the standard library
    or the platform, an installed dependency, one line, and only then the
    minimum that works. No option, layer or parameter for a need nobody
    has stated; wait for the third similar case before an abstraction.
-2. **Logic apart from input and output.** The rules of the domain are
+2. Logic apart from input and output. The rules of the domain are
    plain functions and types that touch no file, network, clock or
    screen. A thin outer layer reads, calls them and writes. The logic is
    then tested without setting anything up.
-3. **Dependencies point inwards.** The outer parts know the inner ones,
+3. Dependencies point inwards. The outer parts know the inner ones,
    never the reverse, by the boundaries of
    [architecture.md](architecture.md). What varies or cannot be
    controlled in a test (time, randomness, the network, the file system,
    a vendor) comes in through an interface.
-4. **Check data once, at the edge.** Turn untrusted input into a type
+4. Check data once, at the edge. Turn untrusted input into a type
    that cannot hold an invalid value, and let the inner code rely on it.
-5. **One source for each fact.** A value, a rule or a sentence of
+5. One source for each fact. A value, a rule or a sentence of
    documentation lives in one place, and the rest is derived or links to
    it.
 6. **A named pattern only when it removes a problem you already have**,
@@ -102,7 +102,7 @@ added under [The technology of this project](#the-technology-of-this-project).
 - The program asks for the least access it needs, and keeps the least
   personal data it can. Personal data is not written to logs.
 - Sending data to another service, collecting usage data and adding a
-  login are decisions of the owner.
+  login are decisions of the maker.
 
 ## Dependencies
 
@@ -167,23 +167,28 @@ not instead of it.
 
 ## The technology of this project
 
-- **Language:** Rust, edition 2024, 1.88 or newer, one Cargo workspace
-  (`Cargo.toml`); Swift for the macOS interface only. `Cargo.lock` is
-  committed.
-- **Format and lint:** `cargo fmt --check` and
-  `cargo clippy --workspace --all-targets -- -D warnings`; warnings are
-  fixed, not allowed.
-- **Tests:** `cargo test --workspace`. Byte-exact tests compare with files
-  the original wrote (`tests/fixtures`); tests against the original's
-  databases run when `CORERULES_DIR` is set. The parity test of
-  `cr-app` keeps the apps' actions the same.
-- **Where each part builds:** the default members (backend, `cr-cli`,
-  `cr-gtk`) on Linux; `cr-win` on Windows (`cargo build -p cr-win`);
-  `cr-mac-ffi` and the Swift app on macOS
-  (`macos/scripts/make-bindings.sh`). CI builds the three.
-- **Layout:** see [architecture.md](architecture.md); file formats in
-  [formats](formats/README.md); packages in `packaging/`.
-- **Idioms:** errors with `thiserror` in the library crates; text of the
-  original read as Windows-1252 with `encoding_rs`; a place where the app
-  deliberately differs from the original says so in a comment that names
-  its decision.
+The code is Rust, edition 2024, 1.88 or newer, in one Cargo workspace
+(`Cargo.toml`). Swift draws the macOS interface and nothing else. We
+commit `Cargo.lock`.
+
+`cargo fmt --check` and
+`cargo clippy --workspace --all-targets -- -D warnings` set the style. We
+fix their warnings; we do not allow them.
+
+`cargo test --workspace` runs the tests. Byte-exact tests compare with
+files the original wrote (`tests/fixtures`). Tests against the original's
+databases run when `CORERULES_DIR` is set. The parity test of `cr-app`
+keeps the apps' actions the same.
+
+Linux builds the default members: the backend, `cr-cli` and `cr-gtk`.
+Windows builds `cr-win` (`cargo build -p cr-win`). macOS builds
+`cr-mac-ffi` and the Swift app (`macos/scripts/make-bindings.sh`). CI
+builds all three.
+
+[architecture.md](architecture.md) gives the layout,
+[formats](formats/README.md) the file formats, and `packaging/` the
+packages.
+
+The library crates report errors with `thiserror`. Text from the original
+is Windows-1252, read with `encoding_rs`. Where the app differs from the
+original on purpose, a comment says so and names its decision.

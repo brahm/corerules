@@ -6,17 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - run: cargo fmt --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+  # The Linux checks (format, lint, tests of the whole workspace) are the
+  # job `test` of project.yml, which runs scripts/project-checks.sh.
 
   # The backend, `cr` and the Windows app on Windows; the GTK crates are
   # left out. The MSIX package is not signed (the Microsoft Store signs
@@ -24,9 +15,10 @@ jobs:
   windows:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable
           components: clippy
       - run: cargo clippy -p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli -p cr-win --all-targets -- -D warnings
       - run: cargo test --no-fail-fast -p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli -p cr-win
@@ -37,11 +29,11 @@ jobs:
           $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
             Where-Object name -eq 'cr-win' | ForEach-Object version
           crates/cr-win/package/make-msix.ps1 -Version $version -Out target/package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cr-windows-x64
           path: target/release/cr.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: corerules-windows-x64
           path: |
@@ -54,9 +46,10 @@ jobs:
   macos:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable
           components: clippy
       - run: cargo clippy -p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli -p cr-mac-ffi --all-targets -- -D warnings
       - run: cargo test --no-fail-fast -p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli -p cr-mac-ffi
@@ -64,11 +57,11 @@ jobs:
       - run: macos/scripts/make-bindings.sh
       - run: macos/scripts/smoke-test.sh
       - run: macos/scripts/make-app.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cr-macos-arm64
           path: target/release/cr
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: CoreRules-macos-arm64-dmg
           path: target/macos/*.dmg

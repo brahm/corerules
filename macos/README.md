@@ -1,8 +1,9 @@
 # Core Rules for macOS
 
-The macOS version of Core Rules, in progress ([roadmap](../docs/roadmap.md#step-3-macos-in-progress)).
-Its interface will be native SwiftUI, written in Swift; everything it
-shows and decides comes from the Rust crates through the bridge
+The macOS version of Core Rules, released in 1.1.0 ([how it was
+planned](../docs/roadmap-history.md#step-3-macos-done)). Its interface is
+native SwiftUI, written in Swift. Everything it shows and decides comes
+from the Rust crates through the bridge
 `crates/cr-mac-ffi`, exported to Swift with [UniFFI](https://mozilla.github.io/uniffi-rs/).
 It runs on Apple Silicon, macOS 14 or newer.
 

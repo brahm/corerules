@@ -24,13 +24,13 @@ here, with the reason, and comes back at the end of the phase.
 ## The rules
 
 1. Whoever leaves something undone, person or agent, adds the row in the
-   same pull request, and says so in the report to the owner, naming the
+   same pull request, and says so in the report to the maker, naming the
    item and the phase it moved to.
 2. A phase ends with its backlog at zero: every `open` row whose
    `to_phase` is that phase or `end-of-phase` is done before the phase is
    closed.
 3. A row that cannot be done at the end of the phase moves to a named
-   later phase, with a new reason, and the owner is told.
+   later phase, with a new reason, and the maker is told.
 4. A row is never deleted. It is closed as `done` with what did it, or
    `dropped` with the decision that dropped it.
 5. A `TODO`, `FIXME`, `XXX` or `HACK` in the code cites its row,

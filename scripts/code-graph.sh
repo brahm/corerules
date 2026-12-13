@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 Wagner Brahm
+# SPDX-FileCopyrightText: 2026 Core Rules contributors
 # SPDX-License-Identifier: MIT
 
 # The code graph of the project, optional: a map of the code (functions,

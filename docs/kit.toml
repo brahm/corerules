@@ -1,0 +1,24 @@
+# The values init-project.sh filled in, read by scripts/update-kit.py to fill
+# a newer version of the kit the same way. Edit a value here, and the next
+# update of the kit takes it.
+
+[project]
+name = "Core Rules"
+summary = "a Linux, Windows 11 and macOS version of AD&D Core Rules 2.0 and its Expansion, written in Rust"
+maker = "Wagner Brahm"
+repo = "brahm/corerules"
+repo_language = "en"
+maker_language = "pt-BR"
+dashboard_language = "pt-BR"
+timezone = "America/Sao_Paulo"
+license = "MIT"
+dashboard_url = "https://brahm.github.io/corerules/dashboard/"
+year = "2026"
+
+[kit]
+# guided: the steps of docs/guided.md at every task; frontier: the rules alone.
+profile = "frontier"
+
+[agents]
+tools = "claude"
+copy_skills = false
