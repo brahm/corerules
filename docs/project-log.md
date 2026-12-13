@@ -142,22 +142,11 @@ What followed. Every kit update brings back `dashboard.yml` and drops the
 line-end rules of `.gitattributes`. `scripts/project-checks.sh` now fails
 until both are fixed.
 
-### D-056: P6 marked paused (2026-12-13)
-
-Decision. P6 has the status `paused` and a placeholder estimate of 20
-working days. It replaces D-053, which gave P6 no estimate.
-
-Why. The kit 2.0.8 has a status for a phase set aside, and its dashboard
-needs a number of days for each phase. Development stays paused.
-
 ## What changed direction, and what it cost
 
 Flathub was dropped for the project's own Flatpak repository (D-022 and
 D-023 replaced by D-027, then D-029), and the Linux add-ons installer for
 a `.zip` and Import Add-ons (D-026 replaced by D-045).
-
-D-056 replaced D-053 on 2026-12-13. It keeps the same pause, written with
-the status the kit 2.0.8 gives a paused phase, and cost no rework.
 
 ## Where the project stands, and what comes next
 

@@ -7,7 +7,7 @@ first day to 1.2.0 is in [roadmap-history.md](roadmap-history.md).
 ## Where we are
 
 1.2.0, published on 2026-10-30, is the latest release, on Linux,
-Windows 11 and macOS. Development has been paused since 2026-12-09 (D-056).
+Windows 11 and macOS. Development has been paused since 2026-12-09 (D-053).
 Phases P1 to P5 are done. P6 waits until Wagner Brahm plans it again.
 
 ## Phases
@@ -27,12 +27,11 @@ the time they took. The sections below tell each one in full.
 | **P3** Windows 11 | The WinUI 3 app on the Microsoft Store, released as 1.0.1 ([step 2](roadmap-history.md#step-2-windows-11-done)) | 2 | 3 |
 | **P4** macOS | The SwiftUI app for Apple Silicon, released as 1.1.0 ([step 3](roadmap-history.md#step-3-macos-done)) | 2 | 2 |
 | **P5** Import Add-ons | The first release of step 4: Import Add-ons and the Community Add-ons Collection as a `.zip`, in 1.2.0 ([step 4](#step-4-new-features-and-independence-from-the-original)) | 2 | 1 |
-| **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits | 4 | 20 |
+| **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits | 4 | 0 |
 
-**Estimate: about 44 working days**, between 34 and 64: the 24 that P1
-to P5 took, and 20 for P6, between 10 and 40. The P6 part is a
-placeholder: P6 is paused, and gets a real estimate when Wagner Brahm
-plans it (decision D-056).
+**Estimate: 24 working days**, the time P1 to P5 took. P6 is paused and
+has no estimate (decision D-053): its 0 keeps it out of the forecast
+until Wagner Brahm plans it.
 
 ## How a phase runs
 
