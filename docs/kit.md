@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.8 |
+| Kit version | 2.0.10 |
 
 ## How the pieces fit
 
@@ -186,7 +186,7 @@ maker's computer with the GitHub CLI (`gh`) signed in, and can be run
 again at any time (the kit's `install.sh` runs it for a new project):
 it offers to run `claude setup-token`, reads the token without showing
 it or writing it anywhere, saves it as the secret, and writes the
-ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
+rulesets of steps 2 and 3. By hand, the steps are:
 
 1. Give the workflow the subscription's token. On a computer where
    Claude Code is installed, run `claude setup-token`, sign in with the
@@ -214,9 +214,12 @@ ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
    `Require review from Code Owners` in the same rule, and such a change waits for the
    maker. When the agent works under the maker's own account, GitHub
    does not let the author approve: the maker reads that change and
-   merges it with the rule's bypass, knowing why. So the ruleset asks
+   merges it with the rule's bypass, knowing why. So that rule asks
    for no approval count, and lets the repository's admins bypass it
-   only through a pull request, never by a direct push.
+   only through a pull request, never by a direct push. A bypass covers
+   every rule of its ruleset, so the required checks go in a ruleset of
+   their own with no bypass: the script names them `agent-kit: main
+   checks` and `agent-kit: main`.
 
 GitHub Free has no rulesets for private repositories. There the review
 still comments on every pull request, but cannot stop a merge; making the
@@ -470,7 +473,12 @@ in its folder. `LICENSES/` holds the texts of those licences and
 The template improves as its projects learn. The `update-from-template`
 skill brings its newer rules, skills and scripts into this project with
 `scripts/update-kit.py`, without losing what was fitted here, and takes the lessons of this
-project marked `proposed` in [lessons.md](lessons.md) the other way. It
-runs when the maker says the template changed and when a phase closes.
+project marked `proposed` in [lessons.md](lessons.md) the other way.
+Taking a newer version is optional. The kit was the project's starting
+point, and the project grows from here as the maker shapes it: it needs
+no newer kit to keep working, and a review or an audit finds bugs and
+security problems in the kit's files as in the rest. The update runs
+when the maker asks for it; when a phase closes, the agent names a newer
+version in one line and takes the lessons.
 The copy brings the template's `docs/kit.md`, and with it its kit
 version.
