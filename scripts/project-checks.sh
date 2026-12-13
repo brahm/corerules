@@ -10,6 +10,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 type step >/dev/null 2>&1 || step() { printf '\n==> %s\n' "$1"; }
+type skip >/dev/null 2>&1 || skip() { printf '\n(skipped: %s)\n' "$1"; }
 
 # The dashboard is published by pages.yml, inside the website (D-048).
 # A second workflow deploying GitHub Pages would replace the site and the
@@ -33,9 +34,11 @@ step 'Formatting'
 cargo fmt --all --check
 
 # Without GTK 4 and libadwaita the GNOME app is left out here; CI has them.
+# The skip makes the run partial, so a change to code cannot pass the
+# review gate on it.
 packages=(--workspace)
 if ! pkg-config --exists gtk4 libadwaita-1 2>/dev/null; then
-    printf '(GTK 4 or libadwaita is missing: cr-gtk is left out here; CI checks it)\n'
+    skip 'cr-gtk (GTK 4 or libadwaita is missing; CI checks it)'
     packages=(-p cr-formats -p cr-store -p cr-i18n -p cr-app -p cr-cli)
 fi
 
