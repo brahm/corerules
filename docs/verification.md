@@ -1,7 +1,7 @@
 # Verification
 
-What the work of Core Rules is checked against, where, and how the
-result is recorded. "It looks right" is not a check.
+This page names what we check the work of Core Rules against, where the
+checks run, and how we record the result. "It looks right" is not a check.
 
 ## The references
 
@@ -18,25 +18,25 @@ When two references disagree, the Expansion wins (D-007).
 ## Reference cases
 
 A reference case is an input made with, or taken from, the original, plus
-the output the original gives. The fixtures of `tests/fixtures` were made
-by the project; tests that need the original's databases run when
+the output the original gives. The project made the fixtures of
+`tests/fixtures`. Tests that need the original's databases run when
 `CORERULES_DIR` points at an installation:
 
 ```sh
 CORERULES_DIR="$HOME/.wine/drive_c/Program Files/AD&D Core Rules 2.0" cargo test
 ```
 
-Generators are compared with the same seed: the same NPCs, treasure and
+A generator must give, for the same seed, the same NPCs, treasure and
 encounters as the original, byte for byte.
 
 ## Parity documents
 
-When an item is checked by eye against the original (screens side by
-side), the comparison is a document of its own: what was compared, on
+When we check an item by eye against the original (screens side by
+side), the comparison is a document of its own. It says what was compared, on
 which version and machine, on which day, what matched, what did not, and
 the inventory row. The parity audits of 0.9.0 and the test round of
 1.0.0-rc1 (57 items) are the first of them, told in the
-[roadmap](roadmap.md#the-revised-plan-2026-10-17-to-2026-10-25).
+[history of the plan](roadmap-history.md#the-revised-plan-2026-10-17-to-2026-10-25).
 
 ## Recording the result
 

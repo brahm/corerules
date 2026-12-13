@@ -51,4 +51,4 @@ The lines below the markers were written by hand before the kit 2.0.
 * Added: Character creation and editing, the DM Toolkit generators, the
   user database editors, packages, the books and help, six interface
   languages, and Extract Data from CD; release by release in the
-  [roadmap](docs/roadmap.md#releases).
+  [roadmap](docs/roadmap-history.md#releases).
