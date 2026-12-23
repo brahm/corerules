@@ -49,6 +49,7 @@ pub struct State {
 }
 
 impl State {
+    /// The state file at `path`, read on each call and written on each change.
     pub fn at(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
     }
@@ -64,6 +65,7 @@ impl State {
             .collect()
     }
 
+    /// The value kept under `key`, if any.
     pub fn get(&self, key: &str) -> Option<String> {
         Self::load(&self.path)
             .into_iter()
@@ -100,6 +102,7 @@ impl State {
             .unwrap_or(1.0)
     }
 
+    /// Keeps the reader's zoom.
     pub fn set_zoom(&self, zoom: f64) {
         self.set(ZOOM, &zoom.to_string());
     }
@@ -109,6 +112,7 @@ impl State {
         self.get(key).and_then(|p| p.parse().ok())
     }
 
+    /// Keeps the paragraph a book was left at.
     pub fn set_position(&self, key: &str, paragraph: usize) {
         self.set(key, &paragraph.to_string());
     }
@@ -140,18 +144,22 @@ impl Folded {
         folded
     }
 
+    /// Starts a paragraph at the next char.
     pub fn start_paragraph(&mut self) {
         self.starts.push(self.chars.len());
     }
 
+    /// Adds a run of text, folded.
     pub fn text(&mut self, text: &str) {
         self.chars.extend(text.chars().map(fold_char));
     }
 
+    /// Adds a picture, as the object replacement character.
     pub fn picture(&mut self) {
         self.chars.push('\u{fffc}');
     }
 
+    /// Ends the paragraph, so that a match never spans two.
     pub fn end_paragraph(&mut self) {
         self.chars.push('\n');
     }

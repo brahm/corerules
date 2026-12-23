@@ -107,6 +107,7 @@ pub struct Files {
 }
 
 impl Files {
+    /// The help files of `install`, none read yet.
     pub fn new(install: Installation) -> Self {
         Self {
             install,
@@ -114,6 +115,7 @@ impl Files {
         }
     }
 
+    /// The installation the files are read from.
     pub fn install(&self) -> &Installation {
         &self.install
     }

@@ -139,6 +139,8 @@ pub struct Original {
     pub credits: Option<(String, Vec<String>)>,
 }
 
+/// The original's About box: the product's name, the rest of its lines
+/// (version, copyright and developer) and its license, if any.
 pub struct OriginalBox {
     pub name: String,
     pub rest: String,
@@ -146,6 +148,8 @@ pub struct OriginalBox {
 }
 
 impl Original {
+    /// The About box and Credits window read from the installation, as the
+    /// app shows them.
     pub fn of(original: &OriginalAbout) -> Self {
         // The product's name, then its version, copyright and developer.
         let split = original.lines.len().min(2);

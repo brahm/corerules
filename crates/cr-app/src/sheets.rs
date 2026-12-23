@@ -34,6 +34,7 @@ pub enum Export {
 }
 
 impl Export {
+    /// The file extension the export takes.
     pub fn extension(self) -> &'static str {
         match self {
             Self::Html => "html",

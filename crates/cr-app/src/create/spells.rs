@@ -11,6 +11,8 @@ use cr_store::learn::{ALREADY_KNOWN, Learner, Learning, WARNING};
 
 use super::{Input, List, ListKind, Page, Prompt, Wizard};
 
+/// New Character's Spells page: the spells known, the chance to learn
+/// each, and the schools a kit has the wizard eliminate.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SpellsPage {
     pub spells: List,
@@ -162,6 +164,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the Spells page.
     pub(super) fn spells_input(&mut self, input: Input) {
         let Page::Spells(page) = self.page() else {
             return;

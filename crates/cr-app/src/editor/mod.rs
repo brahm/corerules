@@ -101,6 +101,7 @@ pub struct EditNeeds {
 }
 
 impl EditNeeds {
+    /// Reads from the installation everything the editor's tabs need.
     pub fn load(install: &Installation) -> cr_store::Result<Self> {
         let creation = Arc::new(install.creation_rules()?);
         let advance = Arc::new(install.advance_rules()?);
@@ -165,6 +166,7 @@ impl Tab {
         Tab::Equipment,
     ];
 
+    /// The tab's title, as a key for translation.
     pub fn title(self) -> &'static str {
         match self {
             Tab::Details => tr_noop!("Details"),
@@ -460,6 +462,7 @@ impl Editor {
         &self.advanced
     }
 
+    /// The rules and lists the editor was loaded with.
     pub fn needs(&self) -> &EditNeeds {
         &self.needs
     }

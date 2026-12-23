@@ -128,16 +128,19 @@ impl Editor {
         )
     }
 
+    /// The alignment, as an index of the alignments offered.
     pub fn alignment_index(&self) -> Option<usize> {
         self.alignments
             .iter()
             .position(|a| *a == self.details.alignment)
     }
 
+    /// The kit, as an index of the kits offered.
     pub fn kit_index(&self) -> Option<usize> {
         self.kits.iter().position(|k| *k == self.details.kit)
     }
 
+    /// The background, as an index of the backgrounds offered.
     pub fn background_index(&self) -> Option<usize> {
         self.backgrounds
             .iter()
@@ -157,6 +160,7 @@ impl Editor {
         }
     }
 
+    /// Handles an input on the Details tab.
     pub(super) fn details_input(&mut self, input: EditInput) {
         let advance = self.needs.advance.clone();
         let d = &mut self.details;

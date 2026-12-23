@@ -88,6 +88,7 @@ pub struct Roller {
 }
 
 impl Roller {
+    /// A roller on `bundle`, with `counts` in its boxes.
     pub fn new(rules: Arc<TreasureRules>, counts: Counts, bundle: Bundle) -> Self {
         Self {
             editor: BundleEditor::new(rules.clone()),
@@ -120,6 +121,7 @@ impl Roller {
         }
     }
 
+    /// The treasure rules.
     pub fn rules(&self) -> &Arc<TreasureRules> {
         &self.rules
     }
@@ -149,10 +151,12 @@ impl Roller {
         self.saving = false;
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<TreasureEffect> {
         std::mem::take(&mut self.effects)
     }
 
+    /// Handles an input; `rand` rolls the treasure.
     pub fn input(&mut self, input: TreasureInput, rand: &mut Rand) {
         match input {
             TreasureInput::Count(i, n) => {

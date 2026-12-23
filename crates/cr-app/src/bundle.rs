@@ -313,6 +313,7 @@ pub struct BundleEditor {
 }
 
 impl BundleEditor {
+    /// An editor waiting on no dialog.
     pub fn new(rules: Arc<TreasureRules>) -> Self {
         Self {
             rules,
@@ -321,6 +322,7 @@ impl BundleEditor {
         }
     }
 
+    /// The treasure rules the editor validates against.
     pub fn rules(&self) -> &Arc<TreasureRules> {
         &self.rules
     }
@@ -330,6 +332,7 @@ impl BundleEditor {
         self.step.as_ref()
     }
 
+    /// The number of the dialog open, for an app to tell one from the next.
     pub fn serial(&self) -> u64 {
         self.serial
     }

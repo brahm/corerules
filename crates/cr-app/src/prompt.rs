@@ -69,6 +69,7 @@ pub enum Answer {
 }
 
 impl<T> Prompt<T> {
+    /// A prompt of `kind` with no button of its own named.
     pub(crate) fn new(kind: PromptKind, title: &str, text: impl Into<String>) -> Self {
         Self {
             kind,

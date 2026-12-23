@@ -42,6 +42,7 @@ pub struct TableSources {
 }
 
 impl TableSources {
+    /// The sources of the installation, with the tables of `db`.
     pub fn load(install: &Installation, db: &TableDb) -> cr_store::Result<Self> {
         Ok(Self {
             tables: tables::table_names(db),
@@ -199,6 +200,7 @@ impl TableForm {
         }
     }
 
+    /// The editor's title.
     pub fn title(&self) -> &str {
         &self.title
     }
@@ -217,6 +219,7 @@ impl TableForm {
         }
     }
 
+    /// The sources an entry may come from.
     pub fn sources(&self) -> &TableSources {
         &self.sources
     }
@@ -281,22 +284,27 @@ impl TableForm {
         self.table != self.kept
     }
 
+    /// Whether Save may be pressed: not while saving, asking or in Details.
     pub fn can_save(&self) -> bool {
         !self.saving && self.prompt.is_none() && self.details.is_none()
     }
 
+    /// The prompt open, if any.
     pub fn prompt(&self) -> Option<&Prompt> {
         self.prompt.as_ref()
     }
 
+    /// The number of the prompt open, for an app to tell one from the next.
     pub fn prompt_serial(&self) -> u64 {
         self.serial
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<TableEffect> {
         std::mem::take(&mut self.effects)
     }
 
+    /// Answers the prompt open and goes on with what it waited for.
     pub fn answer(&mut self, answer: Answer) {
         let Some(prompt) = self.prompt.take() else {
             return;
@@ -311,6 +319,7 @@ impl TableForm {
         self.serial += 1;
     }
 
+    /// Handles an input on the editor, unless a prompt or a save holds it.
     pub fn input(&mut self, input: TableInput) {
         if self.prompt.is_some() || self.saving {
             return;

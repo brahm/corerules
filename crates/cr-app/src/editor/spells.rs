@@ -520,6 +520,7 @@ impl Editor {
         }
     }
 
+    /// Handles an input on the Spells tab.
     pub(super) fn spells_input(&mut self, input: EditInput) {
         match input {
             EditInput::IgnoreBarred(on) => {

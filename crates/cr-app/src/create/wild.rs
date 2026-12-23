@@ -14,6 +14,8 @@ use cr_store::skills::wild::{WildDraft, WildMode};
 use super::{Input, List, ListKind, Page, Wizard};
 use crate::skills::{SkillsForm, power_text};
 
+/// New Character's Wild Talent page: the chance of a wild talent and the
+/// test's result.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WildPage {
     /// New Character's instructions, for a Skills & Powers character not
@@ -77,6 +79,7 @@ impl Wizard {
         })));
     }
 
+    /// Handles an input on the Psionics page.
     pub(super) fn psionics_input(&mut self, input: Input) {
         if input == Input::Next {
             let Page::Psionics(page) = self.page() else {
@@ -243,6 +246,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the Wild Talent page.
     pub(super) fn wild_input(&mut self, input: Input) {
         let (Some(skills), Page::Wild(page)) = (self.needs.skills.clone(), self.page()) else {
             return;

@@ -39,6 +39,7 @@ pub struct SettingPage {
 }
 
 impl SettingPage {
+    /// The first page, on Core Rules and the first setting.
     pub fn new(expansion: bool) -> Self {
         Self {
             expansion,
@@ -228,6 +229,7 @@ pub struct EnteredScoresPage {
 }
 
 impl EnteredScoresPage {
+    /// Whether the exceptional Strength box is shown: at Strength 18.
     pub fn exceptional_shown(&self) -> bool {
         self.scores[0] == 18
     }
@@ -516,6 +518,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the rules and setting page.
     pub(super) fn setting_input(&mut self, input: Input) {
         let Some(page) = self.setting_page() else {
             return;
@@ -561,6 +564,7 @@ impl Wizard {
         self.push(Page::Abilities(page));
     }
 
+    /// Handles an input on the Abilities page: the roll method and its rolls.
     pub(super) fn abilities_input(&mut self, input: Input) {
         let Wizard { pages, dice, .. } = self;
         let Some(Page::Abilities(page)) = pages.last_mut() else {
@@ -618,6 +622,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on Enter Character's scores page.
     pub(super) fn entered_scores_input(&mut self, input: Input) {
         let Some(Page::EnteredScores(page)) = self.pages.last_mut() else {
             return;
@@ -697,6 +702,7 @@ impl Wizard {
         page.subrace = 0;
     }
 
+    /// Handles an input on the Race page.
     pub(super) fn race_input(&mut self, input: Input) {
         let Some(Page::Race(mut page)) = self.pages.last().cloned() else {
             return;
@@ -845,6 +851,7 @@ impl Wizard {
             .collect()
     }
 
+    /// Handles an input on the racial abilities page.
     pub(super) fn racial_input(&mut self, input: Input) {
         let Some(Page::Racial(mut page)) = self.pages.last().cloned() else {
             return;
@@ -935,6 +942,7 @@ impl Wizard {
         page.rolled = scores;
     }
 
+    /// Handles an input on the Class page.
     pub(super) fn class_input(&mut self, input: Input) {
         let Some(Page::Class(mut page)) = self.pages.last().cloned() else {
             return;
@@ -980,6 +988,7 @@ impl Wizard {
         self.push(Page::EnteredClass(page));
     }
 
+    /// Handles an input on Enter Character's class page.
     pub(super) fn entered_class_input(&mut self, input: Input) {
         let Some(Page::EnteredClass(page)) = self.pages.last_mut() else {
             return;
@@ -1107,6 +1116,7 @@ impl Wizard {
         page.ok = fine;
     }
 
+    /// Handles an input on the class abilities page.
     pub(super) fn class_abilities_input(&mut self, input: Input) {
         let Some(Page::ClassAbilities(mut page)) = self.pages.last().cloned() else {
             return;
