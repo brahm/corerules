@@ -356,6 +356,12 @@ pub fn thousands(n: i32) -> String {
 /// 100 and 30 (lesson L-001).
 const MOST_DICE: u32 = 10_000;
 
+/// The most items one roll on a table makes, sub-tables included. The
+/// depth limit alone leaves a table that rolls itself twice per level
+/// with 2^127 rolls; the budget ends it with a line, as the depth limit
+/// does.
+const MOST_ITEMS: u32 = 10_000;
+
 /// One row of a treasure table, as the roller reads it.
 #[derive(Debug, Clone)]
 struct Entry {
@@ -928,7 +934,10 @@ impl TreasureRules {
     fn roll_on(&self, rand: &mut Rand, count: i32, name: &str, bundle: &mut Bundle) {
         if let Some(&t) = self.by_name.get(name) {
             for _ in 0..count {
-                bundle.insert(self.roll_table_at(rand, t, 0), true);
+                bundle.insert(
+                    self.roll_table_at(rand, t, 0, &mut MOST_ITEMS.clone()),
+                    true,
+                );
             }
         }
     }
@@ -937,12 +946,20 @@ impl TreasureRules {
     /// does; `None` when there is no such table.
     pub fn roll_table(&self, rand: &mut Rand, name: &str) -> Option<Item> {
         let &t = self.by_name.get(name)?;
-        Some(self.roll_table_at(rand, t, 0))
+        Some(self.roll_table_at(rand, t, 0, &mut MOST_ITEMS.clone()))
     }
 
-    /// Rolls a table (0x5462c7, 2.0 0x5cdbb0).
-    fn roll_table_at(&self, rand: &mut Rand, t: usize, depth: u32) -> Item {
+    /// Rolls a table (0x5462c7, 2.0 0x5cdbb0), `depth` tables below the
+    /// one rolled, with `budget` items left to make.
+    fn roll_table_at(&self, rand: &mut Rand, t: usize, depth: u32, budget: &mut u32) -> Item {
         let table = &self.tables[t];
+        if *budget == 0 {
+            return Item::line(format!(
+                "!! Item limit of {MOST_ITEMS} exceeded on table '{}'.",
+                table.name
+            ));
+        }
+        *budget -= 1;
         if table.entries.is_empty() {
             return Item::line(format!("!! Table '{}' is empty.", table.name));
         }
@@ -974,7 +991,7 @@ impl TreasureRules {
         }
         if entry.is_table {
             return match self.by_name.get(&entry.item.name) {
-                Some(&sub) => self.roll_table_at(rand, sub, depth + 1),
+                Some(&sub) => self.roll_table_at(rand, sub, depth + 1, budget),
                 None => Item::line(format!("!! Table '{}' doesn't exist.", entry.item.name)),
             };
         }
@@ -989,7 +1006,7 @@ impl TreasureRules {
                 // sub-table roll is 1d6+24 (Necklace of Prayer Beads).
                 for _ in 0..n.min(MOST_DICE as i32) {
                     if let Some(&sub) = self.by_name.get(name) {
-                        contents.insert(self.roll_table_at(rand, sub, depth + 1), true);
+                        contents.insert(self.roll_table_at(rand, sub, depth + 1, budget), true);
                     }
                 }
             }
@@ -1342,12 +1359,20 @@ mod tests {
     /// Rules with one table, "Loop", whose only row is an item that rolls
     /// one more time on "Loop" itself.
     fn looping_rules(sub_table: &str) -> TreasureRules {
+        looping_rules_rolling(sub_table, 1)
+    }
+
+    /// One table, "Loop", whose one row rolls `times` on `sub_table`.
+    fn looping_rules_rolling(sub_table: &str, times: u32) -> TreasureRules {
         let entry = Entry {
             weight: 1,
             is_table: false,
             item: Item::new("Gem", 1),
             quantity: [1, 1, 0],
-            sub_tables: [([1, 1, 0], sub_table.into()), ([0, 0, 0], String::new())],
+            sub_tables: [
+                ([times, 1, 0], sub_table.into()),
+                ([0, 0, 0], String::new()),
+            ],
             intelligent: 0,
             spell_levels: (0, 0),
             spell_count: 0,
@@ -1384,6 +1409,23 @@ mod tests {
             inner = i.contents.as_ref().and_then(|b| b.items.first());
         }
         assert!(depth <= DEPTH_LIMIT as usize + 2, "{depth}");
+    }
+
+    #[test]
+    fn a_table_that_rolls_itself_twice_per_level_stops_at_the_item_limit() {
+        let rules = looping_rules_rolling("Loop", 2);
+        let mut rand = Rand::seeded(3);
+        let item = rules.roll_table(&mut rand, "Loop").unwrap();
+        let (mut items, mut limit_lines, mut stack) = (0u32, 0u32, vec![&item]);
+        while let Some(i) = stack.pop() {
+            items += 1;
+            limit_lines += u32::from(i.name.starts_with("!! Item limit"));
+            if let Some(b) = &i.contents {
+                stack.extend(b.items.iter());
+            }
+        }
+        assert!(limit_lines > 0);
+        assert!(items <= MOST_ITEMS + limit_lines, "{items}");
     }
 
     #[test]
