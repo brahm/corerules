@@ -23,7 +23,7 @@ pictures = [f for f in files if f.lower().endswith('.bmp')]
 texts = [f for f in files if f.lower().rsplit('.', 1)[-1] in ('txt', 'htm', 'html', 'doc', 'rtf', 'pdf')]
 
 class Text(html.parser.HTMLParser):
-    """Turns an HTML readme into plain text: block tags become line breaks, scripts and styles are dropped."""
+    """Turns an HTML readme into plain text: block tags become line breaks; the title, scripts and styles are dropped."""
     BLOCK = {'p', 'br', 'div', 'tr', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'hr'}
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -38,7 +38,7 @@ class Text(html.parser.HTMLParser):
         if not self.skip: self.out.append(re.sub(r'\s+', ' ', data))
 
 def decode(raw):
-    """The text of a readme in whatever encoding it was written: code page 437 for DOS art, else UTF-8 or Windows-1252."""
+    """The text of a readme in whatever encoding it was written: code page 437 for DOS art that is not UTF-8, else UTF-8, Windows-1252 or Latin-1."""
     # DOS text with box-drawing art (Fantaseum readmes) is code page 437.
     high = [b for b in raw if b >= 0x80]
     if len([b for b in high if 0xb0 <= b <= 0xdf]) > max(20, len(high) // 2):
@@ -99,7 +99,7 @@ total = {r['addon']: int(r['itens'] or 0) for r in rows}
 for r in rows:
     folders[r['addon'].rsplit('/', 1)[0] if '/' in r['addon'] else ''].append(r['addon'])
 def home(path):
-    """The add-on folder a picture at `path` belongs to: the deepest known folder above it, or the one folder below it."""
+    """The add-on folder a picture at `path` belongs to: the deepest known folder above it, the one folder below it, or its own folder."""
     d = path.rsplit('/', 1)[0]
     best = max((f for f in folders if d == f or d.startswith(f + '/')), key=len, default=None)
     if best is None:

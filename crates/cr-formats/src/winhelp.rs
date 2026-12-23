@@ -124,8 +124,9 @@ pub enum Item {
     Picture(u16),
 }
 
-/// A paragraph of a help topic: its alignment, indents, spacing, tab
-/// stops, border and runs.
+/// A paragraph of a help topic: its alignment, indents, spacing and tab
+/// stops, its table cell, whether it is in the non-scrolling region, and
+/// its runs.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Paragraph {
     pub align: Align,

@@ -64,7 +64,7 @@ def candidates(search):
 
 
 def fetch_art(out):
-    """Downloads the pictures of `site/art.json` from Wikimedia Commons into `out/art`, with their credits; returns the credits and whether any failed."""
+    """Downloads the pictures of `site/art.json` from Wikimedia Commons into `out/art` and returns their credits; exits the build when one is missing or not free."""
     (out / "art").mkdir(parents=True, exist_ok=True)
     credits, failed = [], False
     for art in json.loads((SITE / "art.json").read_text()):

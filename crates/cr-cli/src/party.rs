@@ -73,8 +73,9 @@ fn list(install: &Installation) -> Result<()> {
 
 /// `cr party`: with no argument, lists the parties and their members;
 /// with a party and characters, puts the characters in it; `--none`
-/// takes them out of any party; `--delete` removes the party itself.
-/// Fails on a Core Rules 2.0 installation, which has no parties.
+/// takes them out of any party; `--delete` deletes the party's
+/// characters, which is how a party goes. With an argument, fails on a
+/// Core Rules 2.0 installation, which has no parties.
 pub fn cmd_party(install: &Installation, args: &[String]) -> Result<()> {
     let usage =
         "usage: cr party INSTALL_DIR [PARTY CHARACTER... | --none CHARACTER... | --delete PARTY]";

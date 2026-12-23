@@ -824,8 +824,8 @@ impl CombatRules {
         }
     }
 
-    /// What Mastery costs: 2 for a single-classed class with early mastery, 8
-    /// for a warrior or a multi-class, more otherwise.
+    /// What Mastery costs: 2 for a single class with early mastery, 8 for a
+    /// multi-class with it or for a warrior, 0 when no class may master.
     pub fn mastery_cost(&self, character: &Character) -> i64 {
         if self.classes(character).any(|c| c.early_mastery) {
             if Self::multi_classed(character) { 8 } else { 2 }

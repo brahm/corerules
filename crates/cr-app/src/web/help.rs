@@ -429,7 +429,7 @@ pub(crate) fn on_dark(color: Rgb) -> Rgb {
     Rgb(lift(r), lift(g), lift(b))
 }
 
-/// Text escaped for HTML: `&`, `<`, `>` and the quotes.
+/// Text escaped for HTML: `&`, `<`, `>` and `"`.
 pub(crate) fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {

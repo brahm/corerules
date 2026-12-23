@@ -145,7 +145,8 @@ struct MenuCommands: Commands {
         }
     }
 
-    /// A menu item that performs `action` on the sheet in front.
+    /// A menu item that performs `action`, on the sheet in front when the
+    /// action is a sheet's.
     private func item(_ title: String, _ action: Action) -> some View {
         Button(title) { model.perform(action, sheet: sheet) }
             .disabled(!model.enabled(action, sheet: sheet))

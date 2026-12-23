@@ -429,7 +429,8 @@ pub struct GroupForm {
 }
 
 impl GroupForm {
-    /// A form with every pick at "~Random".
+    /// A form with the race, kit, alignment and warrior class at "~Random",
+    /// and the other class groups at "None".
     pub fn new(rules: Arc<NpcRules>) -> Self {
         let classes = std::array::from_fn(|g| {
             let mut items = vec![RANDOM.to_owned(), NO_CLASS.to_owned()];

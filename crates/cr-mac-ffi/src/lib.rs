@@ -880,7 +880,8 @@ impl Library {
         )?))
     }
 
-    /// Opens the installation's help (Help… of the menu), on its contents.
+    /// A help session over the installation's help files, with nothing
+    /// shown yet; the caller opens a topic.
     pub fn help(&self) -> Result<Arc<HelpSession>, CoreError> {
         Ok(HelpSession::new(self.help_files()?))
     }

@@ -218,7 +218,8 @@ impl Value {
         }
     }
 
-    /// The value as an integer; text parses, anything else is 0.
+    /// The value as an integer: text parses, a flag is 0 or 1, a real is
+    /// truncated; any other kind is 0.
     pub fn int(&self) -> i64 {
         match self {
             Self::Int(n) => *n,

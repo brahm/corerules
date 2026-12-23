@@ -69,8 +69,8 @@ pub fn export_action(export: Export) -> action::Action {
     }
 }
 
-/// The sheet page: its commands (Print, the exports, Options, Edit or
-/// Delete, as the page allows) over its boxes in columns.
+/// The sheet page: its commands (Print, Save as PDF, Options and the
+/// exports, as the page allows) over its boxes in columns.
 pub fn view(shell: &Shell, page: &SheetPage, context: &mut ViewContext<Shell>) -> View {
     let busy = shell.busy;
     let mut primary = vec![

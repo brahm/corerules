@@ -738,7 +738,7 @@ impl Picker {
         }
     }
 
-    /// The item chosen, as an index of the items shown.
+    /// The item chosen, by its index in the editor's data.
     pub fn chosen(&self) -> Option<usize> {
         match self {
             Self::Monster(p) => p.chosen,

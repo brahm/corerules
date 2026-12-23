@@ -422,7 +422,7 @@ fn next_button(label: &str) -> gtk::Button {
         .build()
 }
 
-/// The flat button with the dice icon that rolls again, with `tooltip`.
+/// The flat button with the refresh icon that rolls again, with `tooltip`.
 pub(crate) fn roll_button(tooltip: &str) -> gtk::Button {
     gtk::Button::builder()
         .icon_name("view-refresh-symbolic")

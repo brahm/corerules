@@ -663,9 +663,6 @@ impl Installation {
     }
 }
 
-/// Entry keys of saved encounters and 2-20 tables start with these;
-/// templates have user database keys ([`crate::userdb::key`], section
-/// "templates").
 /// A monster type's picture and, when it has others, its frames
 /// (0x6d22e9: `unknown_0x18` and `unknown_0x1c`).
 fn type_pictures(
@@ -685,6 +682,9 @@ fn type_pictures(
     (picture, frames)
 }
 
+/// Entry keys of saved encounters and 2-20 tables start with these;
+/// templates have user database keys ([`crate::userdb::key`], section
+/// "templates").
 pub const ENCOUNTER_KEY: &str = "encounter:";
 pub const TABLE_KEY: &str = "table:";
 

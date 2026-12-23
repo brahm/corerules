@@ -46,11 +46,11 @@ def sources():
 def header(path):
     """The first paragraph of the file's header comment, as one line; '' without one."""
     text = path.read_text(encoding='utf-8', errors='replace')
-    lines = [l for l in text.split('\n') if not PREAMBLE.match(l)]
     if path.suffix == '.py':
         m = re.search(r'^(?:r?"""|r?\'\'\')(.*?)(?:\n\s*\n|"""|\'\'\')', text, re.S | re.M)
         paragraph = m.group(1).strip() if m else ''
         return ' '.join(paragraph.split())
+    lines = [l for l in text.split('\n') if not PREAMBLE.match(l)]
     marker = '//!' if path.suffix == '.rs' else '//' if path.suffix in ('.swift', '.js') else '#'
     paragraph = []
     for line in lines:

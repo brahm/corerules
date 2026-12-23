@@ -850,7 +850,7 @@ impl TableEditor {
         self.rules.candidate_names(&self.table.filter, frequency)
     }
 
-    /// Handles an input on the editor; `rand` rolls Random Fill.
+    /// Handles an input on the editor; `rand` rolls Fill and Roll.
     pub fn input(&mut self, input: TableEditInput, rand: &mut Rand) {
         let filter = &mut self.table.filter;
         match input {

@@ -530,8 +530,8 @@ pub struct SheetOptions {
     pub entries: SheetEntries,
 }
 
-/// The character sheet's section list, which changed layout between
-/// versions of the file.
+/// The character sheet's section list, in the layout the options' own
+/// version number selects.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SheetEntries {
     /// Version 1.

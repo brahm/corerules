@@ -795,7 +795,8 @@ fn check_flavor(list: &[Encounter], flavor: Flavor) -> Result<()> {
 }
 
 /// Writes `bytes` to `relative`, replacing the file in place when it
-/// exists and creating it as `file` in its folder otherwise.
+/// exists and otherwise creating it as `file` in `UserDbas`; an error when
+/// that folder is missing.
 pub(crate) fn replace_or_create(
     install: &Installation,
     relative: &str,

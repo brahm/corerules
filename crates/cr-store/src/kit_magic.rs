@@ -165,8 +165,9 @@ impl KitMagicRules {
             .collect()
     }
 
-    /// The character's kit magic as stored: the schools eliminated and
-    /// whether the barred ones were ignored.
+    /// The character's kit magic as stored: the schools eliminated, the
+    /// free sphere, and whether the barred-schools and spell-use warnings
+    /// were ignored.
     pub fn magic_of(&self, character: &Character) -> CharacterKitMagic {
         let d = &character.data;
         CharacterKitMagic {

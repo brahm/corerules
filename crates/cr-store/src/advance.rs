@@ -424,7 +424,8 @@ impl AdvanceRules {
             .unwrap_or_default()
     }
 
-    /// The level the experience of class `g` gives, scaled by the kit.
+    /// The level the experience of class `g` gives, scaled by the kit and
+    /// capped by the race's level limit when the character applies limits.
     pub(crate) fn level_of(&self, character: &Character, g: usize) -> Result<u32> {
         let class = self.class(character, g)?;
         let xp = i64::from(character.data.unknown_0x1618[g]);

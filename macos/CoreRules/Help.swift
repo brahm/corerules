@@ -159,7 +159,7 @@ struct HelpView: View {
     }
 }
 
-/// The help books to choose from, the search box and the rows.
+/// The rows beside the topic, with the search box.
 struct HelpSidebar: View {
     @ObservedObject var help: HelpModel
 

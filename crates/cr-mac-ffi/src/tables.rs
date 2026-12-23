@@ -172,7 +172,8 @@ impl TableSession {
         self.input(TableInput::Again);
     }
 
-    /// Whether Roll Again is enabled: a roll was made on this table.
+    /// Whether Roll Again is enabled: a roll was made on this table, and
+    /// its result is not one the book or the treasure generator takes over.
     pub fn again_enabled(&self) -> bool {
         self.roller().again_enabled()
     }
