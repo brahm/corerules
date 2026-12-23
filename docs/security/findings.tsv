@@ -27,5 +27,5 @@ S-023	confirmed	high	Resource and file handling	crates/cr-store/src	2026-12-23	a
 S-024	needs_validation	-	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	B-003	open	-	991a37b5c0cd
 S-025	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	bebd58b41717
 S-026	needs_validation	-	Business logic	crates/cr-store/src/userdb/classes	2026-12-23	audit 2026-12-23	B-005	open	-	897527e7e470
-S-027	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request Fix bugs, performance and security	-	fixed	2026-12-23 pull request Fix bugs, performance and security	-
-S-028	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request Fix bugs, performance and security	B-007	open	-	-
+S-027	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request #148	-	fixed	2026-12-23 pull request Fix bugs, performance and security	-
+S-028	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request #148	B-007	open	-	-
