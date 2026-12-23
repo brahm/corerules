@@ -179,6 +179,8 @@ pub fn none_label(name: &str) -> String {
 }
 
 impl DetailsPage {
+    /// The Details page for the draft: its alignments, kits and backgrounds,
+    /// with a random name when the draft has none.
     pub(super) fn new(w: &mut Wizard) -> Self {
         let rules = w.rules.clone();
         let entering = w.entering();
@@ -242,10 +244,12 @@ impl DetailsPage {
         self.kits.iter().position(|k| *k == self.kit)
     }
 
+    /// The alignment chosen's index in the alignments offered.
     pub fn alignment_index(&self) -> Option<usize> {
         self.alignments.iter().position(|a| *a == self.alignment)
     }
 
+    /// The background chosen's index in the backgrounds offered.
     pub fn background_index(&self) -> Option<usize> {
         self.backgrounds.iter().position(|b| *b == self.background)
     }
@@ -389,6 +393,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the Details page.
     pub(super) fn details_input(&mut self, input: Input) {
         let Some(mut page) = self.details() else {
             return;

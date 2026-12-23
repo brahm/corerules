@@ -96,6 +96,7 @@ impl Editor {
             .covered_weapons(&self.original, &self.combat, &self.levels())
     }
 
+    /// The Combat tab as shown: its lists, what each offers and the points.
     pub fn combat_view(&self) -> CombatView {
         let rules = &self.needs.combat;
         let character = &*self.original;
@@ -639,6 +640,7 @@ impl Editor {
         ));
     }
 
+    /// Handles an input on the Combat tab.
     pub(super) fn combat_input(&mut self, input: EditInput) {
         let view = self.combat_view();
         match input {

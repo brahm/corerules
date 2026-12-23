@@ -28,6 +28,7 @@ pub enum Edition {
 }
 
 impl Edition {
+    /// The edition's identifier, as the data package names it.
     pub fn id(self) -> &'static str {
         match self {
             Edition::Core20 => "core20",
@@ -242,6 +243,7 @@ impl Extraction {
         })
     }
 
+    /// Which program the source holds.
     pub fn edition(&self) -> Edition {
         self.edition
     }

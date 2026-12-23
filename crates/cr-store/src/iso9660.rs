@@ -24,6 +24,7 @@ pub struct Entry {
     size: u32,
 }
 
+/// An ISO 9660 image, read by sector; Joliet names when it has them.
 pub struct Image {
     file: RefCell<File>,
     block: u64,
@@ -44,6 +45,7 @@ impl Image {
             && &magic[1..] == b"CD001"
     }
 
+    /// Opens the image, reading its volume descriptors.
     pub fn open(path: &Path) -> io::Result<Self> {
         let mut file = File::open(path)?;
         let mut primary = None;
@@ -87,6 +89,7 @@ impl Image {
         })
     }
 
+    /// The root folder.
     pub fn root(&self) -> &Entry {
         &self.root
     }

@@ -21,6 +21,7 @@ pub struct NonweaponPick {
     pub names: Vec<String>,
 }
 
+/// A list New Character has the player pick nonweapon proficiencies from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PickKind {
     /// Bonus proficiencies, which cost nothing: the classes' lists
@@ -47,6 +48,7 @@ impl Draft {
             .map_or(&[], |(_, names)| names.as_slice())
     }
 
+    /// Replaces what was picked from a list; nothing picked drops the list.
     pub fn set_picked(&mut self, kind: PickKind, names: Vec<String>) {
         self.nonweapon_picks.retain(|(k, _)| *k != kind);
         if !names.is_empty() {

@@ -46,6 +46,7 @@ pub(super) struct WeaponRules {
 }
 
 impl WeaponRules {
+    /// In the bows' tight group.
     pub fn bow(&self) -> bool {
         self.tight.contains(&BOW_GROUP)
     }
@@ -85,6 +86,7 @@ pub(super) struct AbilityWeapons {
 }
 
 impl AbilityWeapons {
+    /// The weapon flags of a class ability part.
     pub(super) fn of(part: &Part) -> Self {
         let on = |off| part.n(off) != 0;
         Self {
@@ -162,6 +164,7 @@ pub struct Question {
 }
 
 impl Question {
+    /// A question with Yes and No.
     pub fn new(title: &str, text: String) -> Self {
         Self {
             title: title.into(),
@@ -196,14 +199,17 @@ pub(super) struct Offer {
 }
 
 impl CreationRules {
+    /// The rules of the weapon `name`.
     pub(super) fn weapon_part(&self, name: &str) -> Option<&WeaponRules> {
         self.weapons.iter().find(|w| w.name == name)
     }
 
+    /// The draft's kit, with the Expansion only.
     pub(super) fn draft_kit(&self, draft: &Draft) -> Option<&Kit> {
         self.kit(&draft.kit).filter(|_| self.expansion)
     }
 
+    /// The rules of each of the draft's classes.
     pub(super) fn draft_classes<'a>(
         &'a self,
         draft: &'a Draft,

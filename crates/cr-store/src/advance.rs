@@ -173,6 +173,8 @@ pub struct AdvanceRules {
 }
 
 impl Installation {
+    /// Reads the rules of the Levels dialog: the classes' experience tables,
+    /// the kits' scaling and the races' level limits.
     pub fn advance_rules(&self) -> Result<AdvanceRules> {
         let mut rules = AdvanceRules {
             expansion: self.path("UserDbas/AllowedU.dat").is_some(),
@@ -370,6 +372,8 @@ impl AdvanceRules {
         self.expansion
     }
 
+    /// Whether the character is dual-classed: two or more classes on a race
+    /// that dual-classes.
     pub fn dual_classed(&self, character: &Character) -> bool {
         character.data.classes.names.len() >= 2 && self.dual_races.contains(&character.data.race)
     }
@@ -420,6 +424,7 @@ impl AdvanceRules {
             .unwrap_or_default()
     }
 
+    /// The level the experience of class `g` gives, scaled by the kit.
     pub(crate) fn level_of(&self, character: &Character, g: usize) -> Result<u32> {
         let class = self.class(character, g)?;
         let xp = i64::from(character.data.unknown_0x1618[g]);
@@ -935,6 +940,7 @@ pub struct Advancement {
 }
 
 impl Advancement {
+    /// The character's advancement as stored.
     pub fn of(character: &Character) -> Self {
         let d = &character.data;
         Self {
@@ -955,6 +961,7 @@ impl Advancement {
         }
     }
 
+    /// Stores the advancement in the character.
     pub fn apply(&self, character: &mut Character) {
         let d = &mut character.data;
         d.unknown_0x1618 = self.experience;

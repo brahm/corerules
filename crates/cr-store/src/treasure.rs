@@ -217,6 +217,8 @@ impl Item {
             .collect()
     }
 
+    /// The item a file record holds, with its contents; contents of the
+    /// wrong class are an error.
     pub fn from_inventory(item: &InventoryItem) -> Result<Self> {
         let contents = match item.contents.as_deref() {
             None => None,
@@ -238,6 +240,7 @@ impl Item {
         })
     }
 
+    /// The file record of the item.
     pub fn to_inventory(&self) -> InventoryItem {
         InventoryItem {
             name: self.name.clone(),
@@ -284,10 +287,12 @@ impl Bundle {
         self.items.insert(at, item);
     }
 
+    /// Whether the bundle holds nothing.
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 
+    /// The bundle a file record holds.
     pub fn from_inventory(bundle: &InventoryBundle) -> Result<Self> {
         Ok(Self {
             items: bundle
@@ -298,6 +303,7 @@ impl Bundle {
         })
     }
 
+    /// The file record of the bundle.
     pub fn to_inventory(&self) -> InventoryBundle {
         InventoryBundle {
             items: self.items.iter().map(Item::to_inventory).collect(),

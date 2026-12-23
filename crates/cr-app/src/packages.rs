@@ -77,6 +77,7 @@ pub struct ItemChooser {
 }
 
 impl ItemChooser {
+    /// A chooser with nothing checked.
     pub fn new(items: Vec<Exportable>) -> Self {
         Self {
             checked: vec![false; items.len()],
@@ -89,6 +90,7 @@ impl ItemChooser {
         by_category(&self.items, |e| e.category)
     }
 
+    /// Checks or unchecks item `i`.
     pub fn set(&mut self, i: usize, on: bool) {
         if let Some(c) = self.checked.get_mut(i) {
             *c = on;
@@ -100,10 +102,12 @@ impl ItemChooser {
         self.checked.fill(on);
     }
 
+    /// Whether every item is checked, and there is one.
     pub fn all(&self) -> bool {
         !self.checked.is_empty() && self.checked.iter().all(|c| *c)
     }
 
+    /// Whether some item is checked.
     pub fn any(&self) -> bool {
         self.checked.iter().any(|c| *c)
     }
@@ -170,6 +174,7 @@ impl ImportChoice {
             .map_or("", |c| clash_note(c.clash, self.expansion))
     }
 
+    /// Checks or unchecks item `n`.
     pub fn set(&mut self, n: usize, on: bool) {
         if let Some(c) = self.checked.get_mut(n) {
             *c = on;
@@ -207,6 +212,8 @@ impl ImportChoice {
         })
     }
 
+    /// Whether Import may go on: the package was not refused and some item
+    /// is checked.
     pub fn can_import(&self) -> bool {
         !self.refused() && self.checked.iter().any(|c| *c)
     }
@@ -357,6 +364,7 @@ impl PackageEditor {
         }
     }
 
+    /// The window's title: the package's file name, or New Package.
     pub fn title(&self) -> String {
         match &self.path {
             Some(path) => file_name(path),

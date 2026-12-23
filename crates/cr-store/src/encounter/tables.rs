@@ -34,6 +34,7 @@ pub enum Source {
 }
 
 impl Source {
+    /// The source the stored value means; anything unknown is All.
     pub fn of(raw: i32) -> Self {
         match raw {
             1 => Self::Standard,
@@ -42,6 +43,7 @@ impl Source {
         }
     }
 
+    /// The value as stored.
     pub fn raw(self) -> i32 {
         self as i32
     }
@@ -59,6 +61,7 @@ pub enum LairMode {
 }
 
 impl LairMode {
+    /// The mode the stored value means; anything unknown is both.
     pub fn of(raw: i32) -> Self {
         match raw {
             1 => Self::LairOrWandering,
@@ -68,6 +71,7 @@ impl LairMode {
         }
     }
 
+    /// The value as stored.
     pub fn raw(self) -> i32 {
         self as i32
     }
@@ -234,6 +238,7 @@ pub struct FrequencyTables {
 }
 
 impl FrequencyTables {
+    /// The tables of the file's bytes; the error is a message.
     pub fn parse(data: &[u8]) -> std::result::Result<Self, String> {
         let doc = format::FrequencyTables::parse(data).map_err(|e| e.to_string())?;
         let tables = doc
@@ -250,6 +255,7 @@ impl FrequencyTables {
         })
     }
 
+    /// The file's bytes, as the original writes them.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         format::FrequencyTables {
             version: self.version.clone(),
@@ -266,6 +272,7 @@ impl FrequencyTables {
         })
     }
 
+    /// The table named `name`.
     pub fn table(&self, name: &str) -> Option<&FrequencyTable> {
         self.tables.iter().find(|t| t.name == name)
     }
