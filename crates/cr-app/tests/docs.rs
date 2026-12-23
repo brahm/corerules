@@ -14,18 +14,32 @@ fn root() -> PathBuf {
 }
 
 /// The folders that hold code, as `scripts/code-map.py` lists them.
-const FOLDERS: &[&str] = &["crates", "macos", "scripts", "packaging", "addons/tools", "site"];
+const FOLDERS: &[&str] = &[
+    "crates",
+    "macos",
+    "scripts",
+    "packaging",
+    "addons/tools",
+    "site",
+];
 
 /// The folders that hold no source of the project: build output and
 /// packaging data.
-const SKIP: &[&str] = &["target", "graphify-out", "__pycache__", "node_modules", "Package"];
+const SKIP: &[&str] = &[
+    "target",
+    "graphify-out",
+    "__pycache__",
+    "node_modules",
+    "Package",
+];
 
 /// Whether `path` is a source file: by its extension, or by its name for
 /// the packaging recipes.
 fn is_source(path: &Path) -> bool {
     let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("");
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    matches!(extension, "rs" | "swift" | "py" | "sh" | "ps1" | "js") || matches!(name, "PKGBUILD" | "corerules.spec")
+    matches!(extension, "rs" | "swift" | "py" | "sh" | "ps1" | "js")
+        || matches!(name, "PKGBUILD" | "corerules.spec")
 }
 
 /// Every source file under FOLDERS, with its text, sorted by path.
@@ -73,10 +87,12 @@ fn name(path: &Path) -> String {
 /// form of its language: `//!` in Rust, `//` in Swift and JavaScript, a
 /// docstring in Python, `#` in the shells and the packaging recipes.
 fn has_header(path: &Path, text: &str) -> bool {
-    let first = text
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty() && !l.starts_with("#!") && !l.contains("SPDX-") && !l.starts_with("# Maintainer:"));
+    let first = text.lines().map(str::trim).find(|l| {
+        !l.is_empty()
+            && !l.starts_with("#!")
+            && !l.contains("SPDX-")
+            && !l.starts_with("# Maintainer:")
+    });
     let Some(first) = first else { return false };
     match path.extension().and_then(|e| e.to_str()) {
         Some("rs") => first.starts_with("//!"),
@@ -110,7 +126,9 @@ fn every_source_file_has_a_header() {
 /// (PL-016 AC-2).
 fn declares_public_item(line: &str) -> bool {
     let line = line.trim_start();
-    let Some(rest) = line.strip_prefix("pub") else { return false };
+    let Some(rest) = line.strip_prefix("pub") else {
+        return false;
+    };
     let rest = match rest.strip_prefix('(') {
         Some(rest) => match rest.split_once(')') {
             Some((_, rest)) => rest,
@@ -209,7 +227,13 @@ fn the_code_map_matches_the_sources() {
     let script = root().join("scripts/code-map.py");
     let output = ["python3", "python"]
         .iter()
-        .find_map(|python| Command::new(python).arg(&script).arg("--check").output().ok())
+        .find_map(|python| {
+            Command::new(python)
+                .arg(&script)
+                .arg("--check")
+                .output()
+                .ok()
+        })
         .expect("Python 3 is needed to check docs/code-map.md: python3 or python on the PATH");
     assert!(
         output.status.success(),
@@ -226,7 +250,9 @@ mod tests {
     #[test]
     fn public_items_are_told_from_the_rest() {
         assert!(declares_public_item("pub fn open() {"));
-        assert!(declares_public_item("    pub(crate) fn find(&self) -> bool {"));
+        assert!(declares_public_item(
+            "    pub(crate) fn find(&self) -> bool {"
+        ));
         assert!(declares_public_item("pub(in crate::sheet) struct Skill {"));
         assert!(declares_public_item("pub unsafe fn raw() {"));
         assert!(declares_public_item("pub const fn len() -> usize {"));

@@ -65,6 +65,7 @@ where to start for each kind of change.
 | `crates/cr-app/src/web/book.rs` | A rule book as one web page, which the Windows Book page shows in a WebView2 and the Mac app in a WKWebView: the book's fonts, sizes, colours, indents, tab stops and pictures, laid out as the GNOME reader lays them out, and the script the app drives the page with. |
 | `crates/cr-app/src/web/help.rs` | Help topics as web pages, which the Windows app shows in a WebView2 and the Mac app in a WKWebView: WinHelp's fonts, sizes, colours, indents, tab stops, tables and pictures, its non-scrolling region kept at the top, its hotspots as links the page posts back to the app, and its popups shown over the topic, as WinHelp draws them. |
 | `crates/cr-app/src/web.rs` | The help topics and the rule books as web pages, which the Windows app shows in a WebView2 and the Mac app in a WKWebView, both from the same HTML. |
+| `crates/cr-app/tests/docs.rs` | The code explains itself to whoever reads it (PL-016): every source file of the repository opens with a header that says what it is for, every public item of the Rust crates has a doc comment, and the map of the code (`docs/code-map.md`) matches the sources (PL-015). |
 | `crates/cr-app/tests/parity.rs` | Every action is in every interface: the GNOME app refers to each action of `cr_app::action`, the Windows app to each one that `NOT_YET_ON_WINDOWS` does not list, and the Mac app to each one that `NOT_YET_ON_MACOS` does not list. |
 
 ## `crates/cr-cli`
@@ -220,7 +221,7 @@ where to start for each kind of change.
 | `crates/cr-store/src/npc/build.rs` | The generated NPC as a character record, the way the generator copies its members into the character document. |
 | `crates/cr-store/src/npc/data.rs` | The databases as the NPC generator reads them: races, classes, parts (with the kits), spells, psionic powers and the race/class combinations of `UserDbas/AllowedU.dat`. |
 | `crates/cr-store/src/npc/equip.rs` | Equipment (0x4c7fa1, Core Rules): weapons, armor, the backpack, kit items, basics, proficiency and class gear, clothes, racial and magic items, coins and the mount. |
-| `crates/cr-store/src/npc/magic.rs` | Spells (0x4cc683 → `CNPCGenerationSpells` 0x4dd930) and psionics (0x4cce66 → `CNPCGenerationPsionics` 0x4dc5d0), Core Rules paths. |
+| `crates/cr-store/src/npc/magic.rs` | Spells (0x4cc683, which calls `CNPCGenerationSpells` 0x4dd930) and psionics (0x4cce66, which calls `CNPCGenerationPsionics` 0x4dc5d0), Core Rules paths. |
 | `crates/cr-store/src/npc/names.rs` | Names, 0x4b9da3: the generator picked by the subrace name, each concatenating syllables from the program's tables, read from the installation's program (`super::program`). |
 | `crates/cr-store/src/npc/prof.rs` | Proficiencies and languages: nonweapon proficiencies (0x4d4a42), the Player's Option traits (0x4c5dc9), weapon proficiencies (0x4c48a8) and the languages (0x4c3f4d). |
 | `crates/cr-store/src/npc/program.rs` | What the NPC generator takes from the program (`Program/Tsrp3.exe` or `Program/Evermore.exe`) at run time: the name syllable tables, the name generators' race keywords, the backgrounds, the weapon-name tests, the club kit's lists and the texts it compares with or copies (`super::texts`). |
@@ -250,7 +251,7 @@ where to start for each kind of change.
 | `crates/cr-store/src/tables/data.rs` | The Table Rolls list and what each table does, from the originals' code (Expansion addresses): the list per book (0x52e86d and the launchers 0x52f620), the per-table code of the Roll Results dialog (0x50c88e, 0x51d5fd) and the id to file map (0x534d15). |
 | `crates/cr-store/src/tables/program.rs` | The text the originals print from their own code (column headings, the rows and footnotes of the tables they work out themselves, the options of the parameter dialogs). |
 | `crates/cr-store/src/tables/strings.rs` | Where the text the Table Rolls print from the originals' own code sits in each program: (Tsrp3.exe, Evermore.exe) virtual addresses of NUL-terminated strings, 0 when a program does not have one. |
-| `crates/cr-store/src/tables/tests.rs` | (no header) |
+| `crates/cr-store/src/tables/tests.rs` | Tests of the table rolls, on made-up table files and a test program whose texts are their addresses in angle brackets. |
 | `crates/cr-store/src/tables.rs` | Table Rolls (DM Tool Kit): rolls on the tables of `Tables/*.TBL` as the originals' Roll Results dialog does. |
 | `crates/cr-store/src/treasure/edit.rs` | Editing a bundle as the Treasure Bundle Editor does (IDD 290, `TreasureRollerEditorDlg`, 0x543790): the Encounter dialog's Items… button opens it on the encounter's items, the roller on its treasure. |
 | `crates/cr-store/src/treasure/intelligent.rs` | Intelligent weapons (Expansion 0x546b4b, 2.0 0x5ce120): the lines the roller adds to a weapon's contents. |
