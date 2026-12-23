@@ -753,7 +753,7 @@ fn fix_experience(d: &mut ClassData) {
     d.experience[1] = 0;
     for level in 2..=100 {
         if d.experience[level] <= d.experience[level - 1] {
-            d.experience[level] = d.experience[level - 1] + 1;
+            d.experience[level] = d.experience[level - 1].saturating_add(1);
         }
     }
 }
@@ -1097,6 +1097,9 @@ mod tests {
         d.experience[3] = 2000;
         fix_experience(d);
         assert_eq!(&d.experience[..5], &[0, 0, 1, 2000, 2001]);
+        d.experience[2] = i32::MAX;
+        fix_experience(d);
+        assert_eq!(d.experience[3], i32::MAX);
     }
 
     #[test]

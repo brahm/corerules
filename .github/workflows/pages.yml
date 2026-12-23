@@ -56,17 +56,19 @@ jobs:
       # FLATPAK_GPG_PRIVATE_KEY secret. A pull request without the secret
       # signs with a throwaway key, to test the rest; the site is never
       # published without it.
+      # The secret is not even mapped on a pull request: the job runs the
+      # pull request's own scripts, which must never see the real key.
       - name: Signing key
         env:
-          SIGNING_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+          SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FLATPAK_GPG_PRIVATE_KEY || '' }}
         run: |
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
           mkdir -m 700 "$GNUPGHOME"
           echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
-          if [ -n "$SIGNING_KEY" ]; then
-            printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
-          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             gpg --batch --passphrase '' --quick-gen-key 'Core Rules test key' rsa4096 sign never
+          elif [ -n "$SIGNING_KEY" ]; then
+            printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
           else
             echo "::error::The FLATPAK_GPG_PRIVATE_KEY secret is missing"
             exit 1

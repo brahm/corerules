@@ -47,7 +47,15 @@ pub struct ArchiveReader<'a> {
     /// Index map: slot 0 is unused (null), classes and objects follow in
     /// the order they were first stored. `None` marks an object slot.
     slots: Vec<Option<ClassInfo>>,
+    /// How many objects are being read inside one another right now.
+    depth: u32,
 }
+
+/// Deepest nesting of objects a file may have. A backpack in a backpack
+/// in a backpack is the deepest the original program makes; a file that
+/// nests deeper than this is corrupt or hostile, and reading it
+/// recursively would exhaust the stack.
+pub const MAX_OBJECT_DEPTH: u32 = 64;
 
 impl<'a> ArchiveReader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
@@ -55,7 +63,25 @@ impl<'a> ArchiveReader<'a> {
             data,
             pos: 0,
             slots: vec![None],
+            depth: 0,
         }
+    }
+
+    /// Marks the start of a nested object; fails past `MAX_OBJECT_DEPTH`.
+    /// Every call is paired with `leave`.
+    pub fn enter(&mut self) -> Result<()> {
+        if self.depth >= MAX_OBJECT_DEPTH {
+            return Err(Error::Malformed(format!(
+                "objects nested deeper than {MAX_OBJECT_DEPTH} at offset {:#x}",
+                self.pos
+            )));
+        }
+        self.depth += 1;
+        Ok(())
+    }
+
+    pub fn leave(&mut self) {
+        self.depth -= 1;
     }
 
     pub fn position(&self) -> usize {

@@ -36,8 +36,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - id: v
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          tag="${{ inputs.tag || github.ref_name }}"
+          tag="$TAG"
           case "$tag" in
             v[0-9]*) version=${tag#v} ;;
             *) version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1); tag= ;;
@@ -135,7 +137,9 @@ jobs:
       # With the FLATPAK_GPG_PRIVATE_KEY secret, the build is signed and the
       # bundle names the website's Flatpak repository and its key, so
       # installing the .flatpak also brings the updates published there.
+      # Never on a pull request, whose manifest and scripts are its own.
       - name: Signing key
+        if: github.event_name != 'pull_request'
         env:
           SIGNING_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
         run: |

@@ -676,7 +676,9 @@ impl<'a> Parser<'a> {
             b"tqdec" => self.para.pending_tab = TabKind::Decimal,
             b"tx" | b"tb" => {
                 let kind = std::mem::take(&mut self.para.pending_tab);
-                if n > 0 {
+                // Word keeps at most 64 tab stops in a paragraph; the list
+                // is cloned into every paragraph, so it must stay small.
+                if n > 0 && self.para.tabs.len() < 64 {
                     self.para.tabs.push(TabStop { pos: n, kind });
                 }
             }
@@ -938,7 +940,8 @@ pub fn wmf_bitmap(wmf: &[u8]) -> Option<Vec<u8>> {
             _ => None,
         };
         if let Some(params) = params {
-            let dib = &wmf[offset + 6 + params..offset + size];
+            // A record shorter than its parameter block holds no DIB.
+            let dib = wmf.get(offset + 6 + params..offset + size)?;
             return Some(dib_to_bmp(dib));
         }
         offset += size;
@@ -972,7 +975,12 @@ pub fn dib_to_bmp(dib: &[u8]) -> Vec<u8> {
     } else {
         0
     };
-    let offset = 14 + header + masks + 4 * colors;
+    // Header fields come from the file; a corrupt colour count must not
+    // overflow the sum.
+    let offset = 14u32
+        .saturating_add(header)
+        .saturating_add(masks)
+        .saturating_add(colors.saturating_mul(4));
     let mut bmp = Vec::with_capacity(14 + dib.len());
     bmp.extend_from_slice(b"BM");
     bmp.extend_from_slice(&(14 + dib.len() as u32).to_le_bytes());
@@ -1170,5 +1178,35 @@ mod tests {
             let _ = Document::parse(input.as_bytes());
         }
         assert_eq!(texts(&doc("{\\rtf1 unbalanced")), ["unbalanced"]);
+    }
+
+    #[test]
+    fn a_metafile_record_shorter_than_its_parameters_is_not_a_picture() {
+        // An 18-byte header, then a META_STRETCHDIB record of 3 words: no
+        // room for its 22 parameter bytes, let alone a DIB.
+        let mut wmf = Vec::new();
+        wmf.extend_from_slice(&[1, 0, 9, 0, 0, 3]);
+        wmf.extend_from_slice(&[0; 12]);
+        wmf.extend_from_slice(&[3, 0, 0, 0, 0x43, 0x0f]);
+        assert_eq!(wmf_bitmap(&wmf), None);
+        let hex: String = wmf.iter().map(|b| format!("{b:02x}")).collect();
+        let _ = doc(&format!("{{\\rtf1{{\\pict\\wmetafile8 {hex}}}}}"));
+    }
+
+    #[test]
+    fn a_dib_colour_count_cannot_overflow_the_pixel_offset() {
+        let mut dib = vec![0u8; 40];
+        dib[0] = 40;
+        dib[14] = 8;
+        dib[32..36].copy_from_slice(&u32::MAX.to_le_bytes());
+        let bmp = dib_to_bmp(&dib);
+        assert_eq!(&bmp[..2], b"BM");
+    }
+
+    #[test]
+    fn tab_stops_are_capped_per_paragraph() {
+        let rtf = format!("{{\\rtf1{}\\par x}}", "\\tx1".repeat(200));
+        let d = doc(&rtf);
+        assert!(d.paragraphs.iter().all(|p| p.tabs.len() <= 64));
     }
 }

@@ -119,6 +119,15 @@ msgstr "Prima i database utente e i personaggi vengono copiati in un backup. Gli
 msgid "Could not write {file}: {e}"
 msgstr "Impossibile scrivere {file}: {e}"
 
+#: crates/cr-app/src/addons.rs:333
+#: crates/cr-app/src/addons.rs:341
+msgid "Too large"
+msgstr "Troppo grande"
+
+#: crates/cr-app/src/addons.rs:662
+msgid "{place} is not a picture under Bitmaps or UserBMP"
+msgstr "{place} non è un’immagine in Bitmaps o UserBMP"
+
 #: crates/cr-app/src/addons.rs:685
 msgid "{n} item came in."
 msgid_plural "{n} items came in."

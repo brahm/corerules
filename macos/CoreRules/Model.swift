@@ -138,8 +138,10 @@ final class AppModel: ObservableObject {
 
     // MARK: The library
 
-    private func show(_ library: Library?) {
-        if library !== self.library {
+    /// Shows `library`; `reopened` says it is the same folder read again,
+    /// whose windows stay open.
+    private func show(_ library: Library?, reopened: Bool = false) {
+        if !reopened {
             help = nil
             tables = nil
             treasure = nil
@@ -160,7 +162,7 @@ final class AppModel: ObservableObject {
         guard let library else { return }
         let key = key ?? selectedRow?.key
         do {
-            show(try library.reload())
+            show(try library.reload(), reopened: true)
         } catch {
             fail(tr("Could Not Read"), error)
             return

@@ -2594,7 +2594,12 @@ impl CreationRules {
     /// pieces: the kit's percentage of the price (5dda98), rounded as the
     /// original rounds it.
     pub fn price(&self, kit: &str, name: &str, quantity: u32) -> u32 {
-        let cost = self.ware(name).map_or(0, |w| w.cost) * quantity;
+        // Both come from the user's own typing; a huge quantity saturates
+        // instead of wrapping.
+        let cost = self
+            .ware(name)
+            .map_or(0, |w| w.cost)
+            .saturating_mul(quantity);
         let scaled = f64::from(self.kit_price_percent(kit)) * f64::from(cost);
         (scaled * f64::from(0.01f32) + f64::from(0.05f32)) as u32
     }
@@ -3699,6 +3704,14 @@ mod tests {
         d.gold = 50;
         d.purchases = vec![("Dagger".into(), 1)];
         d
+    }
+
+    #[test]
+    fn a_price_saturates_on_a_huge_quantity() {
+        let rules = rules(true);
+        assert_eq!(rules.price("", "Torch", 1), rules.price("", "Torch", 1));
+        let huge = rules.price("", "Backpack", u32::MAX);
+        assert!(huge >= rules.price("", "Backpack", 1_000_000));
     }
 
     #[test]

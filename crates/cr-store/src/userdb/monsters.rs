@@ -937,7 +937,7 @@ pub fn letters_text(counts: &[i32; 26]) -> String {
 
 /// Reads "A, Bx2 Q" leniently: other characters are ignored.
 pub fn parse_letters(text: &str) -> [i32; 26] {
-    let mut counts = [0; 26];
+    let mut counts = [0i32; 26];
     for token in text.split([',', ' ', '\t']).filter(|t| !t.is_empty()) {
         let mut chars = token.chars();
         let Some(letter) = chars.next().map(|c| c.to_ascii_uppercase()) else {
@@ -952,7 +952,8 @@ pub fn parse_letters(text: &str) -> [i32; 26] {
             .unwrap_or(&rest)
             .parse()
             .unwrap_or(1);
-        counts[(letter as u8 - b'A') as usize] += n;
+        let at = (letter as u8 - b'A') as usize;
+        counts[at] = counts[at].saturating_add(n);
     }
     counts
 }
@@ -994,6 +995,13 @@ mod tests {
             scope: 0,
             parent: parent.into(),
         }
+    }
+
+    #[test]
+    fn letter_counts_saturate() {
+        let counts = parse_letters("Ax2147483647 A, b");
+        assert_eq!(counts[0], i32::MAX);
+        assert_eq!(counts[1], 1);
     }
 
     #[test]

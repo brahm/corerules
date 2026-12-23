@@ -958,13 +958,16 @@ impl TreasureRules {
         }) else {
             return missing();
         };
+        // Checked for every entry, not only table references: an item's
+        // sub-tables recurse too, and a row that names its own table would
+        // otherwise recurse until the stack is exhausted.
+        if depth >= DEPTH_LIMIT {
+            return Item::line(format!(
+                "!! Recursion depth limit of {DEPTH_LIMIT} exceeded on table '{}'.",
+                table.name
+            ));
+        }
         if entry.is_table {
-            if depth >= DEPTH_LIMIT {
-                return Item::line(format!(
-                    "!! Recursion depth limit of {DEPTH_LIMIT} exceeded on table '{}'.",
-                    table.name
-                ));
-            }
             return match self.by_name.get(&entry.item.name) {
                 Some(&sub) => self.roll_table_at(rand, sub, depth + 1),
                 None => Item::line(format!("!! Table '{}' doesn't exist.", entry.item.name)),
@@ -998,7 +1001,9 @@ impl TreasureRules {
     /// Expansion rolls nothing for dice with no sides (0x554d44); 2.0 would
     /// divide by zero, and rolls nothing here either.
     fn dice(&self, rand: &mut Rand, [count, sides, bonus]: [u32; 3]) -> i32 {
-        let (count, sides) = (count as i32, sides as i32);
+        const MOST_DICE: u32 = 10_000;
+        // The count is a row's field; no treasure rolls more dice than this.
+        let (count, sides) = (count.min(MOST_DICE) as i32, sides as i32);
         let mut v = bonus as i32;
         for _ in 0..count {
             let die = match self.flavor {
@@ -1321,5 +1326,65 @@ impl Installation {
         let mut list = self.saved_treasures()?;
         list.retain(|t| t.name != name);
         self.write_saved_treasures(&list)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Rules with one table, "Loop", whose only row is an item that rolls
+    /// one more time on "Loop" itself.
+    fn looping_rules(sub_table: &str) -> TreasureRules {
+        let entry = Entry {
+            weight: 1,
+            is_table: false,
+            item: Item::new("Gem", 1),
+            quantity: [1, 1, 0],
+            sub_tables: [([1, 1, 0], sub_table.into()), ([0, 0, 0], String::new())],
+            intelligent: 0,
+            spell_levels: (0, 0),
+            spell_count: 0,
+            wizard: false,
+        };
+        TreasureRules {
+            flavor: Flavor::Expansion,
+            tables: vec![Table {
+                name: "Loop".into(),
+                entries: vec![entry],
+            }],
+            by_name: HashMap::from([("Loop".to_owned(), 0)]),
+            spells: [Vec::new(), Vec::new()],
+            parts: std::array::from_fn(|_| std::array::from_fn(|_| HashMap::new())),
+            part_names: std::array::from_fn(|_| std::array::from_fn(|_| Vec::new())),
+            intelligent: intelligent::Texts::default(),
+        }
+    }
+
+    #[test]
+    fn a_row_whose_sub_table_is_its_own_table_stops_at_the_depth_limit() {
+        let rules = looping_rules("Loop");
+        let mut rand = Rand::seeded(3);
+        let item = std::thread::Builder::new()
+            .stack_size(1 << 20)
+            .spawn(move || rules.roll_table(&mut rand, "Loop").unwrap())
+            .unwrap()
+            .join()
+            .expect("the roll must not overflow the stack");
+        let mut depth = 0;
+        let mut inner = Some(&item);
+        while let Some(i) = inner {
+            depth += 1;
+            inner = i.contents.as_ref().and_then(|b| b.items.first());
+        }
+        assert!(depth <= DEPTH_LIMIT as usize + 2, "{depth}");
+    }
+
+    #[test]
+    fn a_dice_count_from_a_row_is_bounded() {
+        let rules = looping_rules("");
+        let mut rand = Rand::seeded(3);
+        let total = rules.dice(&mut rand, [u32::MAX, 1, 0]);
+        assert_eq!(total, 10_000);
     }
 }

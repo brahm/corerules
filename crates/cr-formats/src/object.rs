@@ -78,7 +78,10 @@ objects! {
 
 impl Object {
     fn read_new(class: ClassInfo, r: &mut ArchiveReader) -> Result<Self> {
-        let object = Self::read_body(&class, r)?;
+        r.enter()?;
+        let object = Self::read_body(&class, r);
+        r.leave();
+        let object = object?;
         let (_, schema) = object.class();
         if class.schema != schema {
             return Err(Error::UnexpectedSchema {
@@ -129,5 +132,55 @@ impl Field for Option<Box<Object>> {
             }
             Some(object) => object.write(w),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A `CInventoryBundle` holding one item whose contents are another
+    /// bundle, `levels` deep: the self-recursive edge of the format.
+    fn nested_bundles(levels: usize) -> Vec<u8> {
+        let mut data = vec![0xFF, 0xFF, 0x01, 0x00, 0x10, 0x00];
+        data.extend_from_slice(b"CInventoryBundle");
+        for _ in 0..levels {
+            // One item: empty name, quantity 0, then a class-ref tag for
+            // the bundle class (slot 1) that opens the next level.
+            data.extend_from_slice(&[0x01, 0x00, 0x00, 0, 0, 0, 0, 0x01, 0x80]);
+        }
+        data.extend_from_slice(&[0x00, 0x00]); // the innermost bundle is empty
+        for _ in 0..levels {
+            data.extend_from_slice(&[0, 0, 0, 0, 0, 0]); // unknown_0x8, flag, no extra
+        }
+        data
+    }
+
+    #[test]
+    fn bundles_nest_as_deep_as_the_original_needs() {
+        let data = nested_bundles(8);
+        let mut r = ArchiveReader::new(&data);
+        let object = Object::read(&mut r).expect("eight levels read");
+        assert!(matches!(object, Object::InventoryBundle(_)));
+        r.finish().expect("nothing left over");
+    }
+
+    #[test]
+    // PL-017: the first finding of the audit of 2026-12-23.
+    fn nesting_past_the_limit_is_an_error_not_a_stack_overflow() {
+        // Deep enough to overflow a small stack if the reader recursed
+        // without a bound; run on such a stack so the test itself proves it.
+        let data = nested_bundles(200_000);
+        let result = std::thread::Builder::new()
+            .stack_size(1024 * 1024)
+            .spawn(move || {
+                let mut r = ArchiveReader::new(&data);
+                Object::read(&mut r).map(|_| ())
+            })
+            .expect("thread")
+            .join()
+            .expect("the reader must not overflow the stack");
+        let message = result.expect_err("too deep").to_string();
+        assert!(message.contains("nested deeper than"), "{message}");
     }
 }

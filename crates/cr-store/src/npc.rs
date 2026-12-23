@@ -1386,6 +1386,23 @@ mod tests {
         }
     }
 
+    /// A template or the command line may name any level; the tables and
+    /// the per-level loops stop at 100.
+    #[test]
+    fn levels_from_outside_the_forms_are_clamped() {
+        let rules = rules();
+        let mut rand = Rand::seeded(1);
+        let options = NpcOptions::default();
+        let g = rules
+            .start(&mut rand, "Human", &fighter(100_000), &options)
+            .unwrap();
+        assert_eq!(g.levels, [100]);
+        let g = rules
+            .start(&mut rand, "Human", &fighter(-3), &options)
+            .unwrap();
+        assert_eq!(g.levels, [1]);
+    }
+
     #[test]
     fn encounter_npcs_roll_their_number_after_the_character() {
         let rules = rules();

@@ -94,7 +94,13 @@ impl Image {
     /// The contents of a file, or the raw records of a folder.
     pub fn read(&self, entry: &Entry) -> io::Result<Vec<u8>> {
         let mut file = self.file.borrow_mut();
-        file.seek(SeekFrom::Start(u64::from(entry.extent) * self.block))?;
+        let start = u64::from(entry.extent) * self.block;
+        // The record's size comes from the image; a size past the image's
+        // end would be allocated before the read could fail.
+        if start + u64::from(entry.size) > file.metadata()?.len() {
+            return Err(invalid("file record past the end of the image"));
+        }
+        file.seek(SeekFrom::Start(start))?;
         let mut data = vec![0; entry.size as usize];
         file.read_exact(&mut data)?;
         Ok(data)
@@ -158,6 +164,12 @@ fn record(rec: &[u8], joliet: bool) -> Option<(bool, Entry)> {
     }
     if !joliet {
         name.make_ascii_lowercase();
+    }
+    // The name becomes one path component when the image is extracted;
+    // a name that is a path, or that names a parent, is not one. A colon
+    // would make a drive-relative path on Windows (`c:x`).
+    if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\', ':', '\0']) {
+        return None;
     }
     Some((
         false,
@@ -225,6 +237,42 @@ mod tests {
             .collect();
         assert_eq!(names, [("race.dat", false), ("books", true)]);
         assert_eq!(image.read(&entries[0]).unwrap(), b"hello");
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn names_that_are_paths_and_sizes_past_the_image_are_refused() {
+        for bad in [
+            &b"../ESCAPE.TXT;1"[..],
+            b"A/B",
+            b"A\\B",
+            b"C:X",
+            b"..",
+            b".",
+        ] {
+            assert!(record(&rec(bad, 19, 5, false), false).is_none(), "{bad:?}");
+        }
+        let mut joliet = Vec::new();
+        for unit in "../x".encode_utf16() {
+            joliet.extend_from_slice(&unit.to_be_bytes());
+        }
+        assert!(record(&rec(&joliet, 19, 5, false), true).is_none());
+
+        let mut img = vec![0u8; 20 * SECTOR as usize];
+        let pvd = 16 * SECTOR as usize;
+        img[pvd] = 1;
+        img[pvd + 1..pvd + 6].copy_from_slice(b"CD001");
+        img[pvd + 128..pvd + 130].copy_from_slice(&2048u16.to_le_bytes());
+        let root = rec(&[0], 18, 2048, true);
+        img[pvd + 156..pvd + 156 + root.len()].copy_from_slice(&root);
+        let term = 17 * SECTOR as usize;
+        img[term] = 255;
+        img[term + 1..term + 6].copy_from_slice(b"CD001");
+        let path = std::env::temp_dir().join(format!("cr-iso-size-{}.iso", std::process::id()));
+        std::fs::write(&path, &img).unwrap();
+        let image = Image::open(&path).unwrap();
+        let (_, huge) = record(&rec(b"BIG.DAT;1", 19, u32::MAX, false), false).unwrap();
+        assert!(image.read(&huge).is_err());
         std::fs::remove_file(path).unwrap();
     }
 }

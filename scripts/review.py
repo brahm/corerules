@@ -98,7 +98,7 @@ COLUMNS = ['date', 'source', 'pr', 'head', 'fingerprint', 'engine', 'files', 're
            'critical', 'high', 'medium', 'low', 'fixed', 'deferred', 'dismissed', 'open',
            'open_blocking', 'behavior_changes', 'categories']
 NOT_REVIEWED = [':(exclude)docs', ':(exclude)HISTORY.md']
-PR_COMMAND = re.compile(r'(^|[\s;&|(\'"`])gh(\s+(-R|--repo)\s+\S+|\s+--repo=\S+)?\s+pr\s+(create|ready)\b(?![^;&|]*--undo)')
+PR_COMMAND = re.compile(r'(^|[\s;&|(\'"`])(\S*/)?gh(\s+(-R|--repo)\s+\S+|\s+--repo=\S+)?\s+pr\s+(create|ready)\b(?![^;&|]*--undo)')
 BLOCKING = ('critical', 'high')
 SETTINGS = ROOT / 'docs/review.toml'
 UNAVAILABLE = 3                        # the exit of `cross` when it cannot run here

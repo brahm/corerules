@@ -146,6 +146,9 @@ pub struct Psionics {
 
 /// One generation: the character being built and the stream it draws
 /// from.
+/// The highest level the NPC tables and loops know.
+pub const MOST_LEVEL: i32 = 100;
+
 pub struct Gen<'a> {
     pub d: &'a Data,
     pub r: &'a mut Rand,
@@ -158,6 +161,7 @@ pub struct Gen<'a> {
     /// Option.
     pub core: bool,
     pub classes: Vec<&'a Klass>,
+    /// One level per class, 1 to [`MOST_LEVEL`].
     pub levels: Vec<i32>,
     pub title: String,
     pub xp: Vec<i32>,
@@ -255,7 +259,9 @@ impl<'a> Gen<'a> {
             ks.push(&d.classes[k]);
         }
         let (race, subrace) = resolve_race(d, race, po)?;
-        let levels: Vec<i32> = classes.iter().map(|c| c.1).collect();
+        // Levels come from a template or the command line as well as the
+        // forms; the tables and the per-level loops go to 100.
+        let levels: Vec<i32> = classes.iter().map(|c| c.1.clamp(1, MOST_LEVEL)).collect();
         Ok(Self {
             d,
             r,

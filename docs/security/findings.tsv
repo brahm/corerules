@@ -1,3 +1,29 @@
 # SPDX-FileCopyrightText: 2026 Wagner Brahm
 # SPDX-License-Identifier: MIT
 id	verdict	severity	class	where	found	source	backlog	status	closed	fingerprint
+S-001	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	4a677630c30a
+S-002	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	d0dec7d4ea81
+S-003	confirmed	medium	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	4d1e12b78bf8
+S-004	confirmed	medium	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	fefec9840ec9
+S-005	confirmed	low	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	01a619087715
+S-006	confirmed	low	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	8bb441bb0161
+S-007	confirmed	low	Business logic	crates/cr-formats/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	07b705874917
+S-008	confirmed	low	Resource and file handling	crates/cr-formats/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	2bbf9cd44288
+S-009	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	794ea5900326
+S-010	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	40184062f3b8
+S-011	needs_validation	-	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-005	open	-	ee35c9ec2c5d
+S-012	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	361de352a6cb
+S-013	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	5556ff75e3f0
+S-014	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	472b8ee2a305
+S-015	confirmed	low	Resource and file handling	crates/cr-gtk/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	403cbdf6c150
+S-016	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	7ae8c4ba67a9
+S-017	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	67e12ac1a717
+S-018	needs_validation	-	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-004	open	-	0b9a06ea2bff
+S-019	confirmed	high	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	477f17389f5e
+S-020	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	e49bae467ca2
+S-021	needs_validation	-	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-005	open	-	c74220910275
+S-022	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	4af8902ea350
+S-023	confirmed	high	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	5d5dfadee461
+S-024	needs_validation	-	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	B-003	open	-	991a37b5c0cd
+S-025	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	bebd58b41717
+S-026	needs_validation	-	Business logic	crates/cr-store/src/userdb/classes	2026-12-23	audit 2026-12-23	B-005	open	-	897527e7e470

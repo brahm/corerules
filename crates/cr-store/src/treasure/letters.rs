@@ -109,7 +109,7 @@ fn parse_counts(text: &str) -> Result<[i32; 26], String> {
             && bytes[1].is_ascii_digit()
         {
             let letter = last.ok_or_else(|| format!("{token}: no letter before it"))?;
-            counts[letter] -= 1;
+            counts[letter] = counts[letter].saturating_sub(1);
             (letter, &token[1..])
         } else {
             let c = bytes[0].to_ascii_uppercase();
@@ -125,8 +125,20 @@ fn parse_counts(text: &str) -> Result<[i32; 26], String> {
         let n: i32 = rest
             .parse()
             .map_err(|_| format!("{token}: not a treasure letter"))?;
-        counts[letter] += n;
+        counts[letter] = counts[letter].saturating_add(n);
         last = Some(letter);
     }
     Ok(counts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letter_counts_saturate() {
+        let counts = parse_letters("Ax2147483647 A x3").unwrap();
+        assert_eq!(counts[0], u32::try_from(i32::MAX).unwrap());
+        assert_eq!(parse_letters("Bx2 Q").unwrap()[1], 2);
+    }
 }

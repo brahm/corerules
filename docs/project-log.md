@@ -127,6 +127,28 @@ now; suspend P5. When I resume development I will restart the planning."
 Consequences. The dashboard shows no phase in progress and no
 forecast beyond the work done.
 
+### D-056: the two audits run while development is paused (2026-12-23)
+
+Decision. At Wagner Brahm's request to review all the code for bugs,
+slow paths and security problems, the two audits that D-053 moved to
+P6 (B-001, the audit of the code, and B-002, the security audit) run
+now over the whole repository. The confirmed findings whose fix is
+small and safe are fixed in the same set of tasks, each with a test
+that failed first. The rest of P6 stays paused.
+
+Why. The request names the whole code base and asks for fixes; the
+audits were the planned shape of that work, and running them records
+the result where the next audit can compare it.
+
+Consequences. The audit report is `docs/audits/2026-12-23.md` and the
+security register in `docs/security` holds the run and its 26
+records. Twenty-one security findings and about twenty other bugs are
+fixed; what needs the maker's decision, a platform this host cannot
+build, or a check against the original went to the backlog (B-003 to
+B-010), all in P6. The two decisions the audit asks of the maker are
+the escaping of the HTML sheet export (B-003) and a bound on what an
+encounter template can roll (B-004).
+
 ### D-054 and D-055: the kit 2.0 (2026-12-12)
 
 Decision. The project moves to Project Kit 2.0 on the frontier profile

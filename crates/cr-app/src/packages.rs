@@ -264,7 +264,9 @@ impl Renaming {
             let name = format!("{}*", item.name);
             if !name_taken(parts, &name, &self.before) {
                 if part {
-                    self.before.push(item.name.clone());
+                    // The part is imported under the starred name, which
+                    // the items after it must not take.
+                    self.before.push(name);
                 }
                 self.at += 1;
                 continue;
@@ -436,7 +438,7 @@ impl PackageEditor {
 /// Writes `file` at `path`.
 pub fn write(path: &Path, file: &ExportFile) -> Result<(), String> {
     let bytes = file.to_bytes().map_err(|e| e.to_string())?;
-    std::fs::write(path, bytes).map_err(|e| format!("{}: {e}", path.display()))
+    cr_store::edit::write_file(path, &bytes).map_err(|e| e.to_string())
 }
 
 /// Reads the package at `path`.
@@ -521,6 +523,25 @@ mod tests {
             panic!("asked again");
         };
         assert_eq!(names.get(&2).map(String::as_str), Some("Old Sword"));
+    }
+
+    /// Two parts hidden by the same standard name: the first takes the
+    /// starred name, so the second is asked.
+    #[test]
+    fn two_parts_renamed_alike_do_not_both_take_the_star() {
+        let parts = UserDb::<Parts>::new(Flavor::Expansion, Vec::new(), Vec::new());
+        let preview = vec![
+            content(Category::Part(0), "Sword", Clash::Standard),
+            content(Category::Part(0), "Sword", Clash::Standard),
+        ];
+        let mut renaming = Renaming::new(vec![0, 1]);
+        assert_eq!(
+            renaming.next(&preview, &parts),
+            Step::Ask {
+                n: 1,
+                name: "Sword*".into()
+            }
+        );
     }
 
     #[test]

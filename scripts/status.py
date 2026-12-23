@@ -91,7 +91,8 @@ def red_checks():
         try:
             done = subprocess.run([sys.executable, str(ROOT / 'scripts' / args[0]), *args[1:]], cwd=ROOT,
                                   capture_output=True, text=True, timeout=left)
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError) as e:
+            out.append(f'RED: {name} could not run: {type(e).__name__}')
             continue
         if done.returncode:
             said = [line.strip() for line in (done.stderr + done.stdout).splitlines() if line.strip()]

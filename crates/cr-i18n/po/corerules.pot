@@ -119,6 +119,15 @@ msgstr ""
 msgid "Could not write {file}: {e}"
 msgstr ""
 
+#: crates/cr-app/src/addons.rs:333
+#: crates/cr-app/src/addons.rs:341
+msgid "Too large"
+msgstr ""
+
+#: crates/cr-app/src/addons.rs:662
+msgid "{place} is not a picture under Bitmaps or UserBMP"
+msgstr ""
+
 #: crates/cr-app/src/addons.rs:685
 msgid "{n} item came in."
 msgid_plural "{n} items came in."

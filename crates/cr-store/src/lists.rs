@@ -388,15 +388,9 @@ impl CharacterLists {
         let worn_before = d.inventory[WORN].clone();
         for (b, wanted) in self.equipment.iter().enumerate() {
             let old = std::mem::take(&mut d.inventory[b].items);
+            // The money pouch's items that are not coins are in `wanted`
+            // like any other item; the coins come from `self.coins` below.
             let mut bundle = InventoryBundle { items: Vec::new() };
-            if b == MONEY {
-                // Keep whatever is there that is not a coin.
-                bundle.items = old
-                    .iter()
-                    .filter(|i| coin(&i.name).is_none())
-                    .cloned()
-                    .collect();
-            }
             let mut fresh = Vec::new();
             for item in wanted {
                 match item.original.and_then(|i| old.get(i)) {
@@ -791,6 +785,30 @@ mod tests {
         assert!(!a.armor.contains(&worn.name));
         assert_eq!(a.armor.len(), before.data.armor.len() - 1);
         assert_eq!(CharacterLists::of(&after).coins, [0, 3, 0, 20, 1]);
+    }
+
+    /// A gem in the money pouch is one item before and after a save.
+    #[test]
+    fn an_item_that_is_not_a_coin_stays_once_in_the_money_pouch() {
+        let mut before = Character::parse(BORIN).unwrap();
+        before.data.inventory[MONEY].items.push(InventoryItem {
+            name: "Gem".into(),
+            quantity: 1,
+            contents: None,
+            unknown_0x8: 999,
+            flag_0x4: 0,
+            extra: None,
+        });
+        let lists = CharacterLists::of(&before);
+        assert_eq!(lists.equipment[MONEY].len(), 1);
+        let mut after = before.clone();
+        lists.apply(&mut after, &table()).unwrap();
+        let gems = after.data.inventory[MONEY]
+            .items
+            .iter()
+            .filter(|i| i.name == "Gem")
+            .count();
+        assert_eq!(gems, 1);
     }
 
     #[test]

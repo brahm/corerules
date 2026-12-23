@@ -14,6 +14,7 @@ because something was not specified.
 
 | Id | Date | What went wrong | Cause | Guard | Status |
 | --- | --- | --- | --- | --- | --- |
+| L-001 | 2026-12-23 | Parsers of the original's files checked every read against the buffer but trusted the counts, sizes and depths the file declared, so a hostile file could exhaust memory or the stack, and two write paths trusted names from a file | No rule asked for a bound on what a file declares, only on what it holds; the parity tests use the original's own files, which are well formed | The hostile-input tests added by the audit of 2026-12-23 in cr-formats, cr-store and cr-app, and docs/engineering.md: a count, size, depth or name read from a file is bounded or refused before it drives an allocation, a loop, a recursion or a path | guarded |
 
 | Column | Meaning |
 | --- | --- |

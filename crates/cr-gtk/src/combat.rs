@@ -377,8 +377,12 @@ impl State {
         for (slot, combo) in self.picks.iter().enumerate() {
             match picks.iter().find(|p| p.slot == slot) {
                 Some(pick) => {
-                    combo.row.set_title(&pick.title);
-                    combo.row.set_subtitle(&pick.text);
+                    // An action row reads its texts as markup; a kit's text
+                    // is the database's and may hold `&` or `<`.
+                    combo.row.set_title(&glib::markup_escape_text(&pick.title));
+                    combo
+                        .row
+                        .set_subtitle(&glib::markup_escape_text(&pick.text));
                     combo.refill(pick.choices.clone());
                     combo.row.set_visible(true);
                 }

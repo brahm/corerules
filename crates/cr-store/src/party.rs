@@ -190,6 +190,9 @@ impl Installation {
         let mut deleted = Vec::new();
         for file in files {
             let position = position(&index, file)?;
+            // The index came from a disc or folder the user opened; its
+            // names must stay inside Chars/ before they are renamed.
+            crate::edit::character_path(&index.entries[position].file)?;
             let entry = index.entries.remove(position);
             deleted.push(Deleted {
                 name: entry.name.clone(),
@@ -218,6 +221,7 @@ impl Installation {
         }
         let chars = self.chars_folder()?;
         for d in deleted.iter().rev() {
+            crate::edit::character_path(&d.file)?;
             if index
                 .entries
                 .iter()
@@ -339,4 +343,32 @@ fn position(index: &CharacterIndex, file: &str) -> Result<usize> {
         .iter()
         .position(|e| e.file.eq_ignore_ascii_case(file))
         .ok_or_else(|| Error::Invalid(tr!("{file} is not in the character list", file)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const INDEX: &[u8] = include_bytes!("../../../tests/fixtures/characters/index.chr");
+
+    /// A character list whose first entry names a file outside Chars/,
+    /// as an index copied from a hostile disc could.
+    #[test]
+    fn a_character_file_named_outside_chars_is_not_deleted() {
+        let root = std::env::temp_dir().join(format!("cr-party-dots-{}", std::process::id()));
+        fs::create_dir_all(root.join("Database")).unwrap();
+        fs::create_dir_all(root.join("Chars")).unwrap();
+        let mut index = CharacterIndex::parse(INDEX).unwrap();
+        index.entries[0].file = "../outside.dat".into();
+        fs::write(root.join("Chars/index.chr"), index.to_bytes().unwrap()).unwrap();
+        fs::write(root.join("outside.dat"), b"keep me").unwrap();
+
+        let install = Installation::open(&root).unwrap();
+        assert!(install.delete_character("../outside.dat").is_err());
+        assert!(install.delete_character("c:outside.dat").is_err());
+        assert_eq!(fs::read(root.join("outside.dat")).unwrap(), b"keep me");
+        assert!(!root.join("outside.dat.bak").exists());
+        assert_eq!(install.characters().unwrap().entries.len(), 2);
+        fs::remove_dir_all(root).unwrap();
+    }
 }

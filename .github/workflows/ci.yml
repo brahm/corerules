@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   # The Linux checks (format, lint, tests of the whole workspace) are the
   # job `test` of project.yml, which runs scripts/project-checks.sh.

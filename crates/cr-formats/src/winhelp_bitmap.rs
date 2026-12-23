@@ -77,6 +77,9 @@ pub(crate) fn bitmap(file: &[u8]) -> Option<Bitmap> {
         .find_map(|offset| picture(file, offset as usize))
 }
 
+/// The most pixels a help picture may have (4096 by 4096).
+const MAX_PIXELS: usize = 1 << 24;
+
 fn picture(file: &[u8], start: usize) -> Option<Bitmap> {
     let mut c = Cursor {
         data: file,
@@ -127,6 +130,11 @@ fn picture(file: &[u8], start: usize) -> Option<Bitmap> {
     let data_offset = c.u32()? as usize;
     let _hotspot_offset = c.u32()?;
     if width == 0 || height == 0 || width > 0x8000 || height > 0x8000 || bit_count > 32 {
+        return None;
+    }
+    // A help picture fits a screen; the pixel buffer is allocated from
+    // these numbers, so the area is bounded too, not only each axis.
+    if width as usize * height as usize > MAX_PIXELS {
         return None;
     }
     let colors = if colors_used != 0 {
@@ -195,5 +203,25 @@ mod tests {
     #[test]
     fn run_length_packing_repeats_and_copies() {
         assert_eq!(unrle(&[3, b'x', 0x82, b'a', b'b']), b"xxxab");
+    }
+
+    #[test]
+    fn a_picture_declaring_a_huge_area_is_refused_before_allocation() {
+        // One kind-6 picture: 32768 by 32768 at 32 bits with one data byte.
+        // A culong whose first byte is even is a u16 shifted left once,
+        // odd a u32; a cushort likewise a u8 or a u16.
+        let mut shg = vec![0x6C, 0x50, 0x01, 0x00, 0x08, 0x00, 0x00, 0x00];
+        shg.extend_from_slice(&[6, 0]); // kind, packing
+        shg.extend_from_slice(&[2, 0, 2, 0]); // x and y dpi 1
+        shg.extend_from_slice(&[2, 0x40]); // planes 1, 32 bits
+        shg.extend_from_slice(&[0x01, 0x00, 0x01, 0x00]); // width 0x8000
+        shg.extend_from_slice(&[0x01, 0x00, 0x01, 0x00]); // height 0x8000
+        shg.extend_from_slice(&[0, 0, 0, 0]); // colours used 0, important 0
+        shg.extend_from_slice(&[2, 0, 0, 0]); // size 1, hotspot size 0
+        shg.extend_from_slice(&32u32.to_le_bytes()); // data offset from the picture
+        shg.extend_from_slice(&[0, 0, 0, 0]); // hotspot offset
+        assert_eq!(shg.len(), 8 + 32);
+        shg.push(0); // the only pixel byte
+        assert!(bitmap(&shg).is_none());
     }
 }

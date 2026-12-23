@@ -117,6 +117,10 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--no-art"]
     out = Path(args[0] if args else "_site").resolve()
     if out.exists():
+        # Only a folder this script built before (it leaves .nojekyll) or an
+        # empty one is replaced: a mistyped argument must not delete a folder.
+        if any(out.iterdir()) and not (out / ".nojekyll").exists():
+            sys.exit(f"{out} is not a site built here: not removing it")
         shutil.rmtree(out)
     out.mkdir(parents=True)
 

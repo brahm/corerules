@@ -470,11 +470,21 @@ pub struct ClassList {
     pub names: Vec<String>,
 }
 
+/// How many classes a character record has room for: experience,
+/// hit-point rolls and class slots are all arrays of five.
+pub const MOST_CLASSES: u32 = 5;
+
 impl Field for ClassList {
     fn read(r: &mut ArchiveReader) -> Result<Self> {
         let count = r.read_u32()?;
+        if count > MOST_CLASSES {
+            return Err(Error::Malformed(format!(
+                "{count} classes at offset {:#x}; a character has at most {MOST_CLASSES}",
+                r.position()
+            )));
+        }
         let unknown_0x50 = Field::read(r)?;
-        let mut names = Vec::with_capacity(count.min(16) as usize);
+        let mut names = Vec::with_capacity(count as usize);
         for _ in 0..count {
             names.push(r.read_string()?);
         }
@@ -581,6 +591,24 @@ mod tests {
     const INDEX: &[u8] = include_bytes!("../../../tests/fixtures/characters/index.chr");
     const BORIN: &[u8] = include_bytes!("../../../tests/fixtures/characters/90688519.dat");
     const LIRAEL: &[u8] = include_bytes!("../../../tests/fixtures/characters/90988519.dat");
+
+    #[test]
+    fn a_class_list_has_at_most_five_names() {
+        // count, the ten style words, then the names.
+        let mut five = 5u32.to_le_bytes().to_vec();
+        five.extend_from_slice(&[0; 40]);
+        five.extend_from_slice(&[1, b'a'].repeat(5));
+        let list = ClassList::read(&mut ArchiveReader::new(&five)).expect("five classes");
+        assert_eq!(list.names.len(), 5);
+
+        let mut six = 6u32.to_le_bytes().to_vec();
+        six.extend_from_slice(&[0; 40]);
+        six.extend_from_slice(&[1, b'a'].repeat(6));
+        let message = ClassList::read(&mut ArchiveReader::new(&six))
+            .expect_err("six classes do not fit the record")
+            .to_string();
+        assert!(message.contains("at most 5"), "{message}");
+    }
 
     #[test]
     fn index_reads_both_characters() {

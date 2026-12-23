@@ -337,7 +337,8 @@ pub fn random_background<'a>(rand: &mut Rand, backgrounds: &'a [String]) -> Opti
 
 /// `Chars/<file>`, refusing names that would leave the folder.
 pub(crate) fn character_path(file: &str) -> Result<String> {
-    if file.is_empty() || file.contains(['/', '\\']) || file.starts_with('.') {
+    // A colon would make a drive-relative path on Windows (`c:x`).
+    if file.is_empty() || file.contains(['/', '\\', ':']) || file.starts_with('.') {
         return Err(Error::Invalid(tr!(
             "{file} is not a character file name",
             file
@@ -360,6 +361,21 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     fs::rename(&temporary, path).map_err(io(path))
 }
 
+/// Writes `bytes` at `path`, over a file that is there, through a
+/// temporary file in the same folder: a write that fails half way leaves
+/// the old file as it was instead of a truncated one.
+pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
+    let temporary = with_suffix(path, ".tmp");
+    fs::write(&temporary, bytes).map_err(|source| Error::Io {
+        path: temporary.clone(),
+        source,
+    })?;
+    fs::rename(&temporary, path).map_err(|source| Error::Io {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
 pub(crate) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(suffix);
@@ -374,6 +390,22 @@ mod tests {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/characters"
     );
+
+    #[test]
+    fn a_whole_file_is_written_through_a_temporary_name() {
+        let dir = std::env::temp_dir().join(format!("cr-edit-whole-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("party.xpx");
+        write_file(&path, b"first").unwrap();
+        write_file(&path, b"second").unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"second");
+        assert_eq!(
+            fs::read_dir(&dir).unwrap().count(),
+            1,
+            "no temporary file left"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     fn copy_of_fixtures(name: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!("cr-edit-{name}-{}", std::process::id()));

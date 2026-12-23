@@ -86,10 +86,7 @@ fn write_package(path: &Path, file: &ExportFile) -> Result<()> {
         path: path.to_path_buf(),
         source,
     })?;
-    std::fs::write(path, bytes).map_err(|source| Error::Io {
-        path: path.to_path_buf(),
-        source,
-    })
+    cr_store::edit::write_file(path, &bytes)
 }
 
 pub fn read_package(path: &Path) -> Result<ExportFile> {

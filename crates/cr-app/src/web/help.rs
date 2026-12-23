@@ -409,7 +409,18 @@ fn family(face: &str) -> String {
     } else {
         "serif"
     };
-    format!("'{}',{generic}", face.replace(['\'', '"', '\\', ';'], ""))
+    // The face goes into a style attribute, whose value the browser
+    // decodes for character references before the CSS is parsed; only
+    // the characters of a font name may stay.
+    format!("'{}',{generic}", font_name(face))
+}
+
+/// `face` reduced to the characters of a font name: letters, digits,
+/// spaces and `_ . -`.
+pub(crate) fn font_name(face: &str) -> String {
+    face.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '_' | '.' | '-'))
+        .collect()
 }
 
 pub(crate) fn hex(Rgb(r, g, b): Rgb) -> String {
@@ -492,6 +503,14 @@ mod tests {
             format: Format::default(),
             link,
         })
+    }
+
+    #[test]
+    fn a_face_name_cannot_open_a_css_declaration() {
+        let hostile = "x&#39,serif&#59background:url(https://a.example/t)&#59x:&#39";
+        let css = family(hostile);
+        assert!(!css.contains(['&', '#', ';', '(', ':']), "{css}");
+        assert_eq!(family("Times New Roman"), "'Times New Roman',serif");
     }
 
     fn paragraph(items: Vec<Item>) -> Paragraph {

@@ -15,3 +15,4 @@ PL-011	Independence	Rules content without the discs	In	Missing	-	P6	Step 4.3; op
 PL-012	Independence	Leaving the original's formats, with an export to them kept	In	Missing	-	P6	Step 4.4, only when nothing depends on them
 PL-013	Out of scope	The original's animations, sounds, animated assistant and TSR web links	Out: left out of the parity audit, the pages no longer exist	Missing	-	-	X5
 PL-014	Out of scope	Windows-only User Options and the Options › Interface and Updates pages	Out: they configure Windows-only behaviour	Missing	-	-	X6
+PL-017	Maintenance	The code review of the whole repository for bugs, slow paths and security problems (the audits B-001 and B-002), with the confirmed findings fixed under a test each	In	Done	-	P6	docs/audits/2026-12-23.md and docs/security; the tests cite the id

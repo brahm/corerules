@@ -3,6 +3,7 @@
 //! books' Help versions open them.
 
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 
 use cr_formats::database::ObjectList;
 use cr_formats::object::Object;
@@ -350,21 +351,30 @@ impl Installation {
     /// includes every book's).
     pub fn help_contents(&self, name: &str) -> Option<Contents> {
         let stem = name.rsplit_once('.').map_or(name, |(s, _)| s);
-        let mut contents = self.contents_file(&format!("{stem}.cnt"), 0)?;
+        let mut contents = self.contents_file(&format!("{stem}.cnt"), 0, &mut Vec::new())?;
         contents.includes.clear();
         Some(contents).filter(|c| !c.entries.is_empty())
     }
 
     /// `Help/<file>` with its includes in place; included entries name
-    /// their help file.
-    fn contents_file(&self, file: &str, depth: u32) -> Option<Contents> {
-        let data = std::fs::read(self.path(&format!("Help/{file}"))?).ok()?;
+    /// their help file. A file already read (`seen`, lower-cased) is not
+    /// read again: a file that includes itself, or two that include each
+    /// other, would otherwise multiply at every level.
+    fn contents_file(&self, file: &str, depth: u32, seen: &mut Vec<PathBuf>) -> Option<Contents> {
+        // Keyed on the file found, not on the include's spelling: `X.cnt`,
+        // `/X.cnt` and `x.cnt` are one file.
+        let path = self.path(&format!("Help/{file}"))?;
+        if seen.contains(&path) {
+            return None;
+        }
+        seen.push(path.clone());
+        let data = std::fs::read(path).ok()?;
         let mut contents = Contents::parse(&data);
         if depth > 4 {
             return Some(contents);
         }
         for (at, include) in std::mem::take(&mut contents.includes).into_iter().rev() {
-            let Some(mut included) = self.contents_file(&include, depth + 1) else {
+            let Some(mut included) = self.contents_file(&include, depth + 1, seen) else {
                 continue;
             };
             if let Some(base) = &included.base {
@@ -964,6 +974,26 @@ mod tests {
             ItemKind::order(topic::MONSTERS),
             [Monster, Part, Spell, Character, Psionic]
         );
+    }
+
+    /// A contents file that includes itself eight times is read once, not
+    /// 1 + 8 + 64 + ... times.
+    #[test]
+    fn a_contents_file_is_read_once_however_often_it_is_included() {
+        let root = std::env::temp_dir().join(format!("cr-help-cnt-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("Database")).unwrap();
+        std::fs::create_dir_all(root.join("Help")).unwrap();
+        let mut cnt = String::from(":Base X.hlp\n1 Topic=ctx\n");
+        for spelling in [
+            "X.cnt", "x.cnt", "/X.cnt", "//X.cnt", "\\X.cnt", "X.cnt/", "X.CNT", "X.cnt",
+        ] {
+            cnt.push_str(&format!(":include {spelling}\n"));
+        }
+        std::fs::write(root.join("Help/X.cnt"), cnt).unwrap();
+        let install = Installation::open(&root).unwrap();
+        let contents = install.help_contents("X.hlp").unwrap();
+        assert_eq!(contents.entries.len(), 1);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     /// With `CORERULES_DIR` (an Expansion installation): every row the

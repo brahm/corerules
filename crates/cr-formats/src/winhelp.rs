@@ -22,7 +22,8 @@
 //! or a web page ([`Macro`]) are left out. The layout is specified in
 //! `docs/formats/help.md`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use crate::rtf::{Align, Format, Rgb, TabKind, TabStop, cp1252};
 use crate::{Error, Result};
@@ -195,8 +196,17 @@ pub struct HelpFile {
     pub contents: usize,
     contexts: HashMap<u32, u32>,
     map: HashMap<u32, u32>,
-    pictures: HashMap<u16, Vec<u8>>,
+    /// The file's bytes, kept for the pictures.
+    data: Arc<[u8]>,
+    /// Where each `|bmN` internal file lies in `data`. Ranges, not
+    /// copies: a directory may name the same bytes many times.
+    pictures: HashMap<u16, std::ops::Range<usize>>,
 }
+
+/// The most bytes a topic record may expand to. A record holds one
+/// topic's text or one paragraph, far below this; a declared size past
+/// it is corrupt or hostile and must not drive an allocation.
+const MAX_EXPANDED: usize = 1 << 24;
 
 struct Reader<'a> {
     data: &'a [u8],
@@ -389,14 +399,15 @@ enum Phrases {
 
 impl Phrases {
     fn expand(&self, data: &[u8], size: usize) -> Vec<u8> {
-        if data.len() >= size {
+        let size = size.min(MAX_EXPANDED);
+        if data.len() >= size || matches!(self, Phrases::None) {
             return data.to_vec();
         }
         let mut out = Vec::with_capacity(size);
         let mut i = 0;
         let phrase = |list: &Vec<Vec<u8>>, n: usize| list.get(n).cloned().unwrap_or_default();
         match self {
-            Phrases::None => return data.to_vec(),
+            Phrases::None => unreachable!("returned above"),
             Phrases::Old(list) => {
                 while i < data.len() && out.len() < size {
                     let b = data[i];
@@ -504,6 +515,10 @@ impl<'a> Parser<'a> {
             } else {
                 image.to_vec()
             };
+            // Every phrase takes at least one byte of the image, so a count
+            // past the image's length is corrupt and would only grow the
+            // offsets table.
+            let n = n.min(image.len());
             let words = index.get(28..).unwrap_or_default();
             let mut at = 0usize;
             let mut bit = || {
@@ -864,7 +879,8 @@ impl HelpFile {
             if let Some(n) = name.strip_prefix("|bm").and_then(|n| n.parse().ok())
                 && let Some(f) = parser.file(name)
             {
-                pictures.insert(n, f.to_vec());
+                let start = f.as_ptr() as usize - data.as_ptr() as usize;
+                pictures.insert(n, start..start + f.len());
             }
         }
         let mut help = HelpFile {
@@ -875,6 +891,7 @@ impl HelpFile {
             contents: 0,
             contexts,
             map,
+            data: Arc::from(data),
             pictures,
         };
         help.contents = help.topic_at(contents_offset).unwrap_or(0);
@@ -924,7 +941,7 @@ impl HelpFile {
     /// Bitmap `n` (`|bmN`) as a `.bmp` file: the first picture in it that
     /// is a bitmap.
     pub fn picture(&self, n: u16) -> Option<Bitmap> {
-        crate::winhelp_bitmap::bitmap(self.pictures.get(&n)?)
+        crate::winhelp_bitmap::bitmap(self.data.get(self.pictures.get(&n)?.clone())?)
     }
 }
 
@@ -961,10 +978,11 @@ impl Parser<'_> {
         let mut row = 0u32;
         let mut non_scrolling = 0u32;
         let mut pos = 12u32;
-        let mut seen = 0usize;
+        // Records chain through `next`; a chain that comes back to a record
+        // it visited would repeat it until the buffer bound.
+        let mut visited = HashSet::new();
         while let Some(at) = position(pos) {
-            seen += 1;
-            if at + 21 > buffer.len() || seen > buffer.len() {
+            if at + 21 > buffer.len() || !visited.insert(pos) {
                 break;
             }
             let mut r = Reader::new(&buffer, at);
@@ -1095,6 +1113,94 @@ mod tests {
         assert_eq!(context_hash("1"), 1);
         assert_eq!(context_hash("0"), 10);
         assert_eq!(context_hash("_."), 13 * 43 + 12);
+    }
+
+    /// One internal file as `Parser::file` reads it: a 9-byte header whose
+    /// second word is the used size, then the body.
+    fn internal_file(
+        data: &mut Vec<u8>,
+        files: &mut HashMap<String, usize>,
+        name: &str,
+        body: &[u8],
+    ) {
+        files.insert(name.into(), data.len());
+        data.extend_from_slice(&(body.len() as u32 + 9).to_le_bytes());
+        data.extend_from_slice(&(body.len() as u32).to_le_bytes());
+        data.push(0);
+        data.extend_from_slice(body);
+    }
+
+    #[test]
+    fn a_declared_record_size_does_not_drive_the_expansion() {
+        let phrases = Phrases::Old(vec![vec![b'a'; 1 << 16]]);
+        let data = [1u8, 0].repeat(64);
+        let out = phrases.expand(&data, 1 << 30);
+        assert!(out.capacity() <= MAX_EXPANDED, "{}", out.capacity());
+        assert_eq!(out.len(), 64 << 16);
+        assert_eq!(Phrases::None.expand(&data, 1 << 30), data);
+    }
+
+    #[test]
+    fn a_hall_phrase_count_is_bounded_by_the_image() {
+        let mut data = Vec::new();
+        let mut files = HashMap::new();
+        let mut index = vec![0u8; 4];
+        index.extend_from_slice(&u32::MAX.to_le_bytes()); // phrase count
+        index.extend_from_slice(&[0; 4]);
+        index.extend_from_slice(&1u32.to_le_bytes()); // image size
+        index.extend_from_slice(&1u32.to_le_bytes()); // compressed size: not packed
+        index.extend_from_slice(&[0; 4]);
+        index.extend_from_slice(&[0, 0]); // bits
+        internal_file(&mut data, &mut files, "|PhrIndex", &index);
+        internal_file(&mut data, &mut files, "|PhrImage", b"x");
+        let parser = Parser {
+            data: &data,
+            files,
+            minor: 21,
+            flags: 0,
+        };
+        match parser.phrases().unwrap() {
+            Phrases::Hall(list) => assert!(list.len() <= 1, "{}", list.len()),
+            Phrases::Old(_) | Phrases::None => panic!("not a Hall phrase table"),
+        }
+    }
+
+    #[test]
+    fn a_cycle_of_topic_records_is_walked_once() {
+        // An uncompressed |TOPIC of one block: record A at position 12
+        // points to record B, which points back to A.
+        let mut block = vec![0u8; 12];
+        let record = |next: u32, title: &[u8]| {
+            let mut r = Vec::new();
+            let size1 = 21 + 20u32;
+            let size = size1 + title.len() as u32;
+            r.extend_from_slice(&size.to_le_bytes());
+            r.extend_from_slice(&(title.len() as u32).to_le_bytes());
+            r.extend_from_slice(&[0; 4]);
+            r.extend_from_slice(&next.to_le_bytes());
+            r.extend_from_slice(&size1.to_le_bytes());
+            r.push(2);
+            r.extend_from_slice(&[0; 20]);
+            r.extend_from_slice(title);
+            r
+        };
+        let a = record(12 + 43, b"A\0");
+        assert_eq!(a.len(), 43);
+        block.extend(a);
+        block.extend(record(12, b"B\0"));
+        block.resize(4096, 0);
+        let mut data = Vec::new();
+        let mut files = HashMap::new();
+        internal_file(&mut data, &mut files, "|TOPIC", &block);
+        let parser = Parser {
+            data: &data,
+            files,
+            minor: 21,
+            flags: 0,
+        };
+        let topics = parser.topics(&[], &Phrases::None).unwrap();
+        let titles: Vec<_> = topics.iter().map(|t| t.title.as_str()).collect();
+        assert_eq!(titles, ["A", "B"]);
     }
 
     #[test]

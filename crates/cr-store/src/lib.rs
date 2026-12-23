@@ -204,6 +204,9 @@ impl Installation {
     /// Resolves a relative path such as `Chars/index.chr`, matching each
     /// component without regard to case.
     pub fn path(&self, relative: &str) -> Option<PathBuf> {
+        if !stays_inside(relative) {
+            return None;
+        }
         relative
             .split(['/', '\\'])
             .filter(|c| !c.is_empty())
@@ -211,9 +214,16 @@ impl Installation {
     }
 
     pub fn read(&self, relative: &str) -> Result<Vec<u8>> {
-        let path = self
-            .path(relative)
-            .unwrap_or_else(|| self.root.join(relative));
+        let path = match self.path(relative) {
+            Some(path) => path,
+            None if stays_inside(relative) => self.root.join(relative),
+            None => {
+                return Err(Error::Io {
+                    path: self.root.join(relative),
+                    source: io::Error::new(io::ErrorKind::NotFound, "path leaves the installation"),
+                });
+            }
+        };
         fs::read(&path).map_err(|source| Error::Io { path, source })
     }
 
@@ -261,6 +271,16 @@ fn can_write_in(dir: &Path) -> bool {
     made && fs::remove_file(&probe).is_ok()
 }
 
+/// Whether a relative path names something under the folder it is
+/// joined to: no `.` or `..` component and no drive. Names come from
+/// data files (an index, a contents file, a stored picture path) that the
+/// user did not write, so they are not trusted to stay inside.
+fn stays_inside(relative: &str) -> bool {
+    relative
+        .split(['/', '\\'])
+        .all(|c| c != "." && c != ".." && !c.contains(':'))
+}
+
 fn find_entry(dir: &Path, name: &str) -> Option<PathBuf> {
     // On Windows and macOS, whose disks ignore case, every spelling
     // exists, and the shortcut would give back the one asked for; the
@@ -296,6 +316,19 @@ mod tests {
             Some(root.join("Chars/INDEX.CHR"))
         );
         assert!(install.characters().unwrap().entries.is_empty());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_path_that_leaves_the_installation_does_not_resolve() {
+        let root = std::env::temp_dir().join(format!("cr-store-dots-{}", std::process::id()));
+        fs::create_dir_all(root.join("Database")).unwrap();
+        fs::write(root.join("outside.dat"), b"x").unwrap();
+        let install = Installation::open(root.join("Database").parent().unwrap()).unwrap();
+        assert_eq!(install.path("Database/../outside.dat"), None);
+        assert_eq!(install.path("./outside.dat"), None);
+        assert!(install.read("Database/../outside.dat").is_err());
+        assert_eq!(install.read("outside.dat").unwrap(), b"x");
         fs::remove_dir_all(root).unwrap();
     }
 

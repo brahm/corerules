@@ -119,6 +119,15 @@ msgstr "Zuerst werden die Benutzerdatenbanken und die Charaktere in eine Sicheru
 msgid "Could not write {file}: {e}"
 msgstr "{file} konnte nicht geschrieben werden: {e}"
 
+#: crates/cr-app/src/addons.rs:333
+#: crates/cr-app/src/addons.rs:341
+msgid "Too large"
+msgstr "Zu groß"
+
+#: crates/cr-app/src/addons.rs:662
+msgid "{place} is not a picture under Bitmaps or UserBMP"
+msgstr "{place} ist kein Bild unter Bitmaps oder UserBMP"
+
 #: crates/cr-app/src/addons.rs:685
 msgid "{n} item came in."
 msgid_plural "{n} items came in."
