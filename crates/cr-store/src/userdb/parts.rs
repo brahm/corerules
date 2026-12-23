@@ -154,6 +154,7 @@ pub fn source_type(name: &str) -> Option<usize> {
     PART_TYPES.iter().position(|t| *t == Some(name))
 }
 
+/// The name of a part type ("Weapons" for 0); "Parts" for one without.
 pub fn type_name(part_type: usize) -> &'static str {
     PART_TYPES
         .get(part_type)
@@ -263,6 +264,7 @@ pub fn rogue_skills(install: &Installation) -> Result<Vec<String>> {
     ))
 }
 
+/// The parts database: `Database/Parts.dat` and `UserDbas/PartsU.dat`.
 pub struct Parts;
 
 /// Zero bytes to read default records from: empty strings and lists, 0

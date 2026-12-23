@@ -122,6 +122,8 @@ pub struct AbilityRules {
 }
 
 impl Installation {
+    /// Reads the rules of the Abilities page: the races and subraces, the
+    /// class abilities, the schools and the spheres.
     pub fn ability_rules(&self) -> Result<AbilityRules> {
         let mut races: Vec<RaceEntry> = Vec::new();
         for object in self.list_objects("Race")? {
@@ -350,6 +352,8 @@ impl AbilityRules {
             .map_or(0, |p| if p.cost != 0 { p.cost } else { -p.gain })
     }
 
+    /// How the class takes schools, by its flags; `None` for a class without
+    /// schools.
     pub fn school_rule(&self, class: &str) -> Option<SchoolRule> {
         let flags = self.classes.get(class)?.flags;
         if flags[3] != 0 {
@@ -369,6 +373,8 @@ impl AbilityRules {
         }
     }
 
+    /// What the school `name` costs the class: one price for a single-school
+    /// class, the school's own otherwise.
     pub fn school_cost(&self, class: &str, name: &str) -> u32 {
         match self.school_rule(class) {
             Some(SchoolRule::Single) => SINGLE_COST,
@@ -380,6 +386,8 @@ impl AbilityRules {
         }
     }
 
+    /// How the class takes spheres, by its flags; `None` for a class without
+    /// spheres.
     pub fn sphere_rule(&self, class: &str) -> Option<SphereRule> {
         let flags = self.classes.get(class)?.flags;
         if flags[0] != 0 {

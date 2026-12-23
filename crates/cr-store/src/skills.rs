@@ -162,6 +162,8 @@ pub struct SkillRules {
 }
 
 impl Installation {
+    /// Reads the rules of the Skills page: the classes' points, the rogue
+    /// skills, the psionic powers and the kits.
     pub fn skill_rules(&self) -> Result<SkillRules> {
         let mut classes = HashMap::new();
         for object in self.list_objects("Class")? {
@@ -723,10 +725,12 @@ impl SkillRules {
         )
     }
 
+    /// The psionic disciplines, in the combo's order.
     pub fn discipline_names(&self) -> Vec<String> {
         DISCIPLINES.iter().map(|d| (*d).to_owned()).collect()
     }
 
+    /// The psionic power named `name`.
     pub fn power(&self, name: &str) -> Option<&Power> {
         self.powers.iter().find(|p| p.name == name)
     }
@@ -757,10 +761,12 @@ impl SkillRules {
             .collect()
     }
 
+    /// The psionic attack modes.
     pub fn attack_names(&self) -> &[String] {
         &self.attacks
     }
 
+    /// The psionic defense modes.
     pub fn defense_names(&self) -> &[String] {
         &self.defenses
     }

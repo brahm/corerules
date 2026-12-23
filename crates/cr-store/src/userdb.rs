@@ -68,6 +68,7 @@ impl Filter {
     /// The combo's entries, in its order.
     pub const NAMES: [&str; 3] = [tr_noop!("All"), tr_noop!("Standard"), tr_noop!("Custom")];
 
+    /// The filter at the combo's `index`.
     pub fn of(index: u32) -> Self {
         match index {
             1 => Self::Standard,
@@ -76,6 +77,7 @@ impl Filter {
         }
     }
 
+    /// Whether the filter shows records of `origin`.
     pub fn accepts(self, origin: Origin) -> bool {
         match self {
             Self::All => true,
@@ -166,6 +168,7 @@ pub enum Value {
 }
 
 impl Value {
+    /// The value as text, for a text box or a summary.
     pub fn text(&self) -> String {
         match self {
             Self::Text(s) => s.clone(),
@@ -215,6 +218,7 @@ impl Value {
         }
     }
 
+    /// The value as an integer; text parses, anything else is 0.
     pub fn int(&self) -> i64 {
         match self {
             Self::Int(n) => *n,
@@ -225,6 +229,7 @@ impl Value {
         }
     }
 
+    /// The value as a real number; text parses, anything else is its integer.
     pub fn real(&self) -> f64 {
         match self {
             Self::Real(x) => *x,
@@ -233,6 +238,7 @@ impl Value {
         }
     }
 
+    /// The value as name and number pairs; a list gives 0 for each number.
     pub fn pairs(&self) -> Vec<(String, i64)> {
         match self {
             Self::Pairs(p) => p.clone(),
@@ -240,6 +246,7 @@ impl Value {
         }
     }
 
+    /// The value as choose-N-of groups; empty for any other kind.
     pub fn groups(&self) -> Vec<(i64, Vec<String>)> {
         match self {
             Self::Groups(g) => g.clone(),
@@ -247,6 +254,7 @@ impl Value {
         }
     }
 
+    /// The value as a grid of numbers; empty for any other kind.
     pub fn grid(&self) -> Vec<Vec<i64>> {
         match self {
             Self::Grid(g) => g.clone(),
@@ -254,6 +262,7 @@ impl Value {
         }
     }
 
+    /// The value as a bundle of items; empty for any other kind.
     pub fn items(&self) -> crate::treasure::Bundle {
         match self {
             Self::Items(bundle) => bundle.clone(),
@@ -261,6 +270,7 @@ impl Value {
         }
     }
 
+    /// The value as a monster's attacks; empty for any other kind.
     pub fn attacks(&self) -> Vec<cr_formats::monster::MonsterAttack> {
         match self {
             Self::Attacks(attacks) => attacks.clone(),
@@ -268,6 +278,7 @@ impl Value {
         }
     }
 
+    /// The value as free spells by level; empty for any other kind.
     pub fn free_spells(&self) -> Vec<classes::levels::FreeSpellLevel> {
         match self {
             Self::FreeSpells(_, levels) => levels.clone(),
@@ -275,6 +286,7 @@ impl Value {
         }
     }
 
+    /// The value as NWPs by level; empty for any other kind.
     pub fn level_nwps(&self) -> Vec<classes::levels::LevelNwps> {
         match self {
             Self::LevelNwps(levels) => levels.clone(),
@@ -282,10 +294,12 @@ impl Value {
         }
     }
 
+    /// The value as a flag: whether its integer is not 0.
     pub fn bool(&self) -> bool {
         self.int() != 0
     }
 
+    /// The value as a list of names; a text is a list of one.
     pub fn list(&self) -> Vec<String> {
         match self {
             Self::List(l) => l.clone(),
@@ -295,6 +309,7 @@ impl Value {
         }
     }
 
+    /// The value as dice (count, sides, bonus); zeros for any other kind.
     pub fn dice(&self) -> [i64; 3] {
         match self {
             Self::Dice(d) => *d,
@@ -462,6 +477,8 @@ pub struct FieldDesc<R> {
 }
 
 impl<R> FieldDesc<R> {
+    /// A field on `page` labelled `label`, with how it is read and written;
+    /// the rest is set by the builder methods.
     pub fn new(
         page: &'static str,
         label: &'static str,
@@ -485,11 +502,13 @@ impl<R> FieldDesc<R> {
         }
     }
 
+    /// With `arg` passed to the getter and setter.
     pub fn arg(mut self, arg: usize) -> Self {
         self.arg = arg;
         self
     }
 
+    /// The value in `record`.
     pub fn get(&self, record: &R) -> Value {
         (self.getter)(record, self.arg)
     }
@@ -502,35 +521,43 @@ impl<R> FieldDesc<R> {
         }
     }
 
+    /// With a getter that needs the installation's lists.
     pub fn with_sources(mut self, getter: fn(&R, &Sources) -> Value) -> Self {
         self.source_getter = Some(getter);
         self
     }
 
+    /// Stores `value` in `record`.
     pub fn set(&self, record: &mut R, value: &Value, sources: &Sources) {
         (self.setter)(record, self.arg, value, sources)
     }
 
+    /// Inside the titled group `group` of its page.
     pub fn group(mut self, group: &'static str) -> Self {
         self.group = group;
         self
     }
 
+    /// Enabled only while `rule` holds.
     pub fn enabled(mut self, rule: fn(&R) -> bool) -> Self {
         self.enabled = Some(rule);
         self
     }
 
+    /// Enabled only while `rule` holds for its `arg`.
     pub fn enabled_at(mut self, rule: fn(&R, usize) -> bool) -> Self {
         self.enabled_at = Some(rule);
         self
     }
 
+    /// Shown only when `rule` holds as the editor opens.
     pub fn visible(mut self, rule: fn(&R) -> bool) -> Self {
         self.visible = Some(rule);
         self
     }
 
+    /// With a suggested value: a button `label`, the value it computes and
+    /// the question that asks before it is taken.
     pub fn suggest(
         mut self,
         label: &'static str,
@@ -545,11 +572,13 @@ impl<R> FieldDesc<R> {
         self
     }
 
+    /// Whether the field takes input for `record`.
     pub fn is_enabled(&self, record: &R) -> bool {
         self.enabled.is_none_or(|rule| rule(record))
             && self.enabled_at.is_none_or(|rule| rule(record, self.arg))
     }
 
+    /// Whether the field is shown for `record`.
     pub fn is_visible(&self, record: &R) -> bool {
         self.visible.is_none_or(|rule| rule(record))
     }
@@ -787,6 +816,7 @@ pub struct ListEntry<'a, R> {
 }
 
 impl<K: UserKind> UserDb<K> {
+    /// A database from its standard and user records.
     pub fn new(flavor: Flavor, standard: Vec<K::Rec>, user: Vec<K::Rec>) -> Self {
         Self {
             flavor,
@@ -847,6 +877,7 @@ impl<K: UserKind> UserDb<K> {
             .map(|i| (Origin::Standard, i))
     }
 
+    /// The record at `index` of the standard or the user list.
     pub fn get(&self, origin: Origin, index: usize) -> Option<&K::Rec> {
         match origin {
             Origin::Standard => self.standard.get(index),
@@ -960,6 +991,7 @@ impl<K: UserKind> UserDb<K> {
         copy
     }
 
+    /// The user file's bytes, as the original writes them.
     pub fn user_bytes(&self) -> Result<Vec<u8>> {
         K::user_bytes(&self.user).map_err(|source| Error::Format {
             path: K::FILE.into(),
@@ -993,10 +1025,12 @@ pub struct Sources {
 }
 
 impl Sources {
+    /// The list named `name`, empty when there is none.
     pub fn list(&self, name: &str) -> &[String] {
         self.lists.get(name).map_or(&[], Vec::as_slice)
     }
 
+    /// Replaces the list named `name`.
     pub fn set(&mut self, name: &str, items: Vec<String>) {
         self.lists.insert(name.to_owned(), items);
     }
@@ -1173,6 +1207,7 @@ pub(crate) fn parse_list(data: &[u8]) -> std::result::Result<Vec<Object>, cr_for
     ObjectList::parse(data).map(|l| l.objects)
 }
 
+/// The bytes of a `CObList` file holding `objects`.
 pub(crate) fn list_bytes(objects: Vec<Object>) -> std::result::Result<Vec<u8>, cr_formats::Error> {
     ObjectList { objects }.to_bytes()
 }
@@ -1201,6 +1236,8 @@ pub(crate) mod testing {
 
     use crate::Installation;
 
+    /// A copy of the test installation in a temporary folder, deleted
+    /// with it.
     pub struct TempInstall {
         pub root: PathBuf,
         pub install: Installation,

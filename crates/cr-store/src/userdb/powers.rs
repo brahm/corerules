@@ -11,6 +11,8 @@ use super::{
 };
 use crate::{Installation, Result};
 
+/// The psionic powers database: the shipped powers and
+/// `UserDbas/PsionicU.dat`.
 pub struct Powers;
 
 /// The Discipline combo (ctl 2256), by `unknown_0x28`.

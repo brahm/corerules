@@ -166,6 +166,7 @@ const GEM_CLASSES: [i32; 6] = [25, 50, 70, 90, 99, 100];
 const FUNDS: [Dice; 4] = [d(5, 4), d(1, 4).plus(1), d(2, 6), d(3, 6)];
 
 impl Run<'_> {
+    /// Runs a step the data cannot describe: a table built in code.
     pub(super) fn code(&mut self, code: Code) {
         match code {
             Code::Disease => self.by_rank(s::DISEASE_HEAD, s::DISEASE_ROWS, s::DISEASE_NOTE),

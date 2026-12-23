@@ -145,6 +145,8 @@ pub struct Purchase {
 }
 
 impl Installation {
+    /// Reads the rules of the Combat page, with fresh creation and advance
+    /// rules.
     pub fn combat_rules(&self) -> Result<CombatRules> {
         self.combat_rules_with(
             Arc::new(self.creation_rules()?),
@@ -746,6 +748,7 @@ impl CombatRules {
         self.traits.iter().map(|t| t.0.clone()).collect()
     }
 
+    /// The disadvantages the dialog offers.
     pub fn disadvantage_names(&self) -> Vec<String> {
         self.disadvantages.iter().map(|t| t.0.clone()).collect()
     }
@@ -802,10 +805,12 @@ impl CombatRules {
         }
     }
 
+    /// What Weapon of Choice costs the character, by its cheapest class group.
     pub fn weapon_of_choice_cost(&self, character: &Character) -> i64 {
         self.cheapest(character, [2, 3, 3, 4, 3])
     }
 
+    /// What Expertise costs the character, by its cheapest class group.
     pub fn expertise_cost(&self, character: &Character) -> i64 {
         self.cheapest(character, [2, 4, 4, 5, 4])
     }
@@ -819,6 +824,8 @@ impl CombatRules {
         }
     }
 
+    /// What Mastery costs: 2 for a single-classed class with early mastery, 8
+    /// for a warrior or a multi-class, more otherwise.
     pub fn mastery_cost(&self, character: &Character) -> i64 {
         if self.classes(character).any(|c| c.early_mastery) {
             if Self::multi_classed(character) { 8 } else { 2 }
@@ -829,6 +836,7 @@ impl CombatRules {
         }
     }
 
+    /// What a shield proficiency costs: 2 for a warrior, 4 otherwise.
     pub fn shield_cost(&self, character: &Character) -> i64 {
         if self.has_group(character, WARRIOR) {
             2
@@ -837,6 +845,7 @@ impl CombatRules {
         }
     }
 
+    /// What an armor proficiency costs: 2 for a warrior, 3 otherwise.
     pub fn armor_cost(&self, character: &Character) -> i64 {
         if self.has_group(character, WARRIOR) {
             2
@@ -845,6 +854,8 @@ impl CombatRules {
         }
     }
 
+    /// What the fighting style `style` costs: the cheapest group's price plus
+    /// the style's own, less for a class made for two weapons.
     pub fn style_cost(&self, character: &Character, style: &str) -> i64 {
         let base = self.cheapest(character, [2, 3, 3, 4, 3]);
         let two_weapons = self.classes(character).any(|c| c.two_weapons);
@@ -868,6 +879,7 @@ impl CombatRules {
         !race.is_empty() && (race == d.race || race == d.subrace)
     }
 
+    /// What the trait `name` costs, one less for a race it comes with.
     pub fn trait_cost(&self, character: &Character, name: &str) -> i64 {
         self.traits
             .iter()
@@ -875,6 +887,7 @@ impl CombatRules {
             .map_or(0, |t| t.1 - i64::from(Self::race_matches(character, &t.2)))
     }
 
+    /// What the disadvantage `name` gives, one more for a race it comes with.
     pub fn disadvantage_points(&self, character: &Character, name: &str) -> i64 {
         self.disadvantages
             .iter()

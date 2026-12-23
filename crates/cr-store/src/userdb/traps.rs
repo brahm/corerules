@@ -8,6 +8,7 @@ use cr_i18n::tr_noop;
 use super::{FieldDesc, Flavor, NewContext, UserKind, udb_text};
 use crate::{Installation, Result};
 
+/// The traps database: `Database/Traps.dat` and `UserDbas/TrapsU.dat`.
 pub struct Traps;
 
 impl UserKind for Traps {

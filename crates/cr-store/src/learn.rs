@@ -141,6 +141,8 @@ pub enum Learning {
 }
 
 impl Installation {
+    /// Reads the spells of the shipped and user databases, for what a
+    /// character may learn.
     pub fn learn_rules(&self) -> Result<LearnRules> {
         let mut rules = LearnRules::default();
         for relative in ["Database/Spells.dat", "UserDbas/SpellsU.dat"] {

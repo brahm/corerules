@@ -163,6 +163,7 @@ pub fn multiclass_names(classes: &[ClassEntry]) -> Vec<String> {
     names
 }
 
+/// The classes database: `Database/Class.dat` and `UserDbas/ClassU.dat`.
 pub struct Classes;
 
 fn data(r: &Class) -> Option<&ClassData> {

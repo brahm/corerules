@@ -61,6 +61,7 @@ pub fn is_standard(table: &TreasureTable) -> bool {
     table.flag_0x4 != 0
 }
 
+/// Where the table comes from: shipped or the user's.
 pub fn origin(table: &TreasureTable) -> Origin {
     if is_standard(table) {
         Origin::Standard
@@ -70,6 +71,8 @@ pub fn origin(table: &TreasureTable) -> Origin {
 }
 
 impl TableDb {
+    /// Reads the user's tables, or the shipped ones when the user has no
+    /// file yet.
     pub fn load(install: &Installation) -> Result<Self> {
         let shipped = tables_in(install, STANDARD_FILE)?;
         let tables = if install.path(USER_FILE).is_some() {
@@ -80,6 +83,7 @@ impl TableDb {
         Ok(Self { tables, shipped })
     }
 
+    /// The index of the table `name`.
     pub fn position(&self, name: &str) -> Option<usize> {
         self.tables.iter().position(|t| t.name == name)
     }
@@ -151,6 +155,7 @@ impl TableDb {
         Ok(())
     }
 
+    /// The file's bytes, as the original writes them.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         ObjectList {
             objects: self
@@ -212,6 +217,7 @@ pub fn entries(table: &TreasureTable) -> Vec<&TreasureTableEntry> {
         .collect()
 }
 
+/// The table's entries, to change.
 pub fn entries_mut(table: &mut TreasureTable) -> Vec<&mut TreasureTableEntry> {
     table
         .entries
@@ -223,6 +229,7 @@ pub fn entries_mut(table: &mut TreasureTable) -> Vec<&mut TreasureTableEntry> {
         .collect()
 }
 
+/// Adds an entry at the end of the table.
 pub fn push_entry(table: &mut TreasureTable, entry: TreasureTableEntry) {
     table
         .entries

@@ -742,10 +742,12 @@ const VARIED_TRACKS: &[Step] = &[Step::Choose {
     ],
 }];
 
+/// The steps of the table `id`, when it has a handler of its own.
 pub(super) fn handler(id: i32) -> Option<&'static [Step]> {
     HANDLERS.iter().find(|(i, _)| *i == id).map(|(_, s)| *s)
 }
 
+/// Whether `id` is one of the tables the books roll.
 pub(super) fn is_table_id(id: i32) -> bool {
     ID_MAP.iter().any(|(i, _, _)| *i == id)
 }

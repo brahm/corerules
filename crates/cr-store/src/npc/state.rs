@@ -34,6 +34,7 @@ pub struct It {
 }
 
 impl It {
+    /// `n` of the item `name`, holding nothing.
     pub fn new(name: impl Into<String>, n: i32) -> Self {
         Self {
             name: name.into(),
@@ -369,6 +370,7 @@ impl<'a> Gen<'a> {
 
     // ---- shorthands ----
 
+    /// The kit chosen, when it has a kit object.
     pub fn kit(&self) -> Option<&'a Kit> {
         self.kit_idx.and_then(|i| self.d.kits[i].as_ref())
     }
@@ -378,6 +380,7 @@ impl<'a> Gen<'a> {
         self.kit_idx.is_some()
     }
 
+    /// Some class is of group `g`.
     pub fn has_group(&self, g: i32) -> bool {
         self.classes.iter().any(|k| k.group == g)
     }
@@ -387,22 +390,27 @@ impl<'a> Gen<'a> {
         self.classes.iter().any(|k| k.flag(off))
     }
 
+    /// Constitution's Fitness subability.
     pub fn fitness(&self) -> i32 {
         self.abil_get(CON, Some(1))
     }
 
+    /// Intelligence's Knowledge subability.
     pub fn knowledge(&self) -> i32 {
         self.abil_get(INT, Some(1))
     }
 
+    /// Intelligence's Reason subability.
     pub fn reason(&self) -> i32 {
         self.abil_get(INT, Some(0))
     }
 
+    /// Wisdom's Intuition subability.
     pub fn intuition(&self) -> i32 {
         self.abil_get(WIS, Some(0))
     }
 
+    /// Whether the character is male (sex other than 0).
     pub fn male(&self) -> bool {
         self.sex != 0
     }
@@ -417,6 +425,7 @@ impl<'a> Gen<'a> {
         self.levels.iter().copied().max().unwrap_or(0)
     }
 
+    /// Some class ability taken satisfies `f`.
     pub fn class_ability_any(&self, f: impl Fn(&Part) -> bool) -> bool {
         self.class_abilities.iter().flatten().any(|p| f(p))
     }

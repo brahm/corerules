@@ -22,6 +22,8 @@ use cr_i18n::{tr, tr_noop};
 use super::{FieldDesc, Flavor, NewContext, UserKind};
 use crate::{Installation, Result};
 
+/// The encounter templates database: `Database/EncPlat.dat` and
+/// `UserDbas/EncPlatU.dat`.
 pub struct Templates;
 
 impl UserKind for Templates {
@@ -242,6 +244,7 @@ impl Combo {
     /// The combo's items, in its order.
     pub const NAMES: [&str; 3] = [tr_noop!("appear."), tr_noop!("and"), tr_noop!("or")];
 
+    /// The combo a line's flags select (see [`Combo::flags`]).
     pub fn of_flags(flags: &[i32; 3]) -> Self {
         if flags[1] != 0 {
             Self::And
@@ -252,6 +255,7 @@ impl Combo {
         }
     }
 
+    /// The combo's item at `index`.
     pub fn of(index: u32) -> Self {
         match index {
             1 => Self::And,
@@ -260,6 +264,7 @@ impl Combo {
         }
     }
 
+    /// The item's index in the combo.
     pub fn index(self) -> u32 {
         self as u32
     }

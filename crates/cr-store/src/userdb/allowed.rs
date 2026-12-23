@@ -93,10 +93,12 @@ impl Allowed {
             .then(|| Self::new(slots, level_limit))
     }
 
+    /// Whether the entry combines two or more classes.
     pub fn is_multiclass(&self) -> bool {
         self.classes.iter().filter(|c| !c.is_empty()).count() > 1
     }
 
+    /// The entry a helper object stores.
     pub(crate) fn of(data: &ClassesAllowedHelperData) -> Self {
         let mut a = Self::new(
             [
@@ -112,6 +114,7 @@ impl Allowed {
         a
     }
 
+    /// The helper object the file stores for the entry.
     pub(crate) fn helper(&self) -> Object {
         let [warrior, rogue, priest, wizard, psionicist] = self.classes.clone();
         Object::ClassesAllowedHelper(Box::new(ClassesAllowedHelper {
@@ -163,6 +166,7 @@ impl AllowedDb {
         })
     }
 
+    /// The index of the record of `race`.
     pub fn position(&self, race: &str) -> Option<usize> {
         self.records.iter().position(|r| r.race == race)
     }
@@ -270,6 +274,7 @@ impl AllowedDb {
         changed
     }
 
+    /// The file's bytes, as the original writes them.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         list_bytes(
             self.records
@@ -284,6 +289,7 @@ impl AllowedDb {
         })
     }
 
+    /// Writes the user file, replacing it in place or creating it.
     pub fn save(&self, install: &Installation) -> Result<()> {
         crate::encounter::replace_or_create(install, FILE, "AllowedU.dat", &self.to_bytes()?)
     }

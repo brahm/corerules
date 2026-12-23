@@ -55,6 +55,7 @@ pub enum ScrollError {
 }
 
 impl ScrollError {
+    /// The message box's title.
     pub fn title(self) -> &'static str {
         match self {
             ScrollError::NotAScroll => tr("Not a Scroll"),
@@ -62,6 +63,7 @@ impl ScrollError {
         }
     }
 
+    /// The message box's text.
     pub fn message(self) -> &'static str {
         match self {
             ScrollError::NotSelected => {
@@ -261,6 +263,7 @@ impl Bundle {
         }
     }
 
+    /// The item at `path`, an index at each level of containers, to change.
     pub fn item_mut(&mut self, path: &[usize]) -> Option<&mut Item> {
         let (&first, rest) = path.split_first()?;
         let item = self.items.get_mut(first)?;

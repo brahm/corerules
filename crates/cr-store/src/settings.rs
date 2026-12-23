@@ -133,14 +133,18 @@ pub const SETTINGS: [Setting; 6] = [
 ];
 
 impl Setting {
+    /// The setting with identifier `id`.
     pub fn by_id(id: &str) -> Option<&'static Setting> {
         SETTINGS.iter().find(|s| s.id == id)
     }
 
+    /// Whether the setting has this main race.
     pub fn allows_race(&self, race: &str) -> bool {
         self.races.is_none_or(|r| r.contains(&race))
     }
 
+    /// Whether the setting has this subrace; `default` says whether it is
+    /// its race's default one.
     pub fn allows_subrace(&self, subrace: &str, default: bool) -> bool {
         (default || !self.default_subraces_only) && !self.excluded_subraces.contains(&subrace)
     }

@@ -20,6 +20,7 @@ use crate::userdb::{FieldDesc, FieldKind, Options, Sources};
 /// Kit members holding `CPartIDOb`s (name and number).
 const ID_LISTS: [usize; 4] = [0x174, 0x244, 0x2f8, 0x470];
 
+/// Whether the part carries a kit.
 pub(crate) fn has_kit(r: &PartRec) -> bool {
     kit(r).is_some()
 }

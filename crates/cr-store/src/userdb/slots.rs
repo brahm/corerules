@@ -65,6 +65,7 @@ impl SlotMut<'_> {
     }
 }
 
+/// The kit member at `off` (its `CPartKitOb` offsets).
 pub fn kit(k: &PartKitData, off: usize) -> Option<Slot<'_>> {
     match off {
         0x4..=0xe => Some(Slot::U8(&k.flags_0x4[off - 0x4])),
@@ -238,6 +239,7 @@ pub fn kit(k: &PartKitData, off: usize) -> Option<Slot<'_>> {
     }
 }
 
+/// The kit member at `off`, to change.
 pub fn kit_mut(k: &mut PartKitData, off: usize) -> Option<SlotMut<'_>> {
     match off {
         0x4..=0xe => Some(SlotMut::U8(&mut k.flags_0x4[off - 0x4])),
@@ -440,6 +442,7 @@ pub fn kit_mut(k: &mut PartKitData, off: usize) -> Option<SlotMut<'_>> {
         _ => None,
     }
 }
+/// The head member at `off` (the `CPartOb` offsets before the data).
 pub fn head(h: &PartHead, off: usize) -> Option<Slot<'_>> {
     match off {
         0x4 => Some(Slot::Str(&h.description)),
@@ -528,6 +531,7 @@ pub fn head(h: &PartHead, off: usize) -> Option<Slot<'_>> {
     }
 }
 
+/// The head member at `off`, to change.
 pub fn head_mut(h: &mut PartHead, off: usize) -> Option<SlotMut<'_>> {
     match off {
         0x4 => Some(SlotMut::Str(&mut h.description)),
@@ -615,6 +619,7 @@ pub fn head_mut(h: &mut PartHead, off: usize) -> Option<SlotMut<'_>> {
         _ => None,
     }
 }
+/// The data member at `off` (the `CPartOb` offsets after the head).
 pub fn data(d: &PartData, off: usize) -> Option<Slot<'_>> {
     match off {
         0x4..=0x194 if (off - 0x4).is_multiple_of(4) => d
@@ -767,6 +772,7 @@ pub fn data(d: &PartData, off: usize) -> Option<Slot<'_>> {
     }
 }
 
+/// The data member at `off`, to change.
 pub fn data_mut(d: &mut PartData, off: usize) -> Option<SlotMut<'_>> {
     match off {
         0x4..=0x194 if (off - 0x4).is_multiple_of(4) => d
@@ -918,6 +924,7 @@ pub fn data_mut(d: &mut PartData, off: usize) -> Option<SlotMut<'_>> {
         _ => None,
     }
 }
+/// The class member at `off` (its `CClassOb` offsets).
 pub fn class(c: &ClassData, off: usize) -> Option<Slot<'_>> {
     match off {
         0x4 => Some(Slot::Str(&c.name)),
@@ -1062,6 +1069,7 @@ pub fn class(c: &ClassData, off: usize) -> Option<Slot<'_>> {
     }
 }
 
+/// The class member at `off`, to change.
 pub fn class_mut(c: &mut ClassData, off: usize) -> Option<SlotMut<'_>> {
     match off {
         0x4 => Some(SlotMut::Str(&mut c.name)),

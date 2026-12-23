@@ -20,6 +20,7 @@ use crate::userdb::tables::{self, TableDb};
 use crate::userdb::{Origin, origin_label};
 use crate::{Error, Installation, Result};
 
+/// A section of the library: a kind of record with its entries.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Section {
     /// Stable identifier, e.g. `monsters`.
@@ -32,6 +33,7 @@ pub struct Section {
     pub error: Option<String>,
 }
 
+/// One entry of a section, as the library's list and its page show it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Entry {
     /// What the entry was read from, when it can be edited: the file name
@@ -75,6 +77,7 @@ pub struct Frames {
 /// The picture and frames of each monster type, by name in lower case.
 pub(crate) type TypePictures = HashMap<String, (Option<std::path::PathBuf>, Option<Frames>)>;
 
+/// A titled group of label and value rows on an entry's page.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Group {
     pub title: String,
@@ -418,6 +421,8 @@ impl Installation {
         ))
     }
 
+    /// The user's parts file, `None` when the installation has none; the
+    /// error is a message with the file's name.
     pub(crate) fn load_user_parts(&self) -> std::result::Result<Option<PartsFile>, String> {
         let relative = "UserDbas/PartsU.dat";
         if self.path(relative).is_none() {
@@ -643,12 +648,14 @@ impl Installation {
         records
     }
 
+    /// The shipped parts file; the error is a message with the file's name.
     pub(crate) fn load_parts(&self) -> std::result::Result<PartsFile, String> {
         let relative = "Database/Parts.dat";
         let data = self.read(relative).map_err(|e| e.to_string())?;
         PartsFile::parse(&data).map_err(|e| format!("{relative}: {e}"))
     }
 
+    /// The shipped spells file; the error is a message with the file's name.
     pub(crate) fn load_spells(&self) -> std::result::Result<SpellsFile, String> {
         let relative = "Database/Spells.dat";
         let data = self.read(relative).map_err(|e| e.to_string())?;
@@ -758,6 +765,7 @@ fn encounter_entry(e: &Encounter, rules: Option<&EncounterRules>) -> Entry {
 /// The id of the encounter templates' section.
 pub const TEMPLATES: &str = "templates";
 
+/// The entries of the encounter templates' section, sorted.
 pub(crate) fn template_entries(rules: &EncounterRules, pictures: &TypePictures) -> Vec<Entry> {
     sorted(
         rules
@@ -1220,6 +1228,8 @@ fn psionic_entry(object: &Object) -> Option<Entry> {
     })
 }
 
+/// A monster's entry, with its statistics grouped as the original's View
+/// shows them; `None` for an object that is no monster.
 pub(crate) fn monster_entry(object: &Object) -> Option<Entry> {
     let Object::Monster(m) = object else {
         return None;
