@@ -128,7 +128,9 @@ fn declares_public_item(line: &str) -> bool {
 
 /// The public items of a Rust file that lack a doc comment, as
 /// `line: declaration`. A module of unit tests (`#[cfg(test)] mod … {`)
-/// is skipped to its end: its items are public to no caller.
+/// is skipped to its end: its items are public to no caller. So is the
+/// body of a `macro_rules!`: the items it declares are documented where
+/// it is called, or inside it, and a text scan cannot tell which.
 fn undocumented(text: &str) -> Vec<String> {
     let lines: Vec<&str> = text.lines().collect();
     let mut out = Vec::new();
@@ -148,7 +150,8 @@ fn undocumented(text: &str) -> Vec<String> {
             cfg_test = true;
             continue;
         }
-        if cfg_test && trimmed.starts_with("mod ") && trimmed.ends_with('{') {
+        let opens_test_module = cfg_test && trimmed.starts_with("mod ") && trimmed.ends_with('{');
+        if opens_test_module || trimmed.starts_with("macro_rules!") {
             depth_to_skip = Some(depth + 1);
             depth += 1;
             cfg_test = false;
@@ -236,7 +239,8 @@ mod tests {
     #[test]
     fn test_modules_and_attributes_are_skipped() {
         let text = "/// Documented.\n#[derive(Debug)]\npub struct A;\npub fn b() {}\n\
-                    #[cfg(test)]\nmod tests {\n    pub fn c() {}\n}\n";
+                    #[cfg(test)]\nmod tests {\n    pub fn c() {}\n}\n\
+                    macro_rules! m {\n    () => {\n        pub fn d() {}\n    };\n}\n";
         assert_eq!(undocumented(text), vec!["4: pub fn b() {}"]);
     }
 }

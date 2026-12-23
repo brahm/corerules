@@ -38,11 +38,13 @@ if at > len(data):
     sys.exit('Comunidade-extras.xz: truncated')
 
 def readme(lang):
+    """The README of the zip in language `lang`, with the version filled in and CRLF line ends."""
     with open(os.path.join(here, f'addons_zip.{lang}.txt'), encoding='utf-8') as f:
         return f.read().replace('VERSION', version).replace('\n', '\r\n').encode('utf-8')
 
 # Fixed dates and order, so the same input gives the same zip.
 def put(z, path, raw, compress=zipfile.ZIP_DEFLATED):
+    """Adds `raw` to the zip at `path` under the zip's folder, with a fixed date and mode."""
     info = zipfile.ZipInfo(f'{name}/{path}', date_time=(2000, 1, 1, 0, 0, 0))
     info.external_attr = 0o644 << 16
     z.writestr(info, raw, compress_type=compress, compresslevel=9)

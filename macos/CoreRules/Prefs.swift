@@ -4,6 +4,7 @@
 
 import Foundation
 
+/// The app's settings, read and written in the user defaults.
 enum Prefs {
     private static var defaults: UserDefaults { .standard }
 

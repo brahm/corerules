@@ -7,6 +7,8 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Roll Treasure in its window: the form, the saved name, and what Save,
+/// Delete and Print come to.
 @MainActor
 final class TreasureModel: ObservableObject {
     let session: TreasureSession
@@ -37,6 +39,7 @@ final class TreasureModel: ObservableObject {
         close()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         title = session.title()
         form = session.form()
@@ -47,11 +50,13 @@ final class TreasureModel: ObservableObject {
         }
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Save, Print, Save as PDF or Delete on the treasure.
     func perform(_ action: Action) {
         switch action {
         case Action.TREASURE_SAVE:
@@ -70,16 +75,19 @@ final class TreasureModel: ObservableObject {
         }
     }
 
+    /// Rolls the treasure types chosen.
     func roll() {
         session.roll()
         refresh()
     }
 
+    /// Clears the treasure types and the treasure.
     func reset() {
         session.reset()
         refresh()
     }
 
+    /// Deletes the saved treasure and closes the window.
     func delete() {
         do {
             try session.deleteSaved()
@@ -93,6 +101,7 @@ final class TreasureModel: ObservableObject {
         session.pdf(letter: SheetModel.letter)
     }
 
+    /// Save as PDF…: the treasure's page to the file chosen.
     private func savePdf() {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = fileName(title: title, extension: "pdf")
@@ -118,6 +127,7 @@ final class TreasureModel: ObservableObject {
     }
 }
 
+/// The window of a treasure, found by its id in the app's model.
 struct TreasureWindow: View {
     @EnvironmentObject var app: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -135,6 +145,7 @@ struct TreasureWindow: View {
     }
 }
 
+/// The roller's form, with its toolbar.
 struct TreasureView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var treasure: TreasureModel
@@ -164,6 +175,8 @@ struct TreasureView: View {
     }
 }
 
+/// The roller's toolbar: Use Treasure on an encounter's treasure, Roll,
+/// Reset, Save, and Print, Save as PDF and Delete in More.
 struct TreasureTools: ToolbarContent {
     @ObservedObject var treasure: TreasureModel
 
@@ -212,6 +225,7 @@ struct TreasureTools: ToolbarContent {
     }
 }
 
+/// The treasure of the window in front, for the menu's commands.
 struct TreasureFocusKey: FocusedValueKey {
     typealias Value = TreasureModel
 }

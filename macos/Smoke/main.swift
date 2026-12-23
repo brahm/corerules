@@ -4,6 +4,7 @@
 
 import Foundation
 
+/// Ends the test with `what` on stderr when `ok` is false.
 func check(_ ok: Bool, _ what: String) {
     if !ok {
         FileHandle.standardError.write("smoke test failed: \(what)\n".data(using: .utf8)!)

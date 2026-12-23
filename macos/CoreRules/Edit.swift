@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// Edit Character over its session: the pages, the form in view, the
+/// question or problem it waits on, and whether it can save.
 @MainActor
 final class EditModel: ObservableObject {
     let session: EditSession
@@ -36,6 +38,7 @@ final class EditModel: ObservableObject {
         prompt = session.prompt()
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
@@ -70,6 +73,8 @@ final class EditModel: ObservableObject {
     }
 }
 
+/// The Edit Character sheet: the pages as tabs, the form, and Save and
+/// Cancel, with the editor's questions as alerts.
 struct EditView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var model: EditModel
@@ -113,14 +118,17 @@ struct EditView: View {
         }
     }
 
+    /// Answers the editor's question; closes when that saved.
     private func answer(_ yes: Bool) {
         if model.settle(model.session.answer(yes: yes)) { close(true) }
     }
 
+    /// Saves, and closes when the save went through.
     private func save() {
         if model.settle(model.session.save()) { close(true) }
     }
 
+    /// Closes, asking first when there are changes to lose.
     private func cancel() {
         if model.session.changed() {
             discarding = true

@@ -8,6 +8,8 @@ import AppKit
 import SwiftUI
 import WebKit
 
+/// A book open in its window: the session once opened, the heading in
+/// view, the zoom, Find and its matches.
 @MainActor
 final class BookModel: ObservableObject {
     /// The book as it was asked for.
@@ -45,6 +47,7 @@ final class BookModel: ObservableObject {
         }
     }
 
+    /// Takes the opened session, or keeps the error for the view.
     private func opened(_ result: Result<BookSession, Error>) {
         switch result {
         case .success(let session):
@@ -61,6 +64,7 @@ final class BookModel: ObservableObject {
         session?.title() ?? name
     }
 
+    /// Runs the page's scripts in the web view, in order.
     private func run(_ scripts: [String]) {
         for script in scripts {
             webView?.evaluateJavaScript(script)
@@ -68,6 +72,7 @@ final class BookModel: ObservableObject {
         refreshFound()
     }
 
+    /// Reads what Find found, for the find bar.
     private func refreshFound() {
         found = session?.found() ?? ""
         hasMatches = session?.hasMatches() ?? false
@@ -104,6 +109,7 @@ final class BookModel: ObservableObject {
         run([script])
     }
 
+    /// Finds `text` in the book and highlights the matches.
     func search(_ text: String) {
         guard let session else { return }
         query = text
@@ -116,11 +122,13 @@ final class BookModel: ObservableObject {
         run([script])
     }
 
+    /// Closes the find bar and clears the highlights.
     func closeFind() {
         finding = false
         search("")
     }
 
+    /// Whether the reader's `action` can be done now.
     func enabled(_ action: Action) -> Bool {
         switch action {
         case Action.BOOK_ZOOM_RESET:
@@ -134,6 +142,7 @@ final class BookModel: ObservableObject {
         }
     }
 
+    /// Does the reader's `action`: Find, the zoom steps, the contents, Close.
     func perform(_ action: Action) {
         guard enabled(action) else { return }
         switch action {
@@ -150,6 +159,7 @@ final class BookModel: ObservableObject {
         }
     }
 
+    /// Zooms one step in (1), out (-1) or back to 1 (0).
     private func zoomBy(_ direction: Int32) {
         guard let session, let script = session.stepZoom(direction: direction) else { return }
         zoom = session.zoom()
@@ -177,6 +187,7 @@ struct BookWindow: View {
     }
 }
 
+/// The book's window: the contents beside the text, with the find bar.
 struct BookView: View {
     @ObservedObject var book: BookModel
 
@@ -225,6 +236,7 @@ struct BookContents: View {
     }
 }
 
+/// The book's text: its web page, or the error when it did not open.
 struct BookText: View {
     @ObservedObject var book: BookModel
 
@@ -289,6 +301,7 @@ struct FindBar: View {
     }
 }
 
+/// The reader's toolbar: the contents, Find and the zoom steps.
 struct BookTools: ToolbarContent {
     @ObservedObject var book: BookModel
 
@@ -305,6 +318,7 @@ struct BookTools: ToolbarContent {
         }
     }
 
+    /// A toolbar button that performs `action`.
     private func tool(_ title: String, _ image: String, _ action: Action) -> some View {
         Button { book.perform(action) } label: {
             Label(title, systemImage: image)
@@ -320,10 +334,12 @@ struct BookWebView: NSViewRepresentable {
     let path: String
     let book: BookModel
 
+    /// The handler of what the page posts.
     func makeCoordinator() -> Coordinator {
         Coordinator(book: book)
     }
 
+    /// The web view, with the `corerules` handler the page posts to.
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(context.coordinator, name: "corerules")
@@ -333,6 +349,8 @@ struct BookWebView: NSViewRepresentable {
         return view
     }
 
+    /// Loads the page when the path changed, and hands the view to the
+    /// model for its scripts.
     func updateNSView(_ view: WKWebView, context: Context) {
         context.coordinator.book = book
         book.webView = view
@@ -343,10 +361,13 @@ struct BookWebView: NSViewRepresentable {
         }
     }
 
+    /// Takes the handler off before the view goes.
     static func dismantleNSView(_ view: WKWebView, coordinator: Coordinator) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "corerules")
     }
 
+    /// Passes what the page posts to the model, and remembers the page
+    /// loaded.
     @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler {
         weak var book: BookModel?
@@ -356,6 +377,7 @@ struct BookWebView: NSViewRepresentable {
             self.book = book
         }
 
+        /// A message from the page: where the reader is, or a key pressed.
         func userContentController(
             _ userContentController: WKUserContentController, didReceive message: WKScriptMessage
         ) {
@@ -366,6 +388,7 @@ struct BookWebView: NSViewRepresentable {
     }
 }
 
+/// The book of the window in front, for the menu's commands.
 struct BookFocusKey: FocusedValueKey {
     typealias Value = BookModel
 }

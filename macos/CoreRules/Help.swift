@@ -8,6 +8,8 @@ import AppKit
 import SwiftUI
 import WebKit
 
+/// The help in its window: the rows beside the topic, the topic shown,
+/// the search, and the web view the topic is drawn in.
 @MainActor
 final class HelpModel: ObservableObject {
     let session: HelpSession
@@ -30,11 +32,13 @@ final class HelpModel: ObservableObject {
         self.app = app
     }
 
+    /// Shows the topic `spec` names.
     func open(_ spec: String) throws {
         try session.open(spec: spec)
         refresh()
     }
 
+    /// Reads the session again after a change.
     private func refresh() {
         rows = session.rows()
         row = session.row()
@@ -45,11 +49,13 @@ final class HelpModel: ObservableObject {
         canGoBack = session.canGoBack()
     }
 
+    /// Lists the topics whose text holds `text`.
     func search(_ text: String) {
         session.search(query: text)
         refresh()
     }
 
+    /// Shows the topic of row `index`.
     func choose(_ index: UInt32) {
         do {
             try session.chooseRow(index: index)
@@ -69,6 +75,7 @@ final class HelpModel: ObservableObject {
         }
     }
 
+    /// Back: the topic shown before.
     func back() {
         do {
             try session.back()
@@ -96,6 +103,7 @@ final class HelpModel: ObservableObject {
         }
     }
 
+    /// Prints the topic as the web view draws it.
     func print() {
         guard let webView else { return }
         let info = NSPrintInfo.shared.copy() as? NSPrintInfo ?? NSPrintInfo.shared
@@ -133,6 +141,7 @@ struct HelpWindow: View {
     }
 }
 
+/// The help window: the rows beside the topic, with the toolbar.
 struct HelpView: View {
     @ObservedObject var help: HelpModel
 
@@ -150,6 +159,7 @@ struct HelpView: View {
     }
 }
 
+/// The help books to choose from, the search box and the rows.
 struct HelpSidebar: View {
     @ObservedObject var help: HelpModel
 
@@ -177,6 +187,7 @@ struct HelpSidebar: View {
     }
 }
 
+/// One row beside the topic: a heading, or a topic indented under it.
 struct HelpRowView: View {
     let row: HelpRow
 
@@ -192,6 +203,7 @@ struct HelpRowView: View {
     }
 }
 
+/// The topic's page, or a hint when none is shown.
 struct HelpDetail: View {
     @ObservedObject var help: HelpModel
 
@@ -204,6 +216,7 @@ struct HelpDetail: View {
     }
 }
 
+/// The help's toolbar: Back, the book picker and Print.
 struct HelpTools: ToolbarContent {
     @ObservedObject var help: HelpModel
 
@@ -256,10 +269,12 @@ struct HelpWebView: NSViewRepresentable {
     let html: String
     let help: HelpModel
 
+    /// The handler of what the page posts.
     func makeCoordinator() -> Coordinator {
         Coordinator(help: help)
     }
 
+    /// The web view, with the `corerules` handler the page posts to.
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(context.coordinator, name: "corerules")
@@ -270,6 +285,8 @@ struct HelpWebView: NSViewRepresentable {
         return view
     }
 
+    /// Loads the topic when it changed, and hands the view to the model for
+    /// printing.
     func updateNSView(_ view: WKWebView, context: Context) {
         context.coordinator.help = help
         help.webView = view
@@ -279,10 +296,13 @@ struct HelpWebView: NSViewRepresentable {
         }
     }
 
+    /// Takes the handler off before the view goes.
     static func dismantleNSView(_ view: WKWebView, coordinator: Coordinator) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "corerules")
     }
 
+    /// Passes the link the page posts to the model, and tells it when the
+    /// page is drawn.
     @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         weak var help: HelpModel?
@@ -292,6 +312,7 @@ struct HelpWebView: NSViewRepresentable {
             self.help = help
         }
 
+        /// A message from the page: the link followed.
         func userContentController(
             _ userContentController: WKUserContentController, didReceive message: WKScriptMessage
         ) {
@@ -300,6 +321,7 @@ struct HelpWebView: NSViewRepresentable {
             }
         }
 
+        /// The topic is drawn: its popups and scrolling can run.
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             help?.drawn()
         }

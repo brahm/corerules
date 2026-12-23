@@ -4,6 +4,7 @@
 
 import SwiftUI
 
+/// Import… over a package: its items by category, each checked or not.
 @MainActor
 final class ImportModel: ObservableObject {
     let session: ImportSession
@@ -15,17 +16,20 @@ final class ImportModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         categories = session.categories()
         canImport = session.canImport()
     }
 
+    /// Checks or unchecks `item`.
     func set(_ item: ImportItem, _ on: Bool) {
         session.set(index: item.index, on: on)
         refresh()
     }
 }
 
+/// The Import… sheet: the package's items with their checks, and Import.
 struct ImportView: View {
     @ObservedObject var model: ImportModel
     let close: () -> Void
@@ -61,6 +65,7 @@ struct ImportView: View {
         }
     }
 
+    /// Imports the checked items and hands the report to `imported`.
     private func importChosen() {
         do {
             imported(try model.session.`import`())
@@ -83,6 +88,7 @@ struct ImportView: View {
     }
 }
 
+/// One category of the package: its items, each with a check.
 struct ImportCategoryView: View {
     @ObservedObject var model: ImportModel
     let category: ImportCategory
@@ -97,11 +103,13 @@ struct ImportCategoryView: View {
         }
     }
 
+    /// The check of `item`, bound to the model.
     private func checked(_ item: ImportItem) -> Binding<Bool> {
         Binding<Bool>(get: { item.checked }, set: { (on: Bool) in model.set(item, on) })
     }
 }
 
+/// An item's name, with why it cannot come in when it cannot.
 struct ImportItemLabel: View {
     let item: ImportItem
 

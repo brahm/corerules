@@ -8,6 +8,8 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A sheet in its window: its PDF as drawn, its exports, and Character
+/// Sheet Options while they are open.
 @MainActor
 final class SheetModel: ObservableObject {
     let session: SheetSession
@@ -35,6 +37,7 @@ final class SheetModel: ObservableObject {
         NSApp.keyWindow ?? NSApp.mainWindow
     }
 
+    /// Prints the sheet's PDF through the print panel.
     func print() {
         guard let printer = PDFDocumentPrinter(data: pdf) else {
             app?.notice = Notice(title: tr("Could Not Print"), text: "")
@@ -43,11 +46,13 @@ final class SheetModel: ObservableObject {
         printer.print(in: window, letter: SheetModel.letter)
     }
 
+    /// Save as PDF…: the sheet's PDF to the file chosen.
     func savePdf() {
         let pdf = self.pdf
         save(fileName(title: title, extension: "pdf"), [.pdf]) { pdf }
     }
 
+    /// Exports the sheet in `export`'s format to the file chosen.
     func export(_ export: SheetExport) {
         let ext = exportExtension(export: export)
         let type = UTType(filenameExtension: ext) ?? .plainText
@@ -74,6 +79,7 @@ final class SheetModel: ObservableObject {
         session.options() != nil
     }
 
+    /// Character Sheet Options: opens them for this sheet.
     func editOptions() {
         guard let chosen = session.options() else { return }
         options = OptionsModel(chosen)
@@ -108,6 +114,8 @@ struct SheetWindow: View {
     }
 }
 
+/// The sheet's window: its PDF, with the toolbar and the options as a
+/// sheet.
 struct SheetView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var sheet: SheetModel
@@ -124,6 +132,8 @@ struct SheetView: View {
     }
 }
 
+/// The sheet's toolbar: Character Sheet Options when the sheet has them,
+/// the exports it offers, Save as PDF and Print.
 struct SheetTools: ToolbarContent {
     @ObservedObject var app: AppModel
     @ObservedObject var sheet: SheetModel
@@ -164,6 +174,7 @@ struct SheetTools: ToolbarContent {
 struct PDFKitView: NSViewRepresentable {
     let data: Data
 
+    /// The PDF view, scaled to fit and scrolling through the pages.
     func makeNSView(context: Context) -> PDFView {
         let view = PDFView()
         view.autoScales = true
@@ -173,6 +184,7 @@ struct PDFKitView: NSViewRepresentable {
         return view
     }
 
+    /// Shows the new PDF when the data changed.
     func updateNSView(_ view: PDFView, context: Context) {
         if view.document?.dataRepresentation() != data {
             view.document = PDFDocument(data: data)
@@ -200,6 +212,8 @@ struct SectionChoice: Identifiable, Equatable {
     let section: UInt32
 }
 
+/// Character Sheet Options being changed: the sections in order and the
+/// border, against what they started as.
 @MainActor
 final class OptionsModel: ObservableObject, Identifiable {
     @Published var sections: [SectionChoice]
@@ -216,16 +230,19 @@ final class OptionsModel: ObservableObject, Identifiable {
         SheetOptions(sections: sections.map(\.section), border: UInt32(border))
     }
 
+    /// Adds `section` at the end.
     func add(_ section: UInt32) {
         sections.append(SectionChoice(section: section))
     }
 
+    /// Moves `choice` up (-1) or down (1) one place.
     func move(_ choice: SectionChoice, by: Int) {
         guard let at = sections.firstIndex(of: choice), sections.indices.contains(at + by)
         else { return }
         sections.swapAt(at, at + by)
     }
 
+    /// Takes `choice` out of the list.
     func remove(_ choice: SectionChoice) {
         sections.removeAll { $0.id == choice.id }
     }
@@ -235,6 +252,8 @@ final class OptionsModel: ObservableObject, Identifiable {
     }
 }
 
+/// The Character Sheet Options sheet: the border, the sections with Up,
+/// Down and Remove, the one to add, and Save and Cancel.
 struct SheetOptionsView: View {
     @ObservedObject var options: OptionsModel
     let sheet: SheetModel
@@ -296,6 +315,7 @@ struct SheetOptionsView: View {
         .fixedSize()
     }
 
+    /// Saves the options, asking first when no section is left.
     private func save() {
         if options.sections.isEmpty {
             askingEmpty = true
@@ -305,6 +325,7 @@ struct SheetOptionsView: View {
     }
 }
 
+/// The sections of the options, one row each.
 struct SectionRows: View {
     @ObservedObject var options: OptionsModel
 
@@ -322,6 +343,7 @@ struct SectionRows: View {
     }
 }
 
+/// One section of the options, with Up, Down and Remove.
 struct SectionRow: View {
     @ObservedObject var options: OptionsModel
     let choice: SectionChoice
