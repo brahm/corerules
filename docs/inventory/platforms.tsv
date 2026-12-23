@@ -15,5 +15,5 @@ PL-011	Independence	Rules content without the discs	In	Missing	-	P6	Step 4.3; op
 PL-012	Independence	Leaving the original's formats, with an export to them kept	In	Missing	-	P6	Step 4.4, only when nothing depends on them
 PL-013	Out of scope	The original's animations, sounds, animated assistant and TSR web links	Out: left out of the parity audit, the pages no longer exist	Missing	-	-	X5
 PL-014	Out of scope	Windows-only User Options and the Options › Interface and Updates pages	Out: they configure Windows-only behaviour	Missing	-	-	X6
-PL-015	Maintenance	Documentation for a person maintaining the project by hand: a maintenance guide and a map of every source file, kept in step with the code by a check	In	Missing	-	P7	docs/specs/PL-015-maintenance-documentation.md
-PL-016	Maintenance	Every source file and every public item commented by the standard of CONTRIBUTING.md, with a test that keeps it so	In	Missing	-	P7	docs/specs/PL-016-code-comments.md
+PL-015	Maintenance	Documentation for a person maintaining the project by hand: a maintenance guide and a map of every source file, kept in step with the code by a check	In	Done	-	P7	docs/specs/PL-015-maintenance-documentation.md
+PL-016	Maintenance	Every source file and every public item commented by the standard of CONTRIBUTING.md, with a test that keeps it so	In	Done	-	P7	docs/specs/PL-016-code-comments.md

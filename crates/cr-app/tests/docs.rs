@@ -3,7 +3,12 @@
 //! every public item of the Rust crates has a doc comment, and the map of
 //! the code (`docs/code-map.md`) matches the sources (PL-015). The
 //! standard is the Comments section of CONTRIBUTING.md; the files and
-//! their headers are read as `scripts/code-map.py` reads them.
+//! their headers are read as `scripts/code-map.py` reads them. The
+//! maintenance guide keeps the sections its specification names.
+//!
+//! What a test cannot read is read by a person: that no comment repeats
+//! its code or says what the code does not (PL-016 AC-4) is checked in
+//! the review of each pull request, recorded in docs/dashboard/reviews.tsv.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -221,6 +226,53 @@ fn every_public_item_has_a_doc_comment() {
         missing.is_empty(),
         "{} public items lack a doc comment (CONTRIBUTING.md, Comments):\n{}",
         missing.len(),
+        missing.join("\n")
+    );
+}
+
+/// The headings a section of the maintenance guide must have, so that a
+/// change does not drop a system or one of the usual changes.
+const GUIDE_SECTIONS: &[(&str, &[&str])] = &[
+    // PL-015 AC-1: each system, with what to install, build, run, test
+    // and release.
+    (
+        "## Set up a machine",
+        &["### Linux", "### Windows 11", "### macOS"],
+    ),
+    ("## Tests", &[]),
+    ("## A release", &[]),
+    // PL-015 AC-2: the usual changes.
+    (
+        "## The usual changes",
+        &[
+            "### A new action in the three apps",
+            "### A new interface text, or a translation",
+            "### A new field of a file format",
+            "### A new section of the library",
+            "### A change to a user database editor",
+            "### The Community Add-ons Collection",
+            "### The website and the dashboard",
+        ],
+    ),
+];
+
+/// `docs/maintenance.md` has a section for each system and for each of
+/// the usual changes (PL-015 AC-1, PL-015 AC-2).
+#[test]
+fn the_maintenance_guide_keeps_its_sections() {
+    let guide = std::fs::read_to_string(root().join("docs/maintenance.md")).unwrap();
+    let headings: Vec<&str> = guide.lines().filter(|l| l.starts_with('#')).collect();
+    let mut missing = Vec::new();
+    for (section, subsections) in GUIDE_SECTIONS {
+        for heading in std::iter::once(section).chain(subsections.iter()) {
+            if !headings.contains(heading) {
+                missing.push(*heading);
+            }
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "docs/maintenance.md lost these sections (docs/specs/PL-015-maintenance-documentation.md):\n{}",
         missing.join("\n")
     );
 }

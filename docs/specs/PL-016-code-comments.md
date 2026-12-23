@@ -48,6 +48,12 @@ AC-4 is a reading, named in the pull request.
   `//` in bodies), the scripts in Python's docstrings and shell's `#`.
 - The items under `#[cfg(test)]` need no doc comments: they are not
   public to any caller.
+- The scripts the kit owns (`docs/kit-files.tsv`) keep the comments the
+  kit gives them: a kit update replaces them, so a comment added here
+  would be lost. Their module docstrings are what the code map shows.
+- The reading of AC-4 is the review of the pull request
+  (`open-code-review`), whose record in `docs/dashboard/reviews.tsv`
+  names each comment it corrected.
 
 ## Questions
 
