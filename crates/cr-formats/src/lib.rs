@@ -33,6 +33,7 @@ pub use archive::{ArchiveReader, ArchiveWriter, ClassInfo, ObjectTag};
 pub use field::Field;
 pub use object::Object;
 
+/// What can go wrong reading or writing a file of the original.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("unexpected end of file at offset {offset:#x} (wanted {wanted} bytes)")]
@@ -66,6 +67,7 @@ pub enum Error {
     FieldMismatch { field: &'static str, expected: bool },
 }
 
+/// The result of reading or writing a file of the original.
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// C `atol` as the original program uses it on version suffixes: optional

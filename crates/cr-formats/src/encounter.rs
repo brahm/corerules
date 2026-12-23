@@ -270,6 +270,7 @@ pub struct FrequencyTables {
 }
 
 impl FrequencyTables {
+    /// Reads `EncTabU.dat`: its version string, then the tables.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let version = r.read_string()?;
@@ -278,6 +279,7 @@ impl FrequencyTables {
         Ok(Self { version, tables })
     }
 
+    /// Writes the version string and the tables, byte for byte.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         w.write_string(&self.version)?;

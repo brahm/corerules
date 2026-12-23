@@ -116,6 +116,7 @@ pub struct Cell {
     pub column: u16,
 }
 
+/// A run of a help paragraph: text in one format, or a picture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Item {
     Text(Run),
@@ -123,6 +124,8 @@ pub enum Item {
     Picture(u16),
 }
 
+/// A paragraph of a help topic: its alignment, indents, spacing, tab
+/// stops, border and runs.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Paragraph {
     pub align: Align,
@@ -141,6 +144,7 @@ pub struct Paragraph {
 }
 
 impl Paragraph {
+    /// The paragraph's text, with the pictures left out.
     pub fn text(&self) -> String {
         self.items
             .iter()
@@ -152,6 +156,8 @@ impl Paragraph {
     }
 }
 
+/// A topic of a help file: its title, its offset (which links name) and
+/// its paragraphs.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Topic {
     /// The `$` title; empty for topics without one.
@@ -184,6 +190,8 @@ pub struct Bitmap {
     pub height: u32,
 }
 
+/// A WinHelp file as read: its title and copyright, its fonts, its
+/// topics and their contexts, and its pictures.
 #[derive(Debug, Clone, Default)]
 pub struct HelpFile {
     pub title: String,
@@ -793,6 +801,8 @@ impl Builder<'_> {
 }
 
 impl HelpFile {
+    /// Reads a `.hlp` file: its internal file system, the system, font,
+    /// topic, context and bitmap files; an error names what is malformed.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = Reader::new(data, 0);
         if r.u32()? != MAGIC {

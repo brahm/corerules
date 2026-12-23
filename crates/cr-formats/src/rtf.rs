@@ -33,6 +33,7 @@ use std::sync::OnceLock;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Rgb(pub u8, pub u8, pub u8);
 
+/// A paragraph's alignment (`\ql`, `\qc`, `\qr`, `\qj`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Align {
     #[default]
@@ -42,6 +43,7 @@ pub enum Align {
     Justify,
 }
 
+/// How text aligns on a tab stop (`\tx`, `\tqc`, `\tqr`, `\tqdec`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum TabKind {
     #[default]
@@ -58,6 +60,7 @@ pub struct TabStop {
     pub kind: TabKind,
 }
 
+/// Superscript, subscript or neither (`\super`, `\sub`, `\nosupersub`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Script {
     #[default]
@@ -101,6 +104,7 @@ impl Default for Format {
     }
 }
 
+/// The encoding of an embedded picture's bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PictureFormat {
     Png,
@@ -110,6 +114,8 @@ pub enum PictureFormat {
     Bmp,
 }
 
+/// A picture embedded in a book, with its bytes and the size it is
+/// shown at.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Picture {
     pub format: PictureFormat,
@@ -120,12 +126,15 @@ pub struct Picture {
     pub height: i32,
 }
 
+/// A run of a paragraph: text in one format, or a picture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Inline {
     Text(String, Format),
     Picture(Picture),
 }
 
+/// A paragraph of a book: its alignment, indents, spacing and tab stops,
+/// and its runs.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Paragraph {
     pub align: Align,
@@ -163,6 +172,7 @@ impl Paragraph {
         })
     }
 
+    /// The pictures among the paragraph's runs, in order.
     pub fn pictures(&self) -> impl Iterator<Item = &Picture> {
         self.items.iter().filter_map(|i| match i {
             Inline::Picture(p) => Some(p),
@@ -181,6 +191,7 @@ impl Paragraph {
     }
 }
 
+/// An entry of the font table.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Font {
     pub name: String,
@@ -188,6 +199,8 @@ pub struct Font {
     pub charset: u8,
 }
 
+/// A book as read: its paragraphs, and the font and colour tables they
+/// refer to.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Document {
     pub paragraphs: Vec<Paragraph>,
