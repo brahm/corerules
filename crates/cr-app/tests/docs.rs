@@ -144,6 +144,11 @@ fn declares_public_item(line: &str) -> bool {
         .any(|keyword| rest.starts_with(keyword))
 }
 
+/// How many braces a line opens, less those it closes.
+fn braces(line: &str) -> i64 {
+    line.matches('{').count() as i64 - line.matches('}').count() as i64
+}
+
 /// The public items of a Rust file that lack a doc comment, as
 /// `line: declaration`. A module of unit tests (`#[cfg(test)] mod … {`)
 /// is skipped to its end: its items are public to no caller. So is the
@@ -152,13 +157,14 @@ fn declares_public_item(line: &str) -> bool {
 fn undocumented(text: &str) -> Vec<String> {
     let lines: Vec<&str> = text.lines().collect();
     let mut out = Vec::new();
-    let mut depth_to_skip: Option<usize> = None;
-    let mut depth = 0usize;
+    let mut depth_to_skip: Option<i64> = None;
+    // Signed: a brace in a string or a char literal can take it below 0.
+    let mut depth = 0i64;
     let mut cfg_test = false;
     for (i, line) in lines.iter().enumerate() {
         let trimmed = line.trim();
         if let Some(skip) = depth_to_skip {
-            depth = depth + line.matches('{').count() - line.matches('}').count();
+            depth += braces(line);
             if depth < skip {
                 depth_to_skip = None;
             }
@@ -178,7 +184,7 @@ fn undocumented(text: &str) -> Vec<String> {
         if !trimmed.starts_with("#[") {
             cfg_test = false;
         }
-        depth = depth + line.matches('{').count() - line.matches('}').count();
+        depth += braces(line);
         if !declares_public_item(line) {
             continue;
         }
