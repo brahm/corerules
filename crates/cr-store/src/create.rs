@@ -3709,9 +3709,11 @@ mod tests {
     #[test]
     fn a_price_saturates_on_a_huge_quantity() {
         let rules = rules(true);
-        assert_eq!(rules.price("", "Torch", 1), rules.price("", "Torch", 1));
+        // The cost saturates at u32::MAX before the kit's percentage
+        // (100 for no kit); the price is that, give or take the rounding.
         let huge = rules.price("", "Backpack", u32::MAX);
-        assert!(huge >= rules.price("", "Backpack", 1_000_000));
+        assert!(huge > u32::MAX - 1_000, "{huge}");
+        assert!(huge > rules.price("", "Backpack", 1_000_000));
     }
 
     #[test]

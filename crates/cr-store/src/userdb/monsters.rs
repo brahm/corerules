@@ -953,7 +953,10 @@ pub fn parse_letters(text: &str) -> [i32; 26] {
             .parse()
             .unwrap_or(1);
         let at = (letter as u8 - b'A') as usize;
-        counts[at] = counts[at].saturating_add(n);
+        // A record's field; the roller refuses more (letters.rs).
+        counts[at] = counts[at]
+            .saturating_add(n)
+            .min(crate::treasure::MOST_ROLLS);
     }
     counts
 }
@@ -998,9 +1001,9 @@ mod tests {
     }
 
     #[test]
-    fn letter_counts_saturate() {
+    fn letter_counts_are_clamped() {
         let counts = parse_letters("Ax2147483647 A, b");
-        assert_eq!(counts[0], i32::MAX);
+        assert_eq!(counts[0], crate::treasure::MOST_ROLLS);
         assert_eq!(counts[1], 1);
     }
 

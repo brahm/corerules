@@ -42,159 +42,159 @@ msgstr ""
 msgid "{product} (original program)"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:69
+#: crates/cr-app/src/addons.rs:78
 msgid "Expansion"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:70
+#: crates/cr-app/src/addons.rs:79
 msgid "Core Rules 2.0"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:124
+#: crates/cr-app/src/addons.rs:133
 msgid "Made by the Expansion, which Core Rules 2.0 cannot import"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:248
+#: crates/cr-app/src/addons.rs:269
 msgid "Holds nothing to import"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:265
+#: crates/cr-app/src/addons.rs:286
 msgid "Not a package: {e}"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:269
+#: crates/cr-app/src/addons.rs:290
 msgid "Could not open the archive: {e}"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:393
+#: crates/cr-app/src/addons.rs:335
+#: crates/cr-app/src/addons.rs:346
+msgid "Too large"
+msgstr ""
+
+#: crates/cr-app/src/addons.rs:426
 msgid "Import Add-ons"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:395
+#: crates/cr-app/src/addons.rs:428
 #: crates/cr-gtk/src/transfer.rs:369
 #: crates/cr-win/src/app.rs:3268
-#: macos/CoreRules/Model.swift:1015
+#: macos/CoreRules/Model.swift:1017
 msgid "Nothing to Import"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:407
+#: crates/cr-app/src/addons.rs:440
 msgid "The folder holds no add-on that can be imported."
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:409
+#: crates/cr-app/src/addons.rs:442
 msgid "{n} add-on, with {items} items, will be imported:"
 msgid_plural "{n} add-ons, with {items} items, will be imported:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:425
+#: crates/cr-app/src/addons.rs:458
 msgid "Same as {file}"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:431
+#: crates/cr-app/src/addons.rs:464
 msgid "Imported once, as the same file is found twice:"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:445
+#: crates/cr-app/src/addons.rs:478
 msgid "Not imported:"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:456
+#: crates/cr-app/src/addons.rs:489
 msgid "{n} picture found: it is copied where a record that names it looks for it."
 msgid_plural "{n} pictures found: they are copied where the records that name them look for them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:464
+#: crates/cr-app/src/addons.rs:497
 msgid "{n} other file (texts, documents) is left as it is."
 msgid_plural "{n} other files (texts, documents) are left as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:472
+#: crates/cr-app/src/addons.rs:505
 msgid "The user databases and the characters are copied to a backup first. The add-ons come in from the oldest file to the newest, and characters already in the list are left out."
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:626
-msgid "Could not write {file}: {e}"
-msgstr ""
-
-#: crates/cr-app/src/addons.rs:333
-#: crates/cr-app/src/addons.rs:341
-msgid "Too large"
-msgstr ""
-
-#: crates/cr-app/src/addons.rs:662
+#: crates/cr-app/src/addons.rs:675
 msgid "{place} is not a picture under Bitmaps or UserBMP"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:685
+#: crates/cr-app/src/addons.rs:695
+msgid "Could not write {file}: {e}"
+msgstr ""
+
+#: crates/cr-app/src/addons.rs:754
 msgid "{n} item came in."
 msgid_plural "{n} items came in."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:688
+#: crates/cr-app/src/addons.rs:757
 msgid "{n} character joined the character list."
 msgid_plural "{n} characters joined the character list."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:695
+#: crates/cr-app/src/addons.rs:764
 msgid "{n} picture was copied."
 msgid_plural "{n} pictures were copied."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:703
+#: crates/cr-app/src/addons.rs:772
 msgid "{n} record of the same name was replaced."
 msgid_plural "{n} records of the same names were replaced."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:711
+#: crates/cr-app/src/addons.rs:780
 msgid "{n} item was renamed with a *, as a standard part has its name."
 msgid_plural "{n} items were renamed with a *, as standard parts have their names."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:719
+#: crates/cr-app/src/addons.rs:788
 msgid "{n} item was not imported, as you have a record of its name."
 msgid_plural "{n} items were not imported, as you have records of their names."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:726
+#: crates/cr-app/src/addons.rs:795
 msgid "{n} character was left out, as the list has it already."
 msgid_plural "{n} characters were left out, as the list has them already."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:733
+#: crates/cr-app/src/addons.rs:802
 msgid "{file} was not imported: {why}"
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:738
+#: crates/cr-app/src/addons.rs:807
 msgid "{n} warning, in the log."
 msgid_plural "{n} warnings, in the log."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:745
+#: crates/cr-app/src/addons.rs:814
 msgid "The user databases and characters from before are in {folder}."
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:751
+#: crates/cr-app/src/addons.rs:820
 msgid "Everything the import did is in {file}."
 msgstr ""
 
-#: crates/cr-app/src/addons.rs:756
+#: crates/cr-app/src/addons.rs:825
 msgid "Imported {n} Add-on"
 msgid_plural "Imported {n} Add-ons"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/addons.rs:815
+#: crates/cr-app/src/addons.rs:884
 msgid "Could not copy {folder}: {e}"
 msgstr ""
 
@@ -428,7 +428,7 @@ msgstr ""
 #: crates/cr-app/src/editor/combat.rs:535
 #: crates/cr-app/src/editor/proficiencies.rs:119
 #: crates/cr-gtk/src/bundle.rs:611
-#: crates/cr-gtk/src/combat.rs:795
+#: crates/cr-gtk/src/combat.rs:799
 #: crates/cr-gtk/src/create.rs:2052
 #: crates/cr-gtk/src/create.rs:2102
 #: crates/cr-gtk/src/nonweapon.rs:117
@@ -500,7 +500,7 @@ msgstr[1] ""
 #: crates/cr-gtk/src/main.rs:2695
 #: crates/cr-store/src/catalog.rs:191
 #: crates/cr-store/src/catalog.rs:1003
-#: crates/cr-store/src/treasure.rs:443
+#: crates/cr-store/src/treasure.rs:448
 #: crates/cr-store/src/userdb/tables.rs:348
 msgid "Equipment"
 msgstr ""
@@ -602,7 +602,7 @@ msgstr ""
 
 #: crates/cr-app/src/create/mod.rs:99
 #: crates/cr-app/src/editor/combat.rs:266
-#: crates/cr-gtk/src/combat.rs:611
+#: crates/cr-gtk/src/combat.rs:615
 msgid "{n} slot"
 msgid_plural "{n} slots"
 msgstr[0] ""
@@ -687,7 +687,7 @@ msgstr ""
 #: crates/cr-gtk/src/userdb/levels.rs:668
 #: crates/cr-mac-ffi/src/record.rs:1301
 #: crates/cr-store/src/catalog.rs:1133
-#: crates/cr-store/src/treasure.rs:450
+#: crates/cr-store/src/treasure.rs:455
 #: crates/cr-store/src/userdb/classes/pages.rs:96
 #: crates/cr-store/src/userdb/parts.rs:111
 #: crates/cr-win/src/app/record.rs:1030
@@ -872,9 +872,9 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:545
 #: crates/cr-app/src/editor/combat.rs:302
-#: crates/cr-gtk/src/combat.rs:692
+#: crates/cr-gtk/src/combat.rs:696
 #: crates/cr-gtk/src/create.rs:2369
-#: crates/cr-store/src/treasure.rs:447
+#: crates/cr-store/src/treasure.rs:452
 #: crates/cr-store/src/userdb/parts/pages.rs:267
 #: crates/cr-store/src/userdb/parts.rs:105
 msgid "Traits"
@@ -882,9 +882,9 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:555
 #: crates/cr-app/src/editor/combat.rs:314
-#: crates/cr-gtk/src/combat.rs:705
+#: crates/cr-gtk/src/combat.rs:709
 #: crates/cr-gtk/src/create.rs:2399
-#: crates/cr-store/src/treasure.rs:448
+#: crates/cr-store/src/treasure.rs:453
 #: crates/cr-store/src/userdb/parts.rs:106
 msgid "Disadvantages"
 msgstr ""
@@ -902,9 +902,9 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:599
 #: crates/cr-app/src/editor/combat.rs:119
-#: crates/cr-gtk/src/combat.rs:482
+#: crates/cr-gtk/src/combat.rs:486
 #: crates/cr-gtk/src/create.rs:2494
-#: crates/cr-store/src/treasure.rs:439
+#: crates/cr-store/src/treasure.rs:444
 #: crates/cr-store/src/userdb/classes/pages.rs:552
 #: crates/cr-store/src/userdb/parts/pages.rs:256
 msgid "Weapon Proficiencies"
@@ -912,14 +912,14 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:607
 #: crates/cr-app/src/editor/combat.rs:144
-#: crates/cr-gtk/src/combat.rs:513
+#: crates/cr-gtk/src/combat.rs:517
 #: crates/cr-gtk/src/create.rs:2532
 msgid "Broad Weapon Groups"
 msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:609
 #: crates/cr-app/src/editor/combat.rs:146
-#: crates/cr-gtk/src/combat.rs:515
+#: crates/cr-gtk/src/combat.rs:519
 #: crates/cr-gtk/src/create.rs:2534
 msgid "Tight Weapon Groups"
 msgstr ""
@@ -948,7 +948,7 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:656
 #: crates/cr-app/src/editor/combat.rs:182
-#: crates/cr-gtk/src/combat.rs:630
+#: crates/cr-gtk/src/combat.rs:634
 #: crates/cr-gtk/src/create.rs:2695
 msgid "Weapon Focus"
 msgstr ""
@@ -1027,7 +1027,7 @@ msgstr ""
 #: crates/cr-app/src/editor/combat.rs:633
 #: crates/cr-gtk/src/combat.rs:205
 #: crates/cr-gtk/src/combat.rs:242
-#: crates/cr-gtk/src/combat.rs:926
+#: crates/cr-gtk/src/combat.rs:930
 #: crates/cr-gtk/src/create.rs:2705
 #: crates/cr-gtk/src/create.rs:3104
 #: crates/cr-gtk/src/create.rs:3191
@@ -1042,7 +1042,7 @@ msgstr ""
 #: crates/cr-app/src/editor/combat.rs:450
 #: crates/cr-app/src/editor/combat.rs:530
 #: crates/cr-gtk/src/combat.rs:257
-#: crates/cr-gtk/src/combat.rs:780
+#: crates/cr-gtk/src/combat.rs:784
 #: crates/cr-gtk/src/create.rs:2816
 #: crates/cr-gtk/src/create.rs:3231
 msgid "Weapon Groups"
@@ -1069,14 +1069,14 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:1260
 #: crates/cr-app/src/editor/combat.rs:245
-#: crates/cr-gtk/src/combat.rs:587
+#: crates/cr-gtk/src/combat.rs:591
 #: crates/cr-gtk/src/create.rs:3619
 msgid "Weapon of Choice"
 msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:1266
 #: crates/cr-app/src/editor/combat.rs:251
-#: crates/cr-gtk/src/combat.rs:593
+#: crates/cr-gtk/src/combat.rs:597
 #: crates/cr-gtk/src/create.rs:3624
 msgid "Weapon Expertise"
 msgstr ""
@@ -1088,7 +1088,7 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:1288
 #: crates/cr-gtk/src/create.rs:3731
-#: crates/cr-store/src/create.rs:2971
+#: crates/cr-store/src/create.rs:2976
 msgid "This character does not have any Class Abilities allowing specialization at 1st level."
 msgstr ""
 
@@ -1099,14 +1099,14 @@ msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:1303
 #: crates/cr-app/src/editor/combat.rs:292
-#: crates/cr-gtk/src/combat.rs:660
+#: crates/cr-gtk/src/combat.rs:664
 #: crates/cr-gtk/src/create.rs:3809
 msgid "Armor Proficiencies"
 msgstr ""
 
 #: crates/cr-app/src/create/proficiencies.rs:1319
 #: crates/cr-app/src/editor/combat.rs:210
-#: crates/cr-gtk/src/combat.rs:671
+#: crates/cr-gtk/src/combat.rs:675
 #: crates/cr-gtk/src/create.rs:3838
 msgid "Fighting Styles"
 msgstr ""
@@ -1445,27 +1445,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/cr-app/src/editor/combat.rs:227
-#: crates/cr-gtk/src/combat.rs:683
+#: crates/cr-gtk/src/combat.rs:687
 msgid "A character without a warrior class may have a single style."
 msgstr ""
 
 #: crates/cr-app/src/editor/combat.rs:233
-#: crates/cr-gtk/src/combat.rs:456
+#: crates/cr-gtk/src/combat.rs:460
 msgid "Removing a weapon proficiency or weapon group refunds nothing; everything else on this page is refunded when removed."
 msgstr ""
 
 #: crates/cr-app/src/editor/combat.rs:257
-#: crates/cr-gtk/src/combat.rs:599
+#: crates/cr-gtk/src/combat.rs:603
 msgid "Weapon Mastery"
 msgstr ""
 
 #: crates/cr-app/src/editor/combat.rs:272
-#: crates/cr-gtk/src/combat.rs:552
+#: crates/cr-gtk/src/combat.rs:556
 msgid "Weapon Specializations"
 msgstr ""
 
 #: crates/cr-app/src/editor/combat.rs:536
-#: crates/cr-gtk/src/combat.rs:796
+#: crates/cr-gtk/src/combat.rs:800
 msgid "In Update, character points are not returned for removing Weapon Proficiencies, Tight Groups, or Broad Groups."
 msgstr ""
 
@@ -1975,9 +1975,9 @@ msgstr ""
 #: crates/cr-mac-ffi/src/encounter.rs:387
 #: crates/cr-win/src/app/encounter.rs:183
 #: macos/CoreRules/CoreRulesApp.swift:55
-#: macos/CoreRules/Model.swift:586
-#: macos/CoreRules/Model.swift:613
-#: macos/CoreRules/Model.swift:900
+#: macos/CoreRules/Model.swift:588
+#: macos/CoreRules/Model.swift:615
+#: macos/CoreRules/Model.swift:902
 msgid "New Encounter"
 msgstr ""
 
@@ -2065,7 +2065,7 @@ msgstr ""
 #: crates/cr-app/src/encounter.rs:920
 #: crates/cr-gtk/src/encounter.rs:1772
 #: crates/cr-store/src/encounter.rs:455
-#: crates/cr-store/src/treasure.rs:1204
+#: crates/cr-store/src/treasure.rs:1215
 #: crates/cr-store/src/userdb.rs:755
 msgid "A name must be supplied."
 msgstr ""
@@ -2137,7 +2137,7 @@ msgstr ""
 #: crates/cr-gtk/src/treasure.rs:251
 #: crates/cr-win/src/app.rs:3802
 #: macos/CoreRules/CoreRulesApp.swift:50
-#: macos/CoreRules/Model.swift:547
+#: macos/CoreRules/Model.swift:549
 msgid "Roll Treasure"
 msgstr ""
 
@@ -2253,13 +2253,13 @@ msgstr ""
 
 #: crates/cr-app/src/packages.rs:27
 #: crates/cr-store/src/catalog.rs:234
-#: crates/cr-store/src/treasure.rs:438
+#: crates/cr-store/src/treasure.rs:443
 msgid "Wizard Spells"
 msgstr ""
 
 #: crates/cr-app/src/packages.rs:28
 #: crates/cr-store/src/catalog.rs:235
-#: crates/cr-store/src/treasure.rs:446
+#: crates/cr-store/src/treasure.rs:451
 msgid "Priest Spells"
 msgstr ""
 
@@ -2348,58 +2348,58 @@ msgid_plural "The package also holds {n} Map Maker II maps, which are not import
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/packages.rs:297
+#: crates/cr-app/src/packages.rs:299
 msgid "{item} was renamed {name}."
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:300
+#: crates/cr-app/src/packages.rs:302
 msgid "Replaced your records: {names}."
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:311
+#: crates/cr-app/src/packages.rs:313
 msgid "Not imported, as you have records of these names: {names}."
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:322
+#: crates/cr-app/src/packages.rs:324
 msgid "Imported {n} Item"
 msgid_plural "Imported {n} Items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/packages.rs:363
+#: crates/cr-app/src/packages.rs:365
 #: crates/cr-gtk/src/transfer.rs:853
 msgid "New Package"
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:378
+#: crates/cr-app/src/packages.rs:380
 #: crates/cr-gtk/src/transfer.rs:882
 msgid "This package was made by the Expansion; items of Core Rules 2.0 cannot be added to it."
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:383
+#: crates/cr-app/src/packages.rs:385
 #: crates/cr-gtk/src/transfer.rs:887
 msgid "This package was made by Core Rules 2.0; items of the Expansion cannot be added to it."
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:416
+#: crates/cr-app/src/packages.rs:418
 #: crates/cr-gtk/src/transfer.rs:1034
 msgid "The package also holds {n} Map Maker II map, which a change to the package leaves out."
 msgid_plural "The package also holds {n} Map Maker II maps, which a change to the package leaves out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/cr-app/src/packages.rs:430
+#: crates/cr-app/src/packages.rs:432
 #: crates/cr-gtk/src/transfer.rs:1059
 #: crates/cr-gtk/src/transfer.rs:1061
 #: crates/cr-win/src/app.rs:2769
 msgid "Saved {name}"
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:454
+#: crates/cr-app/src/packages.rs:456
 msgid "Core Rules 2.0 Package"
 msgstr ""
 
-#: crates/cr-app/src/packages.rs:455
+#: crates/cr-app/src/packages.rs:457
 msgid "Packages made by Core Rules 2.0 are only imported. Use Import… to bring their content into this installation, then make a new package from it."
 msgstr ""
 
@@ -2435,7 +2435,7 @@ msgstr ""
 #: crates/cr-mac-ffi/src/wizard.rs:921
 #: crates/cr-store/src/catalog.rs:183
 #: crates/cr-store/src/catalog.rs:996
-#: crates/cr-store/src/treasure.rs:436
+#: crates/cr-store/src/treasure.rs:441
 #: crates/cr-store/src/userdb/classes/pages.rs:87
 #: crates/cr-store/src/userdb/tables.rs:351
 #: crates/cr-win/src/app/create.rs:1155
@@ -2445,7 +2445,7 @@ msgstr ""
 #: crates/cr-app/src/pictures.rs:82
 #: crates/cr-store/src/catalog.rs:188
 #: crates/cr-store/src/catalog.rs:1004
-#: crates/cr-store/src/treasure.rs:437
+#: crates/cr-store/src/treasure.rs:442
 #: crates/cr-store/src/userdb/classes/pages.rs:88
 #: crates/cr-store/src/userdb/tables.rs:347
 msgid "Armor"
@@ -2453,14 +2453,14 @@ msgstr ""
 
 #: crates/cr-app/src/pictures.rs:84
 #: crates/cr-store/src/catalog.rs:197
-#: crates/cr-store/src/treasure.rs:444
+#: crates/cr-store/src/treasure.rs:449
 #: crates/cr-store/src/userdb/classes/pages.rs:91
 #: crates/cr-store/src/userdb/tables.rs:350
 msgid "Magical Items"
 msgstr ""
 
 #: crates/cr-app/src/pictures.rs:85
-#: crates/cr-store/src/treasure.rs:449
+#: crates/cr-store/src/treasure.rs:454
 #: crates/cr-store/src/userdb/parts.rs:107
 #: crates/cr-store/src/userdb/tables.rs:349
 msgid "Gems and Art"
@@ -2682,10 +2682,10 @@ msgstr ""
 #: crates/cr-win/src/app/record.rs:304
 #: macos/CoreRules/Encounter.swift:66
 #: macos/CoreRules/Encounter.swift:99
-#: macos/CoreRules/Model.swift:629
-#: macos/CoreRules/Model.swift:887
-#: macos/CoreRules/Model.swift:965
-#: macos/CoreRules/Model.swift:975
+#: macos/CoreRules/Model.swift:631
+#: macos/CoreRules/Model.swift:889
+#: macos/CoreRules/Model.swift:967
+#: macos/CoreRules/Model.swift:977
 #: macos/CoreRules/Sheet.swift:69
 msgid "Not Saved"
 msgstr ""
@@ -3175,7 +3175,7 @@ msgid "{points} points"
 msgstr ""
 
 #: crates/cr-gtk/src/abilities.rs:184
-#: crates/cr-gtk/src/combat.rs:462
+#: crates/cr-gtk/src/combat.rs:466
 #: crates/cr-gtk/src/create.rs:2724
 #: crates/cr-gtk/src/create.rs:3578
 #: crates/cr-mac-ffi/src/form.rs:760
@@ -3621,16 +3621,16 @@ msgstr ""
 msgid "_Done"
 msgstr ""
 
-#: crates/cr-gtk/src/combat.rs:576
+#: crates/cr-gtk/src/combat.rs:580
 #: crates/cr-store/src/userdb/parts/pages.rs:1471
 msgid "Specialization"
 msgstr ""
 
-#: crates/cr-gtk/src/combat.rs:627
+#: crates/cr-gtk/src/combat.rs:631
 msgid "Kit Weapons"
 msgstr ""
 
-#: crates/cr-gtk/src/combat.rs:647
+#: crates/cr-gtk/src/combat.rs:651
 #: crates/cr-gtk/src/create.rs:3789
 #: crates/cr-mac-ffi/src/edit.rs:560
 #: crates/cr-mac-ffi/src/wizard.rs:946
@@ -3933,7 +3933,7 @@ msgstr ""
 #: crates/cr-gtk/src/create.rs:1547
 #: crates/cr-mac-ffi/src/wizard.rs:472
 #: crates/cr-store/src/catalog.rs:1079
-#: crates/cr-store/src/treasure.rs:441
+#: crates/cr-store/src/treasure.rs:446
 #: crates/cr-store/src/userdb/parts.rs:102
 #: crates/cr-win/src/app/create.rs:591
 msgid "Racial Abilities"
@@ -4382,7 +4382,7 @@ msgstr ""
 #: crates/cr-gtk/src/create.rs:4704
 #: crates/cr-mac-ffi/src/wizard.rs:1139
 #: crates/cr-store/src/treasure/edit.rs:17
-#: crates/cr-store/src/treasure.rs:452
+#: crates/cr-store/src/treasure.rs:457
 #: crates/cr-win/src/app/create.rs:1325
 msgid "Money"
 msgstr ""
@@ -4448,7 +4448,7 @@ msgstr ""
 #: crates/cr-gtk/src/encounter.rs:261
 #: crates/cr-mac-ffi/src/parties.rs:352
 #: crates/cr-win/src/app/encounter.rs:1071
-#: macos/CoreRules/Model.swift:864
+#: macos/CoreRules/Model.swift:866
 msgid "Group Encounter"
 msgstr ""
 
@@ -4736,7 +4736,7 @@ msgstr ""
 #: macos/CoreRules/ContentView.swift:706
 #: macos/CoreRules/Encounter.swift:192
 #: macos/CoreRules/Encounter.swift:379
-#: macos/CoreRules/Model.swift:811
+#: macos/CoreRules/Model.swift:813
 #: macos/CoreRules/Parties.swift:100
 #: macos/CoreRules/Treasure.swift:158
 msgid "_Delete"
@@ -4748,7 +4748,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/encounter.rs:1189
 #: crates/cr-win/src/app.rs:3959
-#: macos/CoreRules/Model.swift:622
+#: macos/CoreRules/Model.swift:624
 msgid "Encounter saved"
 msgstr ""
 
@@ -4766,7 +4766,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/encounter.rs:1220
 #: crates/cr-win/src/app.rs:3973
-#: macos/CoreRules/Model.swift:632
+#: macos/CoreRules/Model.swift:634
 msgid "Encounter deleted"
 msgstr ""
 
@@ -4927,7 +4927,7 @@ msgstr ""
 #: crates/cr-gtk/src/encounter.rs:1781
 #: crates/cr-mac-ffi/src/encounter.rs:1029
 #: crates/cr-store/src/encounter.rs:457
-#: crates/cr-store/src/treasure.rs:1206
+#: crates/cr-store/src/treasure.rs:1217
 #: crates/cr-store/src/userdb.rs:756
 #: crates/cr-win/src/app.rs:1496
 msgid "Name already used."
@@ -4935,7 +4935,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/encounter.rs:1793
 #: crates/cr-win/src/app.rs:4068
-#: macos/CoreRules/Model.swift:880
+#: macos/CoreRules/Model.swift:882
 msgid "Table saved"
 msgstr ""
 
@@ -4953,7 +4953,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/encounter.rs:1822
 #: crates/cr-win/src/app.rs:4088
-#: macos/CoreRules/Model.swift:890
+#: macos/CoreRules/Model.swift:892
 msgid "Table deleted"
 msgstr ""
 
@@ -5098,19 +5098,19 @@ msgstr ""
 
 #: crates/cr-gtk/src/extract.rs:53
 #: crates/cr-win/src/app.rs:2847
-#: macos/CoreRules/Model.swift:366
+#: macos/CoreRules/Model.swift:368
 msgid "Choose the Core Rules CD Image"
 msgstr ""
 
 #: crates/cr-gtk/src/extract.rs:58
 #: crates/cr-win/src/app.rs:2858
-#: macos/CoreRules/Model.swift:363
+#: macos/CoreRules/Model.swift:365
 msgid "Choose the Core Rules CD or Installation"
 msgstr ""
 
 #: crates/cr-gtk/src/extract.rs:70
 #: crates/cr-win/src/app.rs:2678
-#: macos/CoreRules/Model.swift:369
+#: macos/CoreRules/Model.swift:371
 msgid "Extracting the Core Rules data…"
 msgstr ""
 
@@ -5134,7 +5134,7 @@ msgstr ""
 #: crates/cr-win/src/app.rs:2686
 #: crates/cr-win/src/app.rs:2708
 #: crates/cr-win/src/app.rs:2728
-#: macos/CoreRules/Model.swift:392
+#: macos/CoreRules/Model.swift:394
 msgid "Could Not Extract the Data"
 msgstr ""
 
@@ -5153,9 +5153,9 @@ msgstr ""
 #: macos/CoreRules/Help.swift:76
 #: macos/CoreRules/Help.swift:93
 #: macos/CoreRules/Help.swift:147
-#: macos/CoreRules/Model.swift:1174
-#: macos/CoreRules/Model.swift:1190
-#: macos/CoreRules/Model.swift:1240
+#: macos/CoreRules/Model.swift:1176
+#: macos/CoreRules/Model.swift:1192
+#: macos/CoreRules/Model.swift:1242
 msgid "Help"
 msgstr ""
 
@@ -5276,9 +5276,9 @@ msgstr ""
 #: crates/cr-win/src/app.rs:2363
 #: crates/cr-win/src/app.rs:2668
 #: macos/CoreRules/ContentView.swift:71
-#: macos/CoreRules/Model.swift:349
-#: macos/CoreRules/Model.swift:408
-#: macos/CoreRules/Model.swift:990
+#: macos/CoreRules/Model.swift:351
+#: macos/CoreRules/Model.swift:410
+#: macos/CoreRules/Model.swift:992
 #: macos/CoreRules/SettingsView.swift:63
 msgid "No Core Rules Installation"
 msgstr ""
@@ -5324,13 +5324,13 @@ msgstr ""
 #: crates/cr-gtk/src/main.rs:898
 #: crates/cr-gtk/src/main.rs:1033
 #: crates/cr-win/src/app.rs:3050
-#: macos/CoreRules/Model.swift:450
+#: macos/CoreRules/Model.swift:452
 msgid "Character saved"
 msgstr ""
 
 #: crates/cr-gtk/src/main.rs:900
 #: crates/cr-win/src/app.rs:3052
-#: macos/CoreRules/Model.swift:450
+#: macos/CoreRules/Model.swift:452
 msgid "Character created"
 msgstr ""
 
@@ -5366,7 +5366,7 @@ msgstr ""
 #: crates/cr-gtk/src/main.rs:1057
 #: crates/cr-win/src/app.rs:1808
 #: macos/CoreRules/Help.swift:131
-#: macos/CoreRules/Model.swift:1174
+#: macos/CoreRules/Model.swift:1176
 msgid "Open a Core Rules folder to read its help"
 msgstr ""
 
@@ -5623,14 +5623,14 @@ msgstr ""
 #: crates/cr-win/src/app.rs:2957
 #: macos/CoreRules/ContentView.swift:291
 #: macos/CoreRules/FormView.swift:619
-#: macos/CoreRules/Model.swift:165
-#: macos/CoreRules/Model.swift:427
-#: macos/CoreRules/Model.swift:459
-#: macos/CoreRules/Model.swift:596
-#: macos/CoreRules/Model.swift:672
-#: macos/CoreRules/Model.swift:748
-#: macos/CoreRules/Model.swift:906
-#: macos/CoreRules/Model.swift:1110
+#: macos/CoreRules/Model.swift:167
+#: macos/CoreRules/Model.swift:429
+#: macos/CoreRules/Model.swift:461
+#: macos/CoreRules/Model.swift:598
+#: macos/CoreRules/Model.swift:674
+#: macos/CoreRules/Model.swift:750
+#: macos/CoreRules/Model.swift:908
+#: macos/CoreRules/Model.swift:1112
 #: macos/CoreRules/Record.swift:253
 msgid "Could Not Read"
 msgstr ""
@@ -5914,8 +5914,8 @@ msgstr ""
 #: crates/cr-win/src/app.rs:3781
 #: crates/cr-win/src/app.rs:3792
 #: crates/cr-win/src/app.rs:4271
-#: macos/CoreRules/Model.swift:480
-#: macos/CoreRules/Model.swift:484
+#: macos/CoreRules/Model.swift:482
+#: macos/CoreRules/Model.swift:486
 msgid "NPC Generator"
 msgstr ""
 
@@ -6156,8 +6156,8 @@ msgstr ""
 #: crates/cr-win/src/app.rs:4396
 #: crates/cr-win/src/app.rs:4468
 #: crates/cr-win/src/app.rs:4490
-#: macos/CoreRules/Model.swift:830
-#: macos/CoreRules/Model.swift:837
+#: macos/CoreRules/Model.swift:832
+#: macos/CoreRules/Model.swift:839
 #: macos/CoreRules/Parties.swift:71
 #: macos/CoreRules/Parties.swift:108
 msgid "Manage Parties"
@@ -6552,7 +6552,7 @@ msgstr ""
 #: crates/cr-gtk/src/tables.rs:41
 #: crates/cr-win/src/app/tables.rs:179
 #: macos/CoreRules/CoreRulesApp.swift:45
-#: macos/CoreRules/Model.swift:506
+#: macos/CoreRules/Model.swift:508
 #: macos/CoreRules/Tables.swift:134
 msgid "Roll on a Table"
 msgstr ""
@@ -6707,14 +6707,14 @@ msgstr ""
 #: crates/cr-win/src/app.rs:3286
 #: crates/cr-win/src/app.rs:3317
 #: macos/CoreRules/ContentView.swift:124
-#: macos/CoreRules/Model.swift:1055
+#: macos/CoreRules/Model.swift:1057
 msgid "Export Failed"
 msgstr ""
 
 #: crates/cr-gtk/src/transfer.rs:333
 #: crates/cr-win/src/app.rs:3139
 #: crates/cr-win/src/app.rs:3393
-#: macos/CoreRules/Model.swift:1079
+#: macos/CoreRules/Model.swift:1081
 msgid "Not a Package"
 msgstr ""
 
@@ -6729,13 +6729,13 @@ msgstr ""
 #: crates/cr-mac-ffi/src/import.rs:101
 #: crates/cr-win/src/app/import.rs:225
 #: crates/cr-win/src/app.rs:953
-#: macos/CoreRules/Model.swift:1008
+#: macos/CoreRules/Model.swift:1010
 msgid "Import Core Rules 2.0 Installation"
 msgstr ""
 
 #: crates/cr-gtk/src/transfer.rs:370
 #: crates/cr-win/src/app.rs:3269
-#: macos/CoreRules/Model.swift:1016
+#: macos/CoreRules/Model.swift:1018
 msgid "This Core Rules 2.0 installation has no characters or records of its own."
 msgstr ""
 
@@ -6744,19 +6744,19 @@ msgstr ""
 #: crates/cr-gtk/src/transfer.rs:405
 #: crates/cr-win/src/app.rs:3241
 #: crates/cr-win/src/app.rs:3276
-#: macos/CoreRules/Model.swift:1019
-#: macos/CoreRules/Model.swift:1043
+#: macos/CoreRules/Model.swift:1021
+#: macos/CoreRules/Model.swift:1045
 msgid "Cannot Import"
 msgstr ""
 
 #: crates/cr-gtk/src/transfer.rs:386
 #: crates/cr-win/src/app.rs:971
-#: macos/CoreRules/Model.swift:1031
+#: macos/CoreRules/Model.swift:1033
 msgid "Choose the Folder with the Add-ons"
 msgstr ""
 
 #: crates/cr-gtk/src/transfer.rs:397
-#: macos/CoreRules/Model.swift:1033
+#: macos/CoreRules/Model.swift:1035
 msgid "Reading the add-ons…"
 msgstr ""
 
@@ -6791,7 +6791,7 @@ msgstr ""
 #: macos/CoreRules/ContentView.swift:138
 #: macos/CoreRules/ContentView.swift:147
 #: macos/CoreRules/Import.swift:48
-#: macos/CoreRules/Model.swift:996
+#: macos/CoreRules/Model.swift:998
 msgid "Import Failed"
 msgstr ""
 
@@ -6967,7 +6967,7 @@ msgstr ""
 #: crates/cr-gtk/src/treasure.rs:219
 #: crates/cr-win/src/app/treasure.rs:135
 #: crates/cr-win/src/app.rs:3851
-#: macos/CoreRules/Model.swift:537
+#: macos/CoreRules/Model.swift:539
 #: macos/CoreRules/Treasure.swift:203
 msgid "_Delete Saved Treasure"
 msgstr ""
@@ -6987,7 +6987,7 @@ msgstr ""
 #: crates/cr-mac-ffi/src/treasure.rs:310
 #: crates/cr-win/src/app/treasure.rs:222
 #: crates/cr-win/src/app.rs:3841
-#: macos/CoreRules/Model.swift:531
+#: macos/CoreRules/Model.swift:533
 msgid "Save Treasure"
 msgstr ""
 
@@ -6999,7 +6999,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/treasure.rs:495
 #: crates/cr-win/src/app.rs:3833
-#: macos/CoreRules/Model.swift:528
+#: macos/CoreRules/Model.swift:530
 msgid "Treasure saved"
 msgstr ""
 
@@ -7017,7 +7017,7 @@ msgstr ""
 
 #: crates/cr-gtk/src/treasure.rs:524
 #: crates/cr-win/src/app.rs:3847
-#: macos/CoreRules/Model.swift:540
+#: macos/CoreRules/Model.swift:542
 msgid "Saved treasure deleted"
 msgstr ""
 
@@ -7817,7 +7817,7 @@ msgstr ""
 #: crates/cr-win/src/app/library.rs:552
 #: crates/cr-win/src/app.rs:4292
 #: macos/CoreRules/ContentView.swift:696
-#: macos/CoreRules/Model.swift:763
+#: macos/CoreRules/Model.swift:765
 msgid "_Allowed Classes…"
 msgstr ""
 
@@ -8114,7 +8114,7 @@ msgstr ""
 
 #: crates/cr-store/src/catalog.rs:998
 #: crates/cr-store/src/catalog.rs:1077
-#: crates/cr-store/src/treasure.rs:442
+#: crates/cr-store/src/treasure.rs:447
 #: crates/cr-store/src/userdb/parts.rs:103
 #: crates/cr-store/src/userdb/races.rs:541
 #: crates/cr-store/src/userdb/races.rs:542
@@ -8208,7 +8208,7 @@ msgid "Schools"
 msgstr ""
 
 #: crates/cr-store/src/catalog.rs:1189
-#: crates/cr-store/src/treasure.rs:454
+#: crates/cr-store/src/treasure.rs:459
 #: crates/cr-store/src/userdb/parts.rs:115
 #: crates/cr-store/src/userdb/spells.rs:153
 #: crates/cr-store/src/userdb/spells.rs:154
@@ -8415,7 +8415,7 @@ msgid "Mastery in {weapon} needs a specialization in it"
 msgstr ""
 
 #: crates/cr-store/src/combat.rs:1034
-#: crates/cr-store/src/create.rs:2825
+#: crates/cr-store/src/create.rs:2830
 msgid "A character may know at most {count} fighting styles"
 msgstr ""
 
@@ -8680,7 +8680,7 @@ msgstr ""
 #: crates/cr-store/src/create/weapon.rs:1022
 #: crates/cr-store/src/create/weapon.rs:1137
 #: crates/cr-store/src/skills/wild.rs:37
-#: crates/cr-store/src/userdb/classes/levels.rs:413
+#: crates/cr-store/src/userdb/classes/levels.rs:421
 msgid "Warning Message"
 msgstr ""
 
@@ -8857,150 +8857,150 @@ msgstr ""
 msgid "{race} needs {ability} {low} to {high}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2626
+#: crates/cr-store/src/create.rs:2631
 #: crates/cr-store/src/edit.rs:92
 msgid "A character needs a name"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2629
+#: crates/cr-store/src/create.rs:2634
 msgid "Choose a race"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2646
+#: crates/cr-store/src/create.rs:2651
 msgid "The {kit} kit is not for this character"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2660
+#: crates/cr-store/src/create.rs:2665
 msgid "{name} is not for sale"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2663
+#: crates/cr-store/src/create.rs:2668
 msgid "The equipment costs more than the {gold} gold pieces there are"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2681
+#: crates/cr-store/src/create.rs:2686
 msgid "{race} is not a race of {setting}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2694
+#: crates/cr-store/src/create.rs:2699
 msgid "A {race} cannot be a {class} here"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2701
+#: crates/cr-store/src/create.rs:2706
 msgid "A {class} cannot be {alignment}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2734
+#: crates/cr-store/src/create.rs:2739
 msgid "{count} languages are learned; the proficiencies teach {slots}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2743
+#: crates/cr-store/src/create.rs:2748
 msgid "{language} is not a language"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2746
+#: crates/cr-store/src/create.rs:2751
 msgid "{language} is known already"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2761
+#: crates/cr-store/src/create.rs:2766
 msgid "The character has no {skill} skill"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2767
+#: crates/cr-store/src/create.rs:2772
 msgid "{skill} may get at most {most} points"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2776
+#: crates/cr-store/src/create.rs:2781
 msgid "The rogue skills get {count} points too many"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2792
+#: crates/cr-store/src/create.rs:2797
 msgid "{weapon} needs its weapon proficiency"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2798
-#: crates/cr-store/src/create.rs:2869
+#: crates/cr-store/src/create.rs:2803
+#: crates/cr-store/src/create.rs:2874
 msgid "There are no classes for this character which allow unarmed combat."
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2805
-#: crates/cr-store/src/create.rs:2875
+#: crates/cr-store/src/create.rs:2810
+#: crates/cr-store/src/create.rs:2880
 msgid "Unarmed combat and weapon specialization do not go together"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2813
+#: crates/cr-store/src/create.rs:2818
 msgid "{u} is not an unarmed style"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2822
+#: crates/cr-store/src/create.rs:2827
 msgid "{a} is not armor"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2833
+#: crates/cr-store/src/create.rs:2838
 msgid "A {class} cannot learn {style}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2840
+#: crates/cr-store/src/create.rs:2845
 msgid "{style} is taken twice"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2851
+#: crates/cr-store/src/create.rs:2856
 msgid "The nonweapon proficiencies take {spent} slots; there are {slots}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2860
+#: crates/cr-store/src/create.rs:2865
 msgid "The weapon proficiencies take {spent} slots; there are {slots}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2885
+#: crates/cr-store/src/create.rs:2890
 msgid "Player's Option characters need the Expansion"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2892
+#: crates/cr-store/src/create.rs:2897
 msgid "A subability may be at most {most} from its score, not {spread}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2904
+#: crates/cr-store/src/create.rs:2909
 msgid "{ability} is not a racial ability of the {race}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2912
+#: crates/cr-store/src/create.rs:2917
 msgid "The racial abilities cost {count} points more than the race has"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2926
+#: crates/cr-store/src/create.rs:2931
 msgid "{ability} is not a {class} ability"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2934
+#: crates/cr-store/src/create.rs:2939
 msgid "The {class} abilities cost {count} points more than the class has"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2942
+#: crates/cr-store/src/create.rs:2947
 msgid "A character may have at most {count} disadvantages"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2952
+#: crates/cr-store/src/create.rs:2957
 msgid "{name} is not a trait"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2959
+#: crates/cr-store/src/create.rs:2964
 msgid "{name} is not a disadvantage"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2963
+#: crates/cr-store/src/create.rs:2968
 msgid "The nonweapon proficiencies and traits cost {count} points more than there are"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2981
+#: crates/cr-store/src/create.rs:2986
 msgid "Specializing in {weapon} needs its proficiency"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:2992
+#: crates/cr-store/src/create.rs:2997
 msgid "Specializing in more than one weapon needs {ability}"
 msgstr ""
 
-#: crates/cr-store/src/create.rs:3003
+#: crates/cr-store/src/create.rs:3008
 msgid "The weapon proficiencies and combat options cost {count} points more than there are"
 msgstr ""
 
@@ -9053,7 +9053,7 @@ msgstr ""
 #: crates/cr-store/src/edit.rs:267
 #: crates/cr-store/src/npc.rs:453
 #: crates/cr-store/src/npc.rs:487
-#: crates/cr-store/src/party.rs:341
+#: crates/cr-store/src/party.rs:345
 msgid "{file} is not in the character list"
 msgstr ""
 
@@ -9068,7 +9068,7 @@ msgstr ""
 msgid "The program's background events were not found"
 msgstr ""
 
-#: crates/cr-store/src/edit.rs:341
+#: crates/cr-store/src/edit.rs:342
 msgid "{file} is not a character file name"
 msgstr ""
 
@@ -9169,7 +9169,7 @@ msgid "{encounter}: the NPC {name} is a {version} character, which Core Rules 2.
 msgstr ""
 
 #: crates/cr-store/src/encounter.rs:807
-#: crates/cr-store/src/treasure.rs:1290
+#: crates/cr-store/src/treasure.rs:1301
 msgid "the installation has no UserDbas folder"
 msgstr ""
 
@@ -9237,7 +9237,7 @@ msgstr ""
 msgid "{path} already exists; move it away first"
 msgstr ""
 
-#: crates/cr-store/src/help.rs:332
+#: crates/cr-store/src/help.rs:333
 msgid "{file} is not installed"
 msgstr ""
 
@@ -9327,6 +9327,10 @@ msgstr ""
 msgid "{path} is not a Core Rules installation (no Database folder)"
 msgstr ""
 
+#: crates/cr-store/src/lib.rs:221
+msgid "{path} leaves the installation"
+msgstr ""
+
 #: crates/cr-store/src/lists.rs:62
 msgid "Animals"
 msgstr ""
@@ -9384,11 +9388,11 @@ msgstr ""
 msgid "The spell {spell} is not in the spell database and was left out of the spellbook."
 msgstr ""
 
-#: crates/cr-store/src/npc/state.rs:254
+#: crates/cr-store/src/npc/state.rs:258
 msgid "no class named {name}"
 msgstr ""
 
-#: crates/cr-store/src/npc/state.rs:1058
+#: crates/cr-store/src/npc/state.rs:1064
 #: crates/cr-store/src/npc.rs:1043
 msgid "no race named {name}"
 msgstr ""
@@ -9486,15 +9490,15 @@ msgstr ""
 msgid "You may not add to the {category} category"
 msgstr ""
 
-#: crates/cr-store/src/party.rs:226
+#: crates/cr-store/src/party.rs:230
 msgid "{file} is in the list already"
 msgstr ""
 
-#: crates/cr-store/src/party.rs:235
+#: crates/cr-store/src/party.rs:239
 msgid "{file} exists already"
 msgstr ""
 
-#: crates/cr-store/src/party.rs:315
+#: crates/cr-store/src/party.rs:319
 msgid "The installation has no Chars folder"
 msgstr ""
 
@@ -9848,7 +9852,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/cr-store/src/treasure/edit.rs:18
-#: crates/cr-store/src/treasure.rs:453
+#: crates/cr-store/src/treasure.rs:458
 #: crates/cr-store/src/userdb/parts.rs:114
 #: crates/cr-store/src/userdb/tables.rs:367
 msgid "Count"
@@ -9946,50 +9950,50 @@ msgstr ""
 msgid "The selected destination is a spell. Spells cannot hold other objects."
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:440
+#: crates/cr-store/src/treasure.rs:445
 #: crates/cr-store/src/userdb/classes/pages.rs:551
 msgid "Non-Weapon Proficiencies"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:445
+#: crates/cr-store/src/treasure.rs:450
 #: crates/cr-store/src/userdb/parts.rs:104
 msgid "Schools of Magic"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:451
+#: crates/cr-store/src/treasure.rs:456
 msgid "Character Kits"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:455
-#: crates/cr-store/src/treasure.rs:456
+#: crates/cr-store/src/treasure.rs:460
+#: crates/cr-store/src/treasure.rs:461
 msgid "Unknown"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:488
+#: crates/cr-store/src/treasure.rs:493
 msgid "GP Value: {value}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:489
+#: crates/cr-store/src/treasure.rs:494
 msgid "XP Value: {value}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:490
+#: crates/cr-store/src/treasure.rs:495
 msgid "Magical Items: {count}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:500
+#: crates/cr-store/src/treasure.rs:505
 msgid "Number of {name}: {count}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:505
+#: crates/cr-store/src/treasure.rs:510
 msgid "XP Value of {name}: {value}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:510
+#: crates/cr-store/src/treasure.rs:515
 msgid "GP Value of {name}: {value}"
 msgstr ""
 
-#: crates/cr-store/src/treasure.rs:553
+#: crates/cr-store/src/treasure.rs:558
 msgid "no Treasure.dat in the installation"
 msgstr ""
 
@@ -10027,59 +10031,59 @@ msgstr ""
 msgid "at will"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:197
+#: crates/cr-store/src/userdb/classes/levels.rs:205
 msgid "members of the class"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:211
+#: crates/cr-store/src/userdb/classes/levels.rs:219
 msgid "{spell} as the Wizard Spell"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:221
+#: crates/cr-store/src/userdb/classes/levels.rs:229
 msgid "{list} or {last}"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:227
+#: crates/cr-store/src/userdb/classes/levels.rs:235
 msgid "At level {level}, {classes} are able to cast {spells}"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:237
+#: crates/cr-store/src/userdb/classes/levels.rs:245
 msgid "{line} once a day"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:238
+#: crates/cr-store/src/userdb/classes/levels.rs:246
 msgid "{line} {n} times a day"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:239
+#: crates/cr-store/src/userdb/classes/levels.rs:247
 msgid "{line} once a week"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:240
+#: crates/cr-store/src/userdb/classes/levels.rs:248
 msgid "{line} {n} times a week"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:241
+#: crates/cr-store/src/userdb/classes/levels.rs:249
 msgid "{line} at will"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:341
+#: crates/cr-store/src/userdb/classes/levels.rs:349
 msgid "Pick one of: {list}"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:343
+#: crates/cr-store/src/userdb/classes/levels.rs:351
 msgid "Free: {list}"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:353
+#: crates/cr-store/src/userdb/classes/levels.rs:361
 msgid "Score: {list}"
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:397
+#: crates/cr-store/src/userdb/classes/levels.rs:405
 msgid "Select one class ability which you will get for free at level {level}."
 msgstr ""
 
-#: crates/cr-store/src/userdb/classes/levels.rs:417
+#: crates/cr-store/src/userdb/classes/levels.rs:425
 msgid ""
 "If you continue, the next screen will be filled with the information\n"
 "stored in the class {class} and any information you already entered for that screen will be over-written.\n"
@@ -13370,7 +13374,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/cr-win/src/app/library.rs:848
-#: macos/CoreRules/Model.swift:1248
+#: macos/CoreRules/Model.swift:1250
 msgid "Put the data package made by Extract Data from CD… in {folder}, or open the folder where AD&D Core Rules 2.0 is installed."
 msgstr ""
 

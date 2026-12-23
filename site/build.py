@@ -123,6 +123,8 @@ def main():
             sys.exit(f"{out} is not a site built here: not removing it")
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    # Marked first: a build interrupted half way is still replaced.
+    (out / ".nojekyll").touch()
 
     shutil.copy(SITE / "style.css", out / "style.css")
     shutil.copy(SITE / "main.js", out / "main.js")
@@ -138,7 +140,6 @@ def main():
     shutil.copy(ROOT / app.format("512x512"), icons / "corerules.png")
     shutil.copy(ROOT / app.format("64x64"), icons / "favicon.png")
     shutil.copy(ROOT / "addons" / "icon.png", icons / "addons.png")
-    (out / ".nojekyll").touch()
 
     page = (SITE / "index.html").read_text()
     # A browser that still holds the previous style sheet or script would

@@ -107,7 +107,7 @@ jobs:
           # The project's Claude Code settings declare hooks, commands that the
           # pull request could change and that the tool list does not bind:
           # the review runs without them.
-          rm -f .claude/settings.json .claude/settings.local.json
+          rm -f .claude/settings.json .claude/settings.local.json .mcp.json
 
       - name: Review the change
         id: review

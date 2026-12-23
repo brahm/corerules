@@ -114,8 +114,10 @@ pub fn copy(text: &str) -> windows::core::Result<()> {
         let memory: HGLOBAL = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2)?;
         let target = GlobalLock(memory).cast::<u16>();
         if target.is_null() {
+            // Read before GlobalFree, which sets the last error too.
+            let error = windows::core::Error::from_thread();
             let _ = GlobalFree(Some(memory));
-            return Err(windows::core::Error::from_thread());
+            return Err(error);
         }
         std::ptr::copy_nonoverlapping(wide.as_ptr(), target, wide.len());
         let _ = GlobalUnlock(memory);

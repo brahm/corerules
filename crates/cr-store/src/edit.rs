@@ -356,24 +356,26 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     };
     let backup = with_suffix(path, ".bak");
     fs::copy(path, &backup).map_err(io(&backup))?;
-    let temporary = with_suffix(path, ".tmp");
-    fs::write(&temporary, bytes).map_err(io(&temporary))?;
-    fs::rename(&temporary, path).map_err(io(path))
+    write_file(path, bytes)
 }
 
 /// Writes `bytes` at `path`, over a file that is there, through a
 /// temporary file in the same folder: a write that fails half way leaves
-/// the old file as it was instead of a truncated one.
+/// the old file as it was instead of a truncated one, and no temporary
+/// file beside it.
 pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
+    let io = |path: &Path| {
+        let path = path.to_path_buf();
+        move |source| Error::Io { path, source }
+    };
     let temporary = with_suffix(path, ".tmp");
-    fs::write(&temporary, bytes).map_err(|source| Error::Io {
-        path: temporary.clone(),
-        source,
-    })?;
-    fs::rename(&temporary, path).map_err(|source| Error::Io {
-        path: path.to_path_buf(),
-        source,
-    })
+    let written = fs::write(&temporary, bytes)
+        .map_err(io(&temporary))
+        .and_then(|()| fs::rename(&temporary, path).map_err(io(path)));
+    if written.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    written
 }
 
 pub(crate) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
@@ -403,6 +405,15 @@ mod tests {
             fs::read_dir(&dir).unwrap().count(),
             1,
             "no temporary file left"
+        );
+        // A write that fails (the target is a folder) leaves none either.
+        let folder = dir.join("folder.xpx");
+        fs::create_dir(&folder).unwrap();
+        assert!(write_file(&folder, b"third").is_err());
+        assert_eq!(
+            fs::read_dir(&dir).unwrap().count(),
+            2,
+            "no temporary file left after a failure"
         );
         fs::remove_dir_all(dir).unwrap();
     }

@@ -29,7 +29,7 @@ pub use crate::sheet::Flavor;
 pub use edit::{
     ADD_CATEGORIES, MoveError, PendingMove, SCROLL_SPELL_LIMIT, ScrollError, SpellCopy, list_cmp,
 };
-pub use letters::{MonsterTreasure, encounter_counts, parse_letters};
+pub use letters::{MOST_ROLLS, MonsterTreasure, encounter_counts, parse_letters};
 
 use crate::{Error, Installation, Result};
 
@@ -350,6 +350,11 @@ pub fn thousands(n: i32) -> String {
     }
     out
 }
+
+/// The most dice one row rolls, and the most times a row rolls on a
+/// sub-table: both come from the table file, whose largest values are
+/// 100 and 30 (lesson L-001).
+const MOST_DICE: u32 = 10_000;
 
 /// One row of a treasure table, as the roller reads it.
 #[derive(Debug, Clone)]
@@ -980,7 +985,9 @@ impl TreasureRules {
         if n1 != 0 || n2 != 0 {
             let contents = item.contents.get_or_insert_with(Bundle::default);
             for (n, (_, name)) in [n1, n2].into_iter().zip(&entry.sub_tables) {
-                for _ in 0..n {
+                // The roll is a row's field too; the original's largest
+                // sub-table roll is 1d6+24 (Necklace of Prayer Beads).
+                for _ in 0..n.min(MOST_DICE as i32) {
                     if let Some(&sub) = self.by_name.get(name) {
                         contents.insert(self.roll_table_at(rand, sub, depth + 1), true);
                     }
@@ -1001,7 +1008,6 @@ impl TreasureRules {
     /// Expansion rolls nothing for dice with no sides (0x554d44); 2.0 would
     /// divide by zero, and rolls nothing here either.
     fn dice(&self, rand: &mut Rand, [count, sides, bonus]: [u32; 3]) -> i32 {
-        const MOST_DICE: u32 = 10_000;
         // The count is a row's field; no treasure rolls more dice than this.
         let (count, sides) = (count.min(MOST_DICE) as i32, sides as i32);
         let mut v = bonus as i32;

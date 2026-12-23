@@ -144,11 +144,11 @@ pub struct Psionics {
     pub secondary: String,
 }
 
-/// One generation: the character being built and the stream it draws
-/// from.
 /// The highest level the NPC tables and loops know.
 pub const MOST_LEVEL: i32 = 100;
 
+/// One generation: the character being built and the stream it draws
+/// from.
 pub struct Gen<'a> {
     pub d: &'a Data,
     pub r: &'a mut Rand,

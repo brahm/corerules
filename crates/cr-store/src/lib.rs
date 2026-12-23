@@ -218,10 +218,10 @@ impl Installation {
             Some(path) => path,
             None if stays_inside(relative) => self.root.join(relative),
             None => {
-                return Err(Error::Io {
-                    path: self.root.join(relative),
-                    source: io::Error::new(io::ErrorKind::NotFound, "path leaves the installation"),
-                });
+                return Err(Error::Invalid(cr_i18n::tr!(
+                    "{path} leaves the installation",
+                    path = relative
+                )));
             }
         };
         fs::read(&path).map_err(|source| Error::Io { path, source })
