@@ -32,10 +32,12 @@ PREAMBLE = re.compile(r'^(#!|# SPDX-|// SPDX-|# Maintainer:)')
 
 
 def sources():
-    """Every source file under FOLDERS, sorted by path."""
+    """Every source file under FOLDERS, sorted by path as the page writes it."""
     out = []
     for folder in FOLDERS:
-        for path in sorted((ROOT / folder).rglob('*')):
+        # Sorted as strings with '/', case-sensitive: a Windows path sorts
+        # without regard to case and would put build.sh before PKGBUILD.
+        for path in sorted((ROOT / folder).rglob('*'), key=lambda p: p.relative_to(ROOT).as_posix()):
             if any(part in SKIP for part in path.relative_to(ROOT).parts):
                 continue
             if path.is_file() and (path.suffix in EXTENSIONS or path.name in NAMED):
