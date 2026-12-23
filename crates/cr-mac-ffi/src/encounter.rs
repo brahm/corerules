@@ -440,6 +440,8 @@ impl EncounterSession {
         }
     }
 
+    /// Whether Save is enabled: the encounter is in its form and no save
+    /// is under way.
     pub fn can_save(&self) -> bool {
         matches!(&*self.state(), State::Form(form) if !form.saving)
     }
@@ -491,6 +493,7 @@ impl EncounterSession {
         }
     }
 
+    /// Saves the encounter; [`Self::take_saved`] tells how it went.
     pub fn save(&self) {
         self.input(In::Form(EncounterInput::Save));
     }
@@ -1054,10 +1057,12 @@ impl TableEditSession {
         cr_store::help::topic::ENCOUNTER_TABLE
     }
 
+    /// The name the table was saved under, once it was.
     pub fn saved_name(&self) -> Option<String> {
         self.editor().saved.clone()
     }
 
+    /// Whether Save is enabled: no save is under way.
     pub fn can_save(&self) -> bool {
         !self.editor().saving
     }
@@ -1094,6 +1099,7 @@ impl TableEditSession {
         }
     }
 
+    /// Saves the table; [`Self::take_saved`] tells how it went.
     pub fn save(&self) {
         self.input(TableEditInput::Save);
     }
@@ -1109,6 +1115,7 @@ impl TableEditSession {
         self.input(TableEditInput::Roll);
     }
 
+    /// What the last Save came to, once.
     pub fn take_saved(&self) -> Option<SaveResult> {
         self.saved.lock().unwrap_or_else(|e| e.into_inner()).take()
     }

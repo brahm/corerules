@@ -113,6 +113,8 @@ pub(crate) struct Levels {
 }
 
 impl Levels {
+    /// Keeps the dialog's choices in the draft: what Enter Character writes
+    /// for the levels, and each class's level, through `changed`.
     pub(crate) fn store(&self) {
         let character = self.character.borrow();
         let mut entered = self.entered.borrow_mut();

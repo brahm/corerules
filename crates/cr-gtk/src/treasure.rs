@@ -25,6 +25,7 @@ pub enum Mode {
 /// Saves a bundle under a name, in place of the saved bundle being
 /// changed, if any.
 pub type SaveFn = Box<dyn Fn(Option<&str>, &str, &Bundle) -> Result<(), String>>;
+/// Deletes the saved bundle of that name.
 pub type DeleteFn = Box<dyn Fn(&str) -> Result<(), String>>;
 
 /// What the roller writes to the installation.

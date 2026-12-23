@@ -15,6 +15,8 @@ use crate::create::{ask, ask_each, ignorable, message, points, slots};
 use crate::lists::{RowList, RowSpec};
 
 #[derive(Clone)]
+/// The Edit dialog's nonweapon proficiencies: the list with Add and
+/// Remove, ranks and the kit's free ones, by the original's rules.
 pub struct NonweaponEditor {
     pub group: adw::PreferencesGroup,
     state: State,

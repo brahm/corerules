@@ -126,6 +126,9 @@ impl Drop for Opened {
 }
 
 #[derive(Clone)]
+/// The Book page's state: the book asked for, once opened, its contents
+/// and the reader's position, find and zoom, and whether the page has
+/// loaded.
 pub struct BookPage {
     /// The book as it was asked for.
     pub name: String,
@@ -293,6 +296,8 @@ impl BookView {
     }
 }
 
+/// The Book page: the contents beside the text, the find bar and the
+/// zoom commands, or the error when the book did not open.
 pub fn view(shell: &Shell, page: &BookPage, context: &mut ViewContext<Shell>) -> View {
     let (title, category) = match &page.book {
         Some(book) => (book.title.clone(), book.category.clone()),

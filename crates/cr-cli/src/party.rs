@@ -71,6 +71,10 @@ fn list(install: &Installation) -> Result<()> {
     Ok(())
 }
 
+/// `cr party`: with no argument, lists the parties and their members;
+/// with a party and characters, puts the characters in it; `--none`
+/// takes them out of any party; `--delete` removes the party itself.
+/// Fails on a Core Rules 2.0 installation, which has no parties.
 pub fn cmd_party(install: &Installation, args: &[String]) -> Result<()> {
     let usage =
         "usage: cr party INSTALL_DIR [PARTY CHARACTER... | --none CHARACTER... | --delete PARTY]";
@@ -127,6 +131,8 @@ pub fn cmd_party(install: &Installation, args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// `cr delete`: deletes the named characters from the installation, as
+/// the Character dialog's Delete does, and reports each one.
 pub fn cmd_delete(install: &Installation, args: &[String]) -> Result<()> {
     if args.is_empty() {
         return Err(Error::Invalid(

@@ -77,6 +77,8 @@ pub struct TableSession {
 }
 
 impl TableSession {
+    /// Roll on a Table over the installation's tables, on the table last
+    /// rolled on, which `generators` keeps between windows.
     pub(crate) fn open(rolls: Arc<TableRolls>, generators: &Generators) -> Arc<Self> {
         let last = *generators
             .table_last
@@ -110,6 +112,7 @@ impl TableSession {
         cr_store::help::topic::TABLES
     }
 
+    /// The titles of the books that have tables, in the roller's order.
     pub fn books(&self) -> Vec<String> {
         self.roller().book_titles()
     }
@@ -119,6 +122,7 @@ impl TableSession {
         self.roller().book as u32
     }
 
+    /// Chooses the book at `index` of [`Self::books`].
     pub fn set_book(&self, index: u32) {
         self.input(TableInput::Book(index as usize));
     }
@@ -128,10 +132,12 @@ impl TableSession {
         self.roller().table_titles().to_vec()
     }
 
+    /// The table chosen, by its place in [`Self::tables`].
     pub fn table(&self) -> u32 {
         self.roller().table as u32
     }
 
+    /// Chooses the table at `index` of [`Self::tables`].
     pub fn set_table(&self, index: u32) {
         self.input(TableInput::Table(index as usize));
     }
@@ -156,6 +162,7 @@ impl TableSession {
         self.input(TableInput::Option(index as usize, option as usize));
     }
 
+    /// Rolls on the table chosen, with its options.
     pub fn roll(&self) {
         self.input(TableInput::Roll);
     }
@@ -165,10 +172,12 @@ impl TableSession {
         self.input(TableInput::Again);
     }
 
+    /// Whether Roll Again is enabled: a roll was made on this table.
     pub fn again_enabled(&self) -> bool {
         self.roller().again_enabled()
     }
 
+    /// The last roll's result, as blocks of text; `None` before a roll.
     pub fn result(&self) -> Option<TableResult> {
         let roller = self.roller();
         let result = roller.result.as_ref()?;

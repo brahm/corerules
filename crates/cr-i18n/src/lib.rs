@@ -66,6 +66,8 @@ impl Language {
         }
     }
 
+    /// The language whose [`code`](Self::code) is exactly `code` (`pt_BR`,
+    /// `de`), as the settings store it; `None` for any other string.
     pub fn from_code(code: &str) -> Option<Language> {
         Language::ALL.into_iter().find(|l| l.code() == code)
     }

@@ -65,6 +65,9 @@ fn members(
     StackPanel::new().spacing(4.0).keyed_children(cards)
 }
 
+/// Manage Parties: the party chosen and New Party over the members and
+/// the characters in no party, with Group Encounter and Delete Members;
+/// a ring until the lists are read.
 pub fn view(page: &PartiesPage, busy: bool, context: &mut ViewContext<Shell>) -> View {
     let title = ui::title(tr("Manage Parties")).margin(Thickness::new(0.0, 0.0, 0.0, 8.0));
     let Some(lists) = &page.lists else {

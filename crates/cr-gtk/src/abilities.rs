@@ -79,11 +79,13 @@ impl Default for PointsLink {
 }
 
 impl PointsLink {
+    /// What the other page spends now.
     pub(crate) fn others_spend(&self) -> i64 {
         let others = self.others.borrow().clone();
         others()
     }
 
+    /// Tells the other page that this one's spending changed.
     pub(crate) fn notify(&self) {
         let changed = self.changed.borrow().clone();
         changed();
@@ -100,6 +102,8 @@ pub(crate) fn show_left(points: &gtk::Label, left: i64) {
     }
 }
 
+/// The Edit dialog's Abilities page: the subrace, the racial and class
+/// abilities, the schools and spheres, with the character points left.
 pub struct AbilityEditor {
     pub page: adw::PreferencesPage,
     state: State,
@@ -173,6 +177,8 @@ pub(crate) fn described_list(
 }
 
 impl AbilityEditor {
+    /// Builds the page for `character` under `rules`, showing what it has
+    /// now.
     pub fn new(rules: Rc<AbilityRules>, character: &Character) -> Self {
         let d = &character.data;
         let skills_and_powers = d.skills_and_powers != 0;

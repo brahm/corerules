@@ -25,6 +25,8 @@ pub const CORE: &str = "Microsoft.Web.WebView2.Core.dll";
 pub const WAIT: std::time::Duration = std::time::Duration::from_secs(20);
 
 #[derive(Clone, Default)]
+/// A page's WebView2: Reactor's reference to the control, and its
+/// CoreWebView2 once the control has made it.
 pub struct WebHost {
     pub control: ElementRef<WebView2>,
     web: Rc<RefCell<Option<Web>>>,
@@ -33,6 +35,7 @@ pub struct WebHost {
 }
 
 impl WebHost {
+    /// The CoreWebView2, once the control has made it.
     pub fn web(&self) -> Option<Web> {
         self.web.borrow().clone()
     }

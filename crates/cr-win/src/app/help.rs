@@ -51,6 +51,9 @@ pub struct Shown {
 }
 
 #[derive(Clone, Default)]
+/// The Help page's state: the file whose rows are listed, the search,
+/// the rows beside the topic, the topic shown and the topics Back
+/// returns to.
 pub struct HelpPage {
     /// The file the rows list, lower case.
     pub listed: String,
@@ -163,6 +166,9 @@ pub enum Opened {
     Missing,
 }
 
+/// What following `link` from the topic `from` opens: another topic,
+/// shown with the rows of `listed`; a popup; a web address; or nothing,
+/// when the target is missing.
 pub fn follow(files: &Files, from: &str, link: &Link, listed: &str, rows: &[Row]) -> Opened {
     match files.follow(from, link) {
         Followed::Go(place) => match show(files, place, listed, rows, true) {
@@ -220,6 +226,8 @@ fn tree(rows: &[Row], current: Option<usize>) -> Vec<TreeNode> {
         .collect()
 }
 
+/// The Help page: the help books to choose from, the search box, the
+/// rows beside the topic, and the topic in its WebView2.
 pub fn view(shell: &Shell, page: &HelpPage, context: &mut ViewContext<Shell>) -> View {
     let mut books: Vec<String> = books().into_iter().map(|(_, name)| name).collect();
     // Another file listed (a book's, a search's or a link's) shows as an

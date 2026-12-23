@@ -57,6 +57,8 @@ pub struct EditSession {
 }
 
 impl EditSession {
+    /// Opens the character `file` of the installation in the editor, with
+    /// what the editor needs read from the rules databases.
     pub(crate) fn open(install: Arc<Installation>, file: &str) -> Result<Arc<Self>, CoreError> {
         let character = install.character(file)?;
         let needs = EditNeeds::load(&install)?;
@@ -125,6 +127,8 @@ impl EditSession {
         Tab::ALL.iter().position(|t| *t == tab).unwrap_or(0) as u32
     }
 
+    /// Shows the page at `index` of the editor's pages, in the tabs' order;
+    /// an index past them does nothing.
     pub fn set_tab(&self, index: u32) {
         if let Some(tab) = Tab::ALL.get(index as usize) {
             self.editor().input(EditInput::Tab(*tab));

@@ -17,6 +17,7 @@ use super::Redraw;
 use super::widgets::{Number, two_list};
 use crate::lists::pick_titled;
 
+/// Gives the widget the dialogs open over, once it exists.
 pub type Parent = Rc<dyn Fn() -> gtk::Widget>;
 
 /// A spell the free spells may give: its name, whether it is a priest

@@ -33,6 +33,8 @@ pub struct Pictures {
 }
 
 impl Pictures {
+    /// The pictures of `entry`, encoded for the page: an item's icon, or a
+    /// monster's, monster type's, race's or character's picture.
     pub fn of(entry: &Entry) -> Self {
         let icon = entry
             .icon
@@ -83,6 +85,10 @@ pub fn icon(section: &str) -> View {
     }
 }
 
+/// The library: the current section's list with its search and filters
+/// on the left and the selected entry's details on the right; a ring
+/// while the catalog loads, and the first-start page without an
+/// installation.
 pub fn view(shell: &Shell, context: &mut ViewContext<Shell>) -> View {
     if shell.install.is_none() {
         return no_installation(shell.busy, context);
