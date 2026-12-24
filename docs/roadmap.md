@@ -10,7 +10,7 @@ first day to 1.2.0 is in [roadmap-history.md](roadmap-history.md).
 Windows 11 and macOS. Development has been paused since 2026-12-09 (D-053).
 Phases P1 to P5 are done. P6 waits until Wagner Brahm plans it again.
 P7, the maintenance documentation and the code comments Wagner Brahm
-asked for on 2026-12-23, is in progress (D-057).
+asked for on 2026-12-23, is done since 2026-12-24 (D-057).
 
 ## Phases
 
@@ -30,9 +30,10 @@ the time they took. The sections below tell each one in full.
 | **P4** macOS | The SwiftUI app for Apple Silicon, released as 1.1.0 ([step 3](roadmap-history.md#step-3-macos-done)) | 2 | 2 |
 | **P5** Import Add-ons | The first release of step 4: Import Add-ons and the Community Add-ons Collection as a `.zip`, in 1.2.0 ([step 4](#step-4-new-features-and-independence-from-the-original)) | 2 | 1 |
 | **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits, run on 2026-12-23 at the maker's request (D-056, PL-017) | 5 | 0 |
-| **P7** Maintenance documentation | A guide for a person maintaining the project by hand, a map of every source file, and every file and public item commented by the standard of CONTRIBUTING.md, each kept so by a check ([P7](#p7-maintenance-documentation)) | 2 | 3 |
+| **P7** Maintenance documentation | A guide for a person maintaining the project by hand, a map of every source file, and every file and public item commented by the standard of CONTRIBUTING.md, each kept so by a check ([P7](#p7-maintenance-documentation)) | 2 | 2 |
 
-**Estimate: 27 working days**, the 24 that P1 to P5 took and 3 for P7.
+**Estimate: 26 working days**, the 24 that P1 to P5 took and the 2 of P7,
+estimated at 3.
 P6 is paused and has no estimate (decision D-053): its 0 keeps it out of
 the forecast until Wagner Brahm plans it.
 
@@ -98,6 +99,12 @@ agent. Two rows:
 
 The review of the code for bugs, performance and security runs beside it,
 in its own thread of work, as the audits B-001 and B-002 of P6.
+
+The phase closed on 2026-12-24. Its security audit read what pull
+requests #147 and #148 changed. It confirmed 11 findings, one medium and
+ten low, and each has a row of the [backlog](backlog/README.md) in P6
+(B-003, B-004, B-011 to B-013). The audit of the whole code of 2026-12-23
+([docs/audits](audits/2026-12-23.md)) stands as the code audit of the phase.
 
 ## Decisions pending
 

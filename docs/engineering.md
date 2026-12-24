@@ -101,6 +101,10 @@ added under [The technology of this project](#the-technology-of-this-project).
   before it drives an allocation, a loop, a recursion or a path. The
   original's files are well formed; a copy from elsewhere need not be
   (lesson L-001).
+- A bound goes where every caller passes, not in one of the callers.
+  Before a fix is done, search for the same pattern in the sibling
+  reader, the other apps and the other entry points, and test the
+  largest case the bound allows (lesson L-002).
 - Queries and shell commands are built with parameters, never by joining
   strings. Output is escaped for where it goes.
 - The program asks for the least access it needs, and keeps the least

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 > Every source file opens with a header and every public Rust item has a doc comment. A test keeps it so. `docs/code-map.md` comes from the headers, by `scripts/code-map.py`, never by hand.
 
 Tags: maintenance, documentation
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## What we know
 
@@ -33,6 +33,8 @@ Updated: 2026-12-23
   review of the first comment pass found 21 that said more or other
   than the code does: a default, a fallback, which dialog a view is.
   Read the body before writing the comment.
+- Phase P7, which held this work, closed on 2026-12-24. New code still
+  has to pass the test, and the map is written again with the script.
 
 ## Related
 
