@@ -45,6 +45,145 @@ kit 2.0.
 
 ### 2026-12-24
 
+#### Fix the bugs, slow paths and security findings of the audit of the whole code (#148)
+
+_Requested by **Brahm** · [project
+thread](https://claude.ai/code/project/chan_01URWbQAptjwtgLsyXiAiWtn?thread=cmsg_01URWbQAptjwtgLsyXiAiWtnVEjCdy2aPGkjftxZcCa5H9)_
+
+##### What this changes
+
+The whole code was audited for bugs, slow paths and security (the two
+audits B-001 and B-002 that waited for a pause of development, D-056).
+23 confirmed security findings and about 20 bugs are fixed, each with a
+test that failed first; 5 leads that need a fact and the larger items
+went to the backlog (B-003 to B-010). The report of the audit is
+`docs/audits/2026-12-23.md`; the register is
+`docs/security/findings.tsv`.
+
+The main fixes:
+
+- cr-formats: a depth bound on nested objects (a deep package overflowed
+the stack), a bound of five classes, bounds on the sizes and counts that
+help, book and picture files declare (WinHelp phrases, Hall counts,
+topic chains, bitmap pixels, RTF tab stops, WMF records, BMP rows); the
+help file keeps its bytes once and pictures are ranges into it.
+- cr-store: ISO 9660 entry names checked as path components and record
+sizes bounded (Extract Data); `Installation::path`/`read` refuse
+`.`/`..`/`:` components; deleting a character is confined to `Chars/`;
+`.cnt` includes read once per tree; NPC level clamped to 1..100;
+treasure sub-table recursion under the depth limit and bounded roll
+counts; letter counts limited to 1000; `grant` one past its list; spell
+level clamped to 10; the money pouch no longer duplicates a gem;
+saturating arithmetic on file values; `write_file` writes through a
+temporary name and leaves none on failure.
+- cr-app: add-ons scan bounds zip entries and folder files at 64 MiB,
+does not follow links to folders, skips pipes and devices, places
+pictures only under `Bitmaps`/`UserBMP` and keeps going after one it
+cannot place; help `Inet(...)` macros open only http/https; font names
+escaped in the help page's style; packages written through a temporary
+name.
+- GTK, Windows and macOS: markup escaped in the combat kit rows;
+memorized-spell bound; help tree index checked; two `GlobalLock` null
+checks, the clipboard handle freed on failure and the error read before
+`GlobalFree`; on the Mac, reloading the library no longer closes the
+help, tables, treasure and encounter windows.
+- CI, site and kit: `pages.yml` and `release.yml` no longer expose the
+Flatpak signing key to pull-request runs; `addons.yml` publishes from a
+separate job with the write token, the scan job runs read-only; `ci.yml`
+has a permissions block; `review.yml` removes the pull request's
+settings and `.mcp.json` before the review; `site/build.py` refuses to
+delete a folder it did not build; `status.py` reports a check that could
+not run; `review.py gate` catches a path-qualified `gh`.
+- Lesson L-001: a count, size, depth or name a file declares is bounded
+or refused (rule in `docs/engineering.md`).
+
+##### Inventory rows and decisions
+
+PL-017 (Maintenance, phase P6; evidence `object.rs`). Follows D-002
+(byte-for-byte writes: every new bound was checked against what the
+original writes, the largest values are in the comments), D-003/D-011
+(no text of the original), D-028/D-040 (the three platforms together),
+D-048 (one deployment of the site).
+
+##### Decisions assumed
+
+- D-056 (assumed): the two audits of the backlog (B-001, B-002) run now,
+at the maker's request, while development is paused.
+
+Two decisions for the maker, each with a backlog row:
+- B-003: whether the sheet HTML export escapes table cells and the
+portrait path (S-024). It changes the bytes written, so D-002 decides.
+- B-004: a bound on the dice and counts of an encounter template
+(S-018): which value.
+
+A question of the review, not changed here: an exported package written
+over an existing file at the path the user chose keeps no `.bak`, as
+before. The destination is the one the save dialog asked about; say if
+the `.bak` rule should cover it.
+
+##### How it was tested
+
+- Every fix has a test that failed first (cr-formats, cr-store, cr-app,
+cr-i18n, site, kit scripts). `cargo test` of cr-formats, cr-store,
+cr-app and cr-i18n with `CORERULES_DIR` pointing at the data package
+passes, except two pre-existing tests that need `Help/*.hlp` and
+`Bitmaps/`, which the data package here does not have.
+- `scripts/check-all.sh` passes (reuse not installed here; the CI runs
+it).
+- Local review recorded (`docs/dashboard/reviews.tsv`): 61/61 files, 15
+findings, 13 fixed, 1 deferred (S-028, B-007), 1 dismissed; security
+review with a fresh verifier for the candidates (S-027 fixed, S-028 to
+B-007).
+- Not run here: cr-gtk, cr-win and the Swift code cannot be built on
+this host. The CI builds them. The `windows` crate API used
+(`Error::from_thread`, `Error::from_hresult`) was checked from memory,
+not from the vendored source.
+- The real `Treasure.dat` was read to set the bounds (largest sub-table
+roll 30, largest quantity 100, 3,553 rows).
+
+##### Risk of merging
+
+A two-way door: a revert undoes it. If a new bound is too tight for a
+real file, that file is refused with a message instead of read; the
+bounds are far above what the original writes (values in the code
+comments and the audit page). The workflow changes move the Flatpak
+signing to tag and main runs only; pull-request Flatpak bundles are
+unsigned test bundles.
+
+##### Left undone
+
+- B-003 (P6): sheet HTML escaping, the maker's decision.
+- B-004 (P6): encounter template bound, the maker's decision.
+- B-005 (P6): three security leads that need an observation (S-011,
+S-021, S-026).
+- B-006 (P6): pinning of the AppImage tools, PKGBUILD checksum and
+release containers.
+- B-007 (P6): hardening (Content-Security-Policy on help and book pages,
+the total bytes an add-ons scan keeps (S-028), include guard keyed on
+file identity, signing key in a protected environment, Commons sha1).
+- B-008 (P6): four rules to check against the original before a change.
+- B-009 (P6): platform bugs that need a GTK, Windows or Xcode build.
+- B-010 (P6): slow paths (repeated parsing on import, save and reload).
+
+##### Records updated
+
+- [x] Inventory rows and `docs/dashboard/phases.tsv`
+- [x] `docs/backlog/deferred.tsv` (and `scripts/check-backlog.py`
+passes)
+- [x] The title, one change in plain words: it becomes the line of
+`HISTORY.md`
+- [x] This description: it becomes the entry of the project log
+(`scripts/records.py`)
+- [x] `docs/decisions.md`, if a decision was taken or assumed
+- [x] `docs/lessons.md`, if the maker had to correct something
+
+https://claude.ai/code/session_01NiPLVSvWuBQRh1yFPSSBff
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_
+
+---------
+
 #### Maintenance guide, code map and a comment on every file and public item (#147)
 
 _Requested by **Brahm** · [project thread](https://claude.ai/code/project/chan_01URWbQAptjwtgLsyXiAiWtn?thread=cmsg_01URWbQAptjwtgLsyXiAiWtnLKh3AtvPHYRmSfeBb22cqV)_
@@ -322,8 +461,17 @@ maintain the project by hand, and for the whole code to be commented.
 D-053 pauses development, not maintenance, and rule 5 of AGENTS.md wants
 every piece of work in a phase. Assumed by the agent, to be confirmed.
 
-Consequences. The dashboard shows P7 in progress with an estimate of
-three days; the forecast grows by them.
+Consequences. The dashboard showed P7 in progress with an estimate of
+three days. It took two and closed on 2026-12-24.
+
+What the close found. The security audit of what #147 and #148 changed
+confirmed 11 findings, one medium and ten low, now B-003, B-004 and B-011
+to B-013 in P6. It measured three fixes of #148 against the old code and
+closed B-005. The message of #148 says 23 security findings are fixed,
+each with a test that failed first. The right figures are 23 confirmed
+and 22 fixed, with S-028 open in B-007. The fixes of the GTK, Windows and
+Swift code and of the workflows have no test of their own. The GTK app
+also still writes packages in place (B-014).
 
 ## What changed direction, and what it cost
 
@@ -333,7 +481,8 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 
 ## Where the project stands, and what comes next
 
-On 2026-12-23: P7, the maintenance documentation, is in progress (D-057).
+On 2026-12-24: P7, the maintenance documentation, is done (D-057), in 2
+days of the 3 estimated. On 2026-12-23: P7 started.
 On 2026-12-12: the project follows the kit 2.0. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
 Development is paused (D-053); the rest of step 4 waits in P6 until
 Wagner Brahm resumes it and plans it again.
