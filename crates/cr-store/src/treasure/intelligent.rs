@@ -86,7 +86,7 @@ const LANGUAGES: [(i32, i32); 6] = [(41, 1), (71, 2), (86, 3), (96, 4), (100, 5)
 
 /// The ability lines, read from the installation's program; without the
 /// program each line says where its text is.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(super) struct Texts {
     detect: Vec<String>,
     extraordinary: Vec<String>,

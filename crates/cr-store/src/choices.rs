@@ -11,6 +11,10 @@ use cr_formats::spells::SpellsFile;
 
 use crate::{Error, Installation, Result};
 
+/// The highest spell level the memorized-spell lists hold (quest
+/// spells); a record past it is corrupt.
+pub const MOST_SPELL_LEVEL: u32 = 10;
+
 impl Installation {
     /// Names of the parts of one type (a [`cr_formats::parts::PART_TYPES`]
     /// name such as "Languages"), sorted, without duplicates.
@@ -111,7 +115,7 @@ impl Installation {
                 if let Object::Spell(s) = o {
                     levels
                         .entry(s.name.clone())
-                        .or_insert(s.level.max(0) as u32);
+                        .or_insert((s.level.max(0) as u32).min(MOST_SPELL_LEVEL));
                 }
             }
         }
@@ -149,4 +153,29 @@ fn sorted(mut names: Vec<String>) -> Vec<String> {
     names.sort_by_cached_key(|n| crate::collate::sort_key(n));
     names.dedup();
     names
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::userdb::spells::Spells;
+    use crate::userdb::testing::TempInstall;
+    use crate::userdb::{Flavor, NewContext, UserKind};
+
+    #[test]
+    fn a_spell_level_past_the_lists_is_clamped() {
+        let mut spell = Spells::new_record(&NewContext {
+            flavor: Flavor::Expansion,
+            scope: 0,
+            parent: String::new(),
+        });
+        spell.name = "Wish".into();
+        spell.level = 99;
+        let t = TempInstall::new(
+            "choices",
+            &[("Database/Spells.dat", Spells::user_bytes(&[spell]).unwrap())],
+        );
+        let levels = t.install.spell_levels(true).unwrap();
+        assert_eq!(levels.get("Wish"), Some(&MOST_SPELL_LEVEL));
+    }
 }

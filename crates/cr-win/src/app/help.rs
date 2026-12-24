@@ -207,7 +207,7 @@ fn tree(rows: &[Row], current: Option<usize>) -> Vec<TreeNode> {
         stack.push(i);
     }
     let mut open = vec![false; rows.len()];
-    let mut at = current.and_then(|i| parents[i]);
+    let mut at = current.filter(|&i| i < rows.len()).and_then(|i| parents[i]);
     while let Some(i) = at {
         open[i] = true;
         at = parents[i];

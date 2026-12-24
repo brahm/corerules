@@ -125,8 +125,14 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--no-art"]
     out = Path(args[0] if args else "_site").resolve()
     if out.exists():
+        # Only a folder this script built before (it leaves .nojekyll) or an
+        # empty one is replaced: a mistyped argument must not delete a folder.
+        if any(out.iterdir()) and not (out / ".nojekyll").exists():
+            sys.exit(f"{out} is not a site built here: not removing it")
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    # Marked first: a build interrupted half way is still replaced.
+    (out / ".nojekyll").touch()
 
     shutil.copy(SITE / "style.css", out / "style.css")
     shutil.copy(SITE / "main.js", out / "main.js")
@@ -142,7 +148,6 @@ def main():
     shutil.copy(ROOT / app.format("512x512"), icons / "corerules.png")
     shutil.copy(ROOT / app.format("64x64"), icons / "favicon.png")
     shutil.copy(ROOT / "addons" / "icon.png", icons / "addons.png")
-    (out / ".nojekyll").touch()
 
     page = (SITE / "index.html").read_text()
     # A browser that still holds the previous style sheet or script would

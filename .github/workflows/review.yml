@@ -104,6 +104,10 @@ jobs:
             git show "origin/$BASE:$f" >".review/base/$f" 2>/dev/null || rm -f ".review/base/$f"
           done
           echo "engine=$(python3 -I -c 'import json; print(json.load(open(".review/plan.json"))["engine"])')" >>"$GITHUB_OUTPUT"
+          # The project's Claude Code settings declare hooks, commands that the
+          # pull request could change and that the tool list does not bind:
+          # the review runs without them.
+          rm -f .claude/settings.json .claude/settings.local.json .mcp.json
 
       - name: Review the change
         id: review

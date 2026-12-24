@@ -185,10 +185,18 @@ fn lines(class: &str, level: &FreeSpellLevel, t: fn(&'static str) -> &'static st
     let groups: Vec<(i32, Vec<&FreeSpell>)> = if level.spells.iter().all(|s| s.uses == first.uses) {
         vec![(first.uses, level.spells.iter().collect())]
     } else {
-        let most = level.spells.iter().map(|s| s.uses).max().unwrap_or(0);
-        (0..=most)
+        // Group by the uses values present, in rising order, not by every
+        // number up to the largest: the value is a record's field.
+        let mut uses: Vec<i32> = level
+            .spells
+            .iter()
+            .map(|s| s.uses)
+            .filter(|&u| u >= 0)
+            .collect();
+        uses.sort_unstable();
+        uses.dedup();
+        uses.into_iter()
             .map(|c| (c, level.spells.iter().filter(|s| s.uses == c).collect()))
-            .filter(|(_, spells): &(i32, Vec<&FreeSpell>)| !spells.is_empty())
             .collect()
     };
     // The class's name made plural as the original does; a class not
@@ -487,6 +495,20 @@ mod tests {
             uses,
             wizard,
         }
+    }
+
+    #[test]
+    fn free_spell_lines_group_by_the_uses_present() {
+        let mut level = FreeSpellLevel::new(1);
+        level.spells = vec![
+            spell("Light", 1_000_000_000, false),
+            spell("Bless", 1, false),
+            spell("Cure", 1, false),
+        ];
+        let lines = lines("Priest", &level, |s| s);
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert!(lines[0].contains("Bless") && lines[0].contains("Cure"));
+        assert!(lines[1].contains("Light"));
     }
 
     #[test]

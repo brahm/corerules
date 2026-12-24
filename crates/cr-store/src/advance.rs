@@ -263,7 +263,7 @@ impl Installation {
 /// each up as a part of type 14) and not in `abilities` already. The
 /// original only does it when the list reaches the level.
 fn grant(granted: &[String], level: u32, known: &HashSet<String>, abilities: &mut Vec<String>) {
-    if granted.len() < level as usize {
+    if granted.len() <= level as usize {
         return;
     }
     for name in &granted[1..=level as usize] {
@@ -1061,6 +1061,12 @@ mod tests {
         assert_eq!(abilities, ["Turn Undead", "Followers"]);
         let mut none = Vec::new();
         grant(&[], 5, &known, &mut none);
+        assert!(none.is_empty());
+        // A list as long as the level, and level 0 with no list: neither
+        // reaches past the end.
+        let five = vec![String::new(); 5];
+        grant(&five, 5, &known, &mut none);
+        grant(&[], 0, &known, &mut none);
         assert!(none.is_empty());
     }
 }

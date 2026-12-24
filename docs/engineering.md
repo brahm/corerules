@@ -97,6 +97,10 @@ added under [The technology of this project](#the-technology-of-this-project).
 - Everything from outside the program is untrusted until checked: files,
   form fields, network answers, command-line arguments, and the text an
   AI model returns.
+- A count, size, depth or name a file declares is bounded or refused
+  before it drives an allocation, a loop, a recursion or a path. The
+  original's files are well formed; a copy from elsewhere need not be
+  (lesson L-001).
 - Queries and shell commands are built with parameters, never by joining
   strings. Output is escaped for where it goes.
 - The program asks for the least access it needs, and keeps the least

@@ -3821,7 +3821,13 @@ impl ListEditors {
         for (slot, wizard, list) in &self.memorized {
             let names = list.rows_titles();
             for ((level, _), name) in list.values().into_iter().zip(names) {
-                let entry = &mut memorized[*slot][level as usize];
+                // The level is a database value; the lists hold 11 levels.
+                let Some(entry) = memorized
+                    .get_mut(*slot)
+                    .and_then(|levels| levels.get_mut(level as usize))
+                else {
+                    continue;
+                };
                 if *wizard {
                     entry.0.push(name);
                 } else {

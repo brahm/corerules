@@ -27,6 +27,15 @@ use crate::packages::category_label;
 
 /// How deep ZIP archives inside ZIP archives are opened.
 const NESTED_ARCHIVES: usize = 3;
+/// How deep a folder tree is read; deeper folders are left out. A link to
+/// a parent folder would otherwise be read again at every level.
+const FOLDER_DEPTH: usize = 16;
+/// The most bytes one file of an archive may have once inflated: the
+/// declared size is the archive's word, not a bound.
+const MOST_ENTRY_BYTES: u64 = 64 << 20;
+/// Where a placed picture may go, and what it must be: a `.bmp` under one
+/// of the folders the records look in.
+const PICTURE_FOLDERS: [&str; 2] = ["Bitmaps", "UserBMP"];
 
 /// The categories a package's description names before "…".
 const CATEGORIES_NAMED: usize = 4;
@@ -109,7 +118,7 @@ pub struct AddonFolder {
 /// cannot be read fails; a file that cannot is listed as refused.
 pub fn scan(folder: &Path, expansion: bool) -> Result<AddonFolder, String> {
     let mut scan = Scan::default();
-    scan.dir(folder, "")
+    scan.dir(folder, "", 0)
         .map_err(|e| format!("{}: {e}", folder.display()))?;
     let mut found = scan.found;
     // Each file once, the oldest copy of it imported.
@@ -196,8 +205,12 @@ struct Scan {
 }
 
 impl Scan {
-    /// The files of `dir` and of its subfolders, shown under `shown`.
-    fn dir(&mut self, dir: &Path, shown: &str) -> io::Result<()> {
+    /// The files of `dir` and of its subfolders, shown under `shown`,
+    /// `depth` folders below the one chosen. A link to a folder is not
+    /// followed: it is what makes a folder tree a cycle. Only a regular
+    /// file within the size bound is read: a pipe or a device would
+    /// block or fill the memory.
+    fn dir(&mut self, dir: &Path, shown: &str, depth: usize) -> io::Result<()> {
         let mut entries: Vec<_> = fs::read_dir(dir)?.filter_map(|e| e.ok()).collect();
         entries.sort_by_key(|e| e.file_name());
         for entry in entries {
@@ -208,19 +221,33 @@ impl Scan {
             }
             let path = entry.path();
             let shown = join(shown, &name);
-            if path.is_dir() {
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            // What the entry is, through a link to a file.
+            let Ok(meta) = fs::metadata(&path) else {
+                continue;
+            };
+            if meta.is_dir() {
                 // A folder that cannot be read is left out, not the rest.
-                let _ = self.dir(&path, &shown);
+                if !kind.is_symlink() && depth < FOLDER_DEPTH {
+                    let _ = self.dir(&path, &shown, depth + 1);
+                }
                 continue;
             }
-            let date = entry
-                .metadata()
-                .and_then(|m| m.modified())
+            if !meta.is_file() {
+                continue;
+            }
+            let date = meta
+                .modified()
                 .ok()
                 .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
                 .map_or(0, |d| d.as_secs() as i64);
             match Type::of(&name) {
                 Type::Other => self.others += 1,
+                _ if meta.len() > MOST_ENTRY_BYTES => {
+                    self.refused(shown, tr("Too large").to_owned())
+                }
                 _ => match fs::read(&path) {
                     Ok(bytes) => self.file(&name, shown, bytes, date, 0),
                     Err(e) => self.refused(shown, e.to_string()),
@@ -310,8 +337,20 @@ impl Scan {
                     d.second().into(),
                 )
             });
+            if entry.size() > MOST_ENTRY_BYTES {
+                self.refused(inner, tr("Too large").to_owned());
+                continue;
+            }
             let mut data = Vec::with_capacity(entry.size() as usize);
-            match entry.read_to_end(&mut data) {
+            // The declared size is checked again on the way out: the bytes
+            // may inflate to more than it says.
+            match (&mut entry)
+                .take(MOST_ENTRY_BYTES + 1)
+                .read_to_end(&mut data)
+            {
+                Ok(_) if data.len() as u64 > MOST_ENTRY_BYTES => {
+                    self.refused(inner, tr("Too large").to_owned());
+                }
                 Ok(_) => self.file(&name, inner, data, date, depth),
                 Err(e) => self.refused(inner, e.to_string()),
             }
@@ -546,20 +585,16 @@ impl AddonFolder {
             match install.import(file, chosen.as_deref()) {
                 Ok(report) => {
                     done.characters_left.extend(left_out);
-                    match self.place_pictures(install, file) {
-                        Ok(written) => done.pictures.extend(written),
-                        Err(e) => done.report_warnings.push(e),
-                    }
+                    let written = self.place_pictures(install, file, &mut done.report_warnings);
+                    done.pictures.extend(written);
                     done.packages.push((found.path.clone(), report));
                 }
                 Err(e) => done.failed.push((found.path.clone(), e.to_string())),
             }
         }
         if !done.packages.is_empty() {
-            match self.place_listed(install) {
-                Ok(written) => done.pictures.extend(written),
-                Err(e) => done.report_warnings.push(e),
-            }
+            let written = self.place_listed(install, &mut done.report_warnings);
+            done.pictures.extend(written);
         }
         progress(ready.len(), ready.len(), "");
         let log = beside(install.root(), &format!("addons-{stamp}.log"));
@@ -571,11 +606,14 @@ impl AddonFolder {
 
     /// Writes the pictures the records of `file` name where they look for
     /// them, never over a file that is there; returns the files written.
+    /// A picture that cannot be written is a warning, and the rest are
+    /// still placed.
     fn place_pictures(
         &self,
         install: &Installation,
         file: &ExportFile,
-    ) -> Result<Vec<PathBuf>, String> {
+        warnings: &mut Vec<String>,
+    ) -> Vec<PathBuf> {
         let mut written = Vec::new();
         for (stored, kind) in picture_references(file) {
             let Some(place) = relative(&stored, kind) else {
@@ -583,23 +621,54 @@ impl AddonFolder {
             };
             let name = place.rsplit('/').next().unwrap_or_default().to_lowercase();
             if let Some(&n) = self.pictures.by_name.get(&name) {
-                written.extend(write_picture(install, &place, &self.pictures.files[n])?);
+                match write_picture(install, &place, &self.pictures.files[n]) {
+                    Ok(file) => written.extend(file),
+                    Err(e) => warnings.push(e),
+                }
             }
         }
-        Ok(written)
+        written
     }
 
     /// Writes the pictures a `pictures.tsv` places, never over a file
-    /// that is there; returns the files written.
-    fn place_listed(&self, install: &Installation) -> Result<Vec<PathBuf>, String> {
+    /// that is there; returns the files written. A picture that cannot
+    /// be written is a warning, and the rest are still placed.
+    fn place_listed(&self, install: &Installation, warnings: &mut Vec<String>) -> Vec<PathBuf> {
         let mut written = Vec::new();
         for (picture, place) in &self.pictures.placements {
             if let Some(&n) = self.pictures.by_path.get(picture) {
-                written.extend(write_picture(install, place, &self.pictures.files[n])?);
+                match write_picture(install, place, &self.pictures.files[n]) {
+                    Ok(file) => written.extend(file),
+                    Err(e) => warnings.push(e),
+                }
             }
         }
-        Ok(written)
+        written
     }
+}
+
+/// Whether `place` names a `.bmp` under a picture folder with plain
+/// names only: the place is the add-on's word, and it is joined to the
+/// installation's root.
+fn is_picture_place(place: &str) -> bool {
+    let parts: Vec<&str> = place.split('/').filter(|p| !p.is_empty()).collect();
+    let Some((first, rest)) = parts.split_first() else {
+        return false;
+    };
+    let plain = |p: &&str| {
+        let mut components = Path::new(p).components();
+        matches!(components.next(), Some(std::path::Component::Normal(_)))
+            && components.next().is_none()
+            && !p.contains([':', '\\'])
+    };
+    PICTURE_FOLDERS
+        .iter()
+        .any(|f| f.eq_ignore_ascii_case(first))
+        && !rest.is_empty()
+        && parts.iter().all(plain)
+        && Path::new(parts[parts.len() - 1])
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("bmp"))
 }
 
 /// Writes `bytes` at `place` (`/` between its parts) in `install`, unless
@@ -609,10 +678,16 @@ fn write_picture(
     place: &str,
     bytes: &[u8],
 ) -> Result<Option<PathBuf>, String> {
+    if !is_picture_place(place) {
+        return Err(tr!(
+            "{place} is not a picture under Bitmaps or UserBMP",
+            place
+        ));
+    }
     let target = existing_case(
         &place
             .split('/')
-            .filter(|p| !p.is_empty() && *p != "..")
+            .filter(|p| !p.is_empty())
             .fold(install.root().to_owned(), |p, c| p.join(c)),
     );
     if target.exists() {
@@ -913,6 +988,118 @@ mod tests {
         let time = UNIX_EPOCH + std::time::Duration::from_secs(at as u64);
         assert_eq!(stamp(time), "2026-10-29-232615");
         assert_eq!(seconds(1970, 1, 1, 0, 0, 0), 0);
+    }
+
+    #[test]
+    fn a_picture_goes_only_under_a_picture_folder_by_plain_names() {
+        assert!(is_picture_place("Bitmaps/Portrait/MALE1.bmp"));
+        assert!(is_picture_place("userbmp/troll.BMP"));
+        for bad in [
+            "Chars/index.chr",
+            "evil.dll",
+            "Bitmaps/../x.bmp",
+            "Bitmaps/./x.bmp",
+            "Bitmaps/C:/x.bmp",
+            "Bitmaps/Portrait/x.exe",
+            "Bitmaps",
+            "/etc/x.bmp",
+            "Bitmaps/a\\b.bmp",
+        ] {
+            assert!(!is_picture_place(bad), "{bad}");
+        }
+        let root = std::env::temp_dir().join(format!("cr-addons-place-{}", std::process::id()));
+        fs::create_dir_all(root.join("Database")).unwrap();
+        let install = Installation::open(&root).unwrap();
+        assert!(write_picture(&install, "Chars/index.chr", b"BM").is_err());
+        assert!(!root.join("Chars").exists());
+        let written = write_picture(&install, "Bitmaps/Portrait/x.bmp", b"BM").unwrap();
+        assert_eq!(written, Some(root.join("Bitmaps/Portrait/x.bmp")));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_links_to_itself_is_read_once() {
+        let root = std::env::temp_dir().join(format!("cr-addons-loop-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("sub")).unwrap();
+        fs::write(root.join("sub/x.bmp"), b"BM").unwrap();
+        std::os::unix::fs::symlink("..", root.join("sub/up")).unwrap();
+        // A link to a file is read like the file; a device is not a file.
+        std::os::unix::fs::symlink("x.bmp", root.join("sub/link.bmp")).unwrap();
+        std::os::unix::fs::symlink("/dev/zero", root.join("sub/zero.bmp")).unwrap();
+        let mut scan = Scan::default();
+        scan.dir(&root, "", 0).unwrap();
+        assert_eq!(scan.pictures.files.len(), 2);
+        assert!(scan.found.is_empty());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_file_past_the_size_bound_is_refused_unread() {
+        let root = std::env::temp_dir().join(format!("cr-addons-big-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        // A sparse file: the size without the bytes.
+        fs::File::create(root.join("big.bmp"))
+            .unwrap()
+            .set_len(MOST_ENTRY_BYTES + 1)
+            .unwrap();
+        fs::write(root.join("small.bmp"), b"BM").unwrap();
+        let mut scan = Scan::default();
+        scan.dir(&root, "", 0).unwrap();
+        assert_eq!(scan.pictures.files.len(), 1);
+        assert_eq!(scan.found.len(), 1);
+        assert!(matches!(scan.found[0].state, State::Refused(_)));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_picture_that_cannot_be_placed_does_not_stop_the_others() {
+        let root = std::env::temp_dir().join(format!("cr-addons-listed-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("Database")).unwrap();
+        let install = Installation::open(&root).unwrap();
+        let mut pictures = Pictures::default();
+        pictures.add("a.bmp", "a.bmp", b"BM".to_vec());
+        pictures.add("b.bmp", "b.bmp", b"BM".to_vec());
+        pictures.read_placements(
+            "pictures.tsv",
+            b"a.bmp\tChars/x.bmp\nb.bmp\tBitmaps/y.bmp\n",
+        );
+        let addons = AddonFolder {
+            folder: root.clone(),
+            expansion: true,
+            found: Vec::new(),
+            pictures,
+            others: 0,
+        };
+        let mut warnings = Vec::new();
+        let written = addons.place_listed(&install, &mut warnings);
+        assert_eq!(written, vec![root.join("Bitmaps/y.bmp")]);
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert!(!root.join("Chars").exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn an_archive_entry_past_the_size_bound_is_refused() {
+        let mut zip = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        zip.start_file("huge.bmp", options).unwrap();
+        let block = vec![0u8; 1 << 20];
+        for _ in 0..65 {
+            io::Write::write_all(&mut zip, &block).unwrap();
+        }
+        zip.start_file("small.bmp", options).unwrap();
+        io::Write::write_all(&mut zip, b"BM").unwrap();
+        let bytes = zip.finish().unwrap().into_inner();
+        let mut scan = Scan::default();
+        scan.archive("addons.zip", bytes, 0).unwrap();
+        assert_eq!(scan.pictures.files.len(), 1);
+        assert_eq!(scan.found.len(), 1);
+        assert!(matches!(scan.found[0].state, State::Refused(_)));
     }
 
     #[test]

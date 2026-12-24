@@ -90,6 +90,10 @@ fn format_counts(counts: &[i32; 26]) -> String {
     parts.join(", ")
 }
 
+/// The most rolls of one letter: the count is typed or comes from a
+/// record, and each roll is a loop of the roller (lesson L-001).
+pub const MOST_ROLLS: i32 = 1_000;
+
 /// Letters such as "A B B Q", "Bx2, Q" or "a,b": the 26 counts.
 pub fn parse_letters(text: &str) -> Result<Counts, String> {
     Ok(parse_counts(text)?.map(|n| n.max(0) as u32))
@@ -110,7 +114,7 @@ fn parse_counts(text: &str) -> Result<[i32; 26], String> {
             && bytes[1].is_ascii_digit()
         {
             let letter = last.ok_or_else(|| format!("{token}: no letter before it"))?;
-            counts[letter] -= 1;
+            counts[letter] = counts[letter].saturating_sub(1);
             (letter, &token[1..])
         } else {
             let c = bytes[0].to_ascii_uppercase();
@@ -126,8 +130,25 @@ fn parse_counts(text: &str) -> Result<[i32; 26], String> {
         let n: i32 = rest
             .parse()
             .map_err(|_| format!("{token}: not a treasure letter"))?;
-        counts[letter] += n;
+        if n > MOST_ROLLS {
+            return Err(format!("{token}: more than {MOST_ROLLS} rolls"));
+        }
+        counts[letter] = counts[letter].saturating_add(n).min(MOST_ROLLS);
         last = Some(letter);
     }
     Ok(counts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letter_counts_have_a_limit() {
+        assert!(parse_letters("Ax2147483647").is_err());
+        assert!(parse_letters("Ax1001").is_err());
+        let counts = parse_letters("Ax1000 A x3").unwrap();
+        assert_eq!(counts[0], 1_000);
+        assert_eq!(parse_letters("Bx2 Q").unwrap()[1], 2);
+    }
 }

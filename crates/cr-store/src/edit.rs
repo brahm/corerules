@@ -339,7 +339,8 @@ pub fn random_background<'a>(rand: &mut Rand, backgrounds: &'a [String]) -> Opti
 
 /// `Chars/<file>`, refusing names that would leave the folder.
 pub(crate) fn character_path(file: &str) -> Result<String> {
-    if file.is_empty() || file.contains(['/', '\\']) || file.starts_with('.') {
+    // A colon would make a drive-relative path on Windows (`c:x`).
+    if file.is_empty() || file.contains(['/', '\\', ':']) || file.starts_with('.') {
         return Err(Error::Invalid(tr!(
             "{file} is not a character file name",
             file
@@ -357,9 +358,26 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     };
     let backup = with_suffix(path, ".bak");
     fs::copy(path, &backup).map_err(io(&backup))?;
+    write_file(path, bytes)
+}
+
+/// Writes `bytes` at `path`, over a file that is there, through a
+/// temporary file in the same folder: a write that fails half way leaves
+/// the old file as it was instead of a truncated one, and no temporary
+/// file beside it.
+pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
+    let io = |path: &Path| {
+        let path = path.to_path_buf();
+        move |source| Error::Io { path, source }
+    };
     let temporary = with_suffix(path, ".tmp");
-    fs::write(&temporary, bytes).map_err(io(&temporary))?;
-    fs::rename(&temporary, path).map_err(io(path))
+    let written = fs::write(&temporary, bytes)
+        .map_err(io(&temporary))
+        .and_then(|()| fs::rename(&temporary, path).map_err(io(path)));
+    if written.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    written
 }
 
 /// The path with `suffix` added to its file name.
@@ -377,6 +395,31 @@ mod tests {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/characters"
     );
+
+    #[test]
+    fn a_whole_file_is_written_through_a_temporary_name() {
+        let dir = std::env::temp_dir().join(format!("cr-edit-whole-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("party.xpx");
+        write_file(&path, b"first").unwrap();
+        write_file(&path, b"second").unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"second");
+        assert_eq!(
+            fs::read_dir(&dir).unwrap().count(),
+            1,
+            "no temporary file left"
+        );
+        // A write that fails (the target is a folder) leaves none either.
+        let folder = dir.join("folder.xpx");
+        fs::create_dir(&folder).unwrap();
+        assert!(write_file(&folder, b"third").is_err());
+        assert_eq!(
+            fs::read_dir(&dir).unwrap().count(),
+            2,
+            "no temporary file left after a failure"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     fn copy_of_fixtures(name: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!("cr-edit-{name}-{}", std::process::id()));

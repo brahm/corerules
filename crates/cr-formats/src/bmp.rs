@@ -44,6 +44,9 @@ pub fn decode(data: &[u8]) -> Option<Image> {
         Vec::new()
     };
     let stride = (width * bits as usize).div_ceil(32) * 4;
+    // Every row must be present before the pixel buffer is reserved, so a
+    // short file with a large header cannot ask for a gigabyte.
+    data.get(offset..offset.checked_add(stride.checked_mul(height)?)?)?;
     let mut rgba = Vec::with_capacity(width * height * 4);
     for y in 0..height {
         let row = if raw_height > 0 { height - 1 - y } else { y };

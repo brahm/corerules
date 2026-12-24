@@ -223,6 +223,11 @@ fn choose_printer(owner: Owner) -> Result<Option<Printer>> {
 unsafe fn printer(dialog: &PRINTDLGEXW) -> Result<Printer> {
     unsafe {
         let names = GlobalLock(dialog.hDevNames) as *const u16;
+        if names.is_null() {
+            return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
+                ERROR_PRINT_CANCELLED.0,
+            )));
+        }
         let offset = (*(names as *const DEVNAMES)).wDeviceOffset as usize;
         let name = PCWSTR(names.add(offset)).to_string().unwrap_or_default();
         let _ = GlobalUnlock(dialog.hDevNames);

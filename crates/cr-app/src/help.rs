@@ -92,6 +92,13 @@ pub enum Followed {
     Missing,
 }
 
+/// Whether `uri` is a web page (`http` or `https`), the only kind of
+/// address a help file may send to the browser.
+pub fn is_web_page(uri: &str) -> bool {
+    let lower = uri.trim_start().to_ascii_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://")
+}
+
 /// The title a topic shows, its file's own when it has none: a file
 /// without a contents topic opens on an empty one.
 pub fn title(help: &HelpFile, topic: &Topic) -> String {
@@ -246,7 +253,10 @@ impl Files {
                 (place, *popup)
             }
             Link::Macro(text) => match Macro::parse(text) {
-                Some(Macro::Web(uri)) => return Followed::Web(uri),
+                // Only a web page goes to the browser: the macro's text is
+                // the help file's, and the system opener takes any scheme.
+                Some(Macro::Web(uri)) if is_web_page(&uri) => return Followed::Web(uri),
+                Some(Macro::Web(_)) => (None, false),
                 Some(Macro::Jump {
                     file,
                     context,
@@ -413,6 +423,30 @@ mod tests {
             ("Manual.hlp", Target::Contents)
         );
         assert_eq!(program(7), "Program.hlp#7");
+    }
+
+    #[test]
+    fn only_web_pages_go_to_the_browser() {
+        assert!(is_web_page("https://example.org/x"));
+        assert!(is_web_page("HTTP://example.org"));
+        assert!(!is_web_page("file:///etc/passwd"));
+        assert!(!is_web_page("vnc://host"));
+        assert!(!is_web_page("javascript:alert(1)"));
+    }
+
+    #[test]
+    fn a_macro_that_is_not_a_web_page_is_a_dead_link() {
+        let root = std::env::temp_dir().join(format!("cr-help-inet-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("Database")).unwrap();
+        let files = Files::new(Installation::open(&root).unwrap());
+        let follow = |text: &str| files.follow("adandd.hlp", &Link::Macro(text.into()));
+        assert_eq!(
+            follow("Inet(https://example.org)"),
+            Followed::Web("https://example.org".into())
+        );
+        assert_eq!(follow("Inet(file:///etc/passwd)"), Followed::Missing);
+        assert_eq!(follow("Inet(vnc://host)"), Followed::Missing);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

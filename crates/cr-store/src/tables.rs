@@ -1153,7 +1153,7 @@ impl Run<'_> {
                             record.v3,
                             roll,
                             dice.text(),
-                            record.v3 + roll
+                            record.v3.wrapping_add(roll)
                         ),
                     ]],
                     ..Default::default()

@@ -97,6 +97,7 @@ pub fn open_uri(uri: &str) {
 
 /// Puts `text` on the clipboard.
 pub fn copy(text: &str) -> windows::core::Result<()> {
+    use windows::Win32::Foundation::GlobalFree;
     use windows::Win32::Foundation::{HANDLE, HGLOBAL};
     use windows::Win32::System::DataExchange::{
         CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
@@ -105,18 +106,31 @@ pub fn copy(text: &str) -> windows::core::Result<()> {
     use windows::Win32::System::Ole::CF_UNICODETEXT;
 
     let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
-    // SAFETY: the memory is allocated, filled within its size and handed
-    // to the clipboard, which owns it from then on; the clipboard is
+    // SAFETY: the memory is allocated, filled within its size once locked,
+    // and handed to the clipboard, which owns it from then on; when the
+    // clipboard does not take it, it is freed here. The clipboard is
     // closed on every path once opened.
     unsafe {
         let memory: HGLOBAL = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2)?;
         let target = GlobalLock(memory).cast::<u16>();
+        if target.is_null() {
+            // Read before GlobalFree, which sets the last error too.
+            let error = windows::core::Error::from_thread();
+            let _ = GlobalFree(Some(memory));
+            return Err(error);
+        }
         std::ptr::copy_nonoverlapping(wide.as_ptr(), target, wide.len());
         let _ = GlobalUnlock(memory);
-        OpenClipboard(None)?;
-        let set = EmptyClipboard()
-            .and_then(|()| SetClipboardData(u32::from(CF_UNICODETEXT.0), Some(HANDLE(memory.0))));
-        let _ = CloseClipboard();
+        let set = OpenClipboard(None).and_then(|()| {
+            let set = EmptyClipboard().and_then(|()| {
+                SetClipboardData(u32::from(CF_UNICODETEXT.0), Some(HANDLE(memory.0)))
+            });
+            let _ = CloseClipboard();
+            set
+        });
+        if set.is_err() {
+            let _ = GlobalFree(Some(memory));
+        }
         set.map(|_| ())
     }
 }

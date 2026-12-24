@@ -14,6 +14,14 @@ change a line, change the title of the pull request before it is merged.
 The lines below the markers were written by hand before the kit 2.0.
 
 <!-- records: begin, after 689e0ad -->
+<!-- Built by scripts/records.py from the commits of main: edit the pull request, not these lines. -->
+
+## Changes since the last release
+
+* Maintenance guide, code map and a comment on every file and public item (#147)
+* Update the agent kit to version 2.0.10 (#146)
+* Update the agent kit to version 2.0.8 (#145)
+
 <!-- records: end -->
 
 ## Changes since 1.2.0 (unreleased)

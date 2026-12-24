@@ -462,10 +462,7 @@ fn family(font: &Font) -> String {
     if font.charset == 2 || font.name.is_empty() || font.name.contains(',') {
         generic.to_owned()
     } else {
-        format!(
-            "'{}',{generic}",
-            font.name.replace(['\'', '"', '\\', ';', '{', '}', '<'], "")
-        )
+        format!("'{}',{generic}", super::help::font_name(&font.name))
     }
 }
 
