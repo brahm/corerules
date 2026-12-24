@@ -86,6 +86,11 @@
     <color type="primary" scheme_preference="dark">#77101b</color>
   </branding>
   <releases>
+    <release version="1.2.1" date="2026-12-24" type="stable">
+      <description>
+        <p>A maintenance release, with no new feature and no change to the files the app writes. The whole code was reviewed for bugs, slow paths and security, and this version has the fixes: a package, add-on, CD image, help file, book or picture that declares an impossible size, count or depth is refused or cut short with a message instead of crashing or hanging the app; every file is saved through a new file, so a failed save leaves the old one intact; the money pouch no longer duplicates an item when the coins change; a sheet exported as HTML runs no script; and an encounter that asks for too much work stops and says so.</p>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-10-30" type="stable">
       <description>
         <p>Import Add-ons… imports every add-on in a folder at once, from its subfolders and ZIP archives too, after listing what comes in and what cannot. It backs up the user databases and characters first, copies the add-ons' pictures and writes a log. The Community Add-ons Collection now comes as one .zip for it, which replaces the add-ons installer.</p>

@@ -18,6 +18,7 @@ The lines below the markers were written by hand before the kit 2.0.
 
 ## Changes since the last release
 
+* Keep following a linked folder when saving (#152)
 * Bound encounter templates and keep the sheet export safe to open (#151)
 * Close the findings of the security audit of phase P7 (#150)
 * Close the maintenance documentation phase, with its security audit (#149)
@@ -28,7 +29,12 @@ The lines below the markers were written by hand before the kit 2.0.
 
 <!-- records: end -->
 
-## Changes since 1.2.0 (unreleased)
+## Changes in 1.2.1 (2026-12-24)
+
+A maintenance release: the fixes of the audit of the whole code for bugs,
+slow paths and security, the maintenance guide and the code map. Its pull
+requests, #145 to #152, are the lines above, between the markers. Before
+them:
 
 * Added: The project follows Project Kit: rules for coding agents, the
   backlog, the inventory, the progress dashboard on the website, and an

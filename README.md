@@ -1,3 +1,4 @@
+<!-- prose: ok: written before docs/writing-style.md; its feature lists are long sentences by design, and B-018 shortens them -->
 <p align="center">
   <img src="data/icons/hicolor/256x256/apps/io.github.brahm.CoreRules.png" width="128" height="128" alt="Core Rules icon">
 </p>
@@ -24,10 +25,14 @@ the help. The app reads and writes the original's own data files, so
 characters, monsters, encounters and packages made in either program open
 in the other.
 
-> **Version 1.2.0, on Linux, Windows 11 and macOS.** New in 1.2.0:
-> **Import Add-ons…** brings in every add-on in a folder at once, and the
-> [Community Add-ons Collection](#community-add-ons) comes as one `.zip`
-> for it, on all three systems. Every feature
+> Version 1.2.1 is out, on Linux, Windows 11 and macOS. It is a
+> maintenance release: the whole code was reviewed for bugs, slow paths
+> and security, and 1.2.1 has the fixes. A file from someone else can no
+> longer crash or hang the app. A failed save leaves the old file intact.
+> About twenty bugs are gone. Nothing new was added and no file format
+> changed. 1.2.0 brought **Import Add-ons…**, which brings in every add-on
+> in a folder at once, and the [Community Add-ons Collection](#community-add-ons)
+> as one `.zip` for it, on all three systems. Every feature
 > was checked against the original programs and went through a full round
 > of manual tests. Players and Dungeon Masters ran 1.0 on Fedora 45 beta,
 > Ubuntu 26.10, Bazzite, Arch Linux and CachyOS, and the Windows 11 and
@@ -126,6 +131,10 @@ preserved by the Internet Archive:
    original and moves away from it, step by step, until it no longer needs
    the original program's files to work. 1.2.0 brings the first:
    Import Add-ons… and the Community Add-ons Collection as a `.zip`.
+   Development has been paused since 2026-12-09; 1.2.1 (2026-12-24) is a
+   maintenance release with the fixes of an audit of the whole code, and
+   the repository gained a [maintenance guide](docs/maintenance.md) and a
+   [map of every source file](docs/code-map.md).
 
 The [roadmap](docs/roadmap.md) has the plan, what is done and what each
 step needs; the [decision log](docs/decisions.md) records every decision
@@ -436,8 +445,8 @@ when and why each was decided.
 ### Features added
 
 - **Character sheet as PDF and Markdown.** Besides printing and the
-  original's TXT and HTML exports (identical line for line), the sheet can
-  be saved as PDF, and exported as Markdown in place of the Expansion's
+  original's TXT and HTML exports (identical line for line, but for the
+  escapes below), the sheet can be saved as PDF, and exported as Markdown in place of the Expansion's
   RTF.
 - **The Monster Attack editor.** The original has this editor but hides its
   New and Edit buttons, so monster attacks can only arrive by import; the
@@ -484,6 +493,21 @@ when and why each was decided.
   record is saved, where the original writes every user file when its menu
   closes; the bytes are the same. A record imported under a standard
   record's name can still be edited while it keeps that name.
+- **A file that asks for too much is refused or cut short** (since 1.2.1).
+  A package, add-on, CD image, help file, book or picture may declare a
+  size, count or depth far above anything the original ever writes. The
+  app then stops with a message, where the original crashes or hangs. An
+  encounter template or package that asks for too much work stops the
+  same way. Every file the original writes is well inside the limits
+  (D-058, D-059).
+- **The sheet's HTML export** escapes `<` and `>` in a table cell and a
+  quote in the portrait's path. A portrait that is not on a drive becomes
+  the "not available" picture. So a file from someone else runs nothing
+  when the export is opened. The app still shows the portrait (D-059).
+- **Every file is saved through a new file**, which replaces the old one
+  only when complete. A save that fails half way leaves the old file
+  intact, where the original writes in place. The bytes written are the
+  same.
 
 ### Not included
 
@@ -522,29 +546,29 @@ same:
 Every [release](https://github.com/brahm/corerules/releases) has
 packages for x86-64 Linux and a `.dmg` for Apple Silicon Macs. These are
 the files of
-[Core Rules 1.2.0](https://github.com/brahm/corerules/releases/tag/v1.2.0),
+[Core Rules 1.2.1](https://github.com/brahm/corerules/releases/tag/v1.2.1),
 the latest release; Windows 11 comes from the
 [Microsoft Store](#windows-11):
 
 | System | Download | Install |
 | --- | --- | --- |
-| macOS 14 or newer, Apple Silicon | [`CoreRules-1.2.0-arm64.dmg`](https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0-arm64.dmg) | Open it, drag Core Rules to Applications, then [allow it to open](#macos) |
-| Fedora 44 or newer | [`corerules-1.2.0-1.fc44.x86_64.rpm`](https://github.com/brahm/corerules/releases/download/v1.2.0/corerules-1.2.0-1.fc44.x86_64.rpm) | `sudo dnf install ./corerules-1.2.0-1.fc44.x86_64.rpm` |
-| Ubuntu 26.04 or newer | [`corerules_1.2.0_amd64.deb`](https://github.com/brahm/corerules/releases/download/v1.2.0/corerules_1.2.0_amd64.deb) | `sudo apt install ./corerules_1.2.0_amd64.deb` |
-| Arch Linux, CachyOS, Omarchy | [`corerules-1.2.0-1-x86_64.pkg.tar.zst`](https://github.com/brahm/corerules/releases/download/v1.2.0/corerules-1.2.0-1-x86_64.pkg.tar.zst) | `sudo pacman -U ./corerules-1.2.0-1-x86_64.pkg.tar.zst` |
+| macOS 14 or newer, Apple Silicon | [`CoreRules-1.2.1-arm64.dmg`](https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1-arm64.dmg) | Open it, drag Core Rules to Applications, then [allow it to open](#macos) |
+| Fedora 44 or newer | [`corerules-1.2.1-1.fc44.x86_64.rpm`](https://github.com/brahm/corerules/releases/download/v1.2.1/corerules-1.2.1-1.fc44.x86_64.rpm) | `sudo dnf install ./corerules-1.2.1-1.fc44.x86_64.rpm` |
+| Ubuntu 26.04 or newer | [`corerules_1.2.1_amd64.deb`](https://github.com/brahm/corerules/releases/download/v1.2.1/corerules_1.2.1_amd64.deb) | `sudo apt install ./corerules_1.2.1_amd64.deb` |
+| Arch Linux, CachyOS, Omarchy | [`corerules-1.2.1-1-x86_64.pkg.tar.zst`](https://github.com/brahm/corerules/releases/download/v1.2.1/corerules-1.2.1-1-x86_64.pkg.tar.zst) | `sudo pacman -U ./corerules-1.2.1-1-x86_64.pkg.tar.zst` |
 | Any distribution with Flatpak, such as Bazzite | [`io.github.brahm.CoreRules.flatpakref`](https://brahm.github.io/corerules/io.github.brahm.CoreRules.flatpakref), from the [Flatpak repository](#the-flatpak-repository) | `flatpak install --user https://brahm.github.io/corerules/io.github.brahm.CoreRules.flatpakref` |
-| Any distribution (glibc 2.43+) | [`CoreRules-1.2.0-x86_64.AppImage`](https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0-x86_64.AppImage) | `chmod +x CoreRules-1.2.0-x86_64.AppImage`, then run it |
+| Any distribution (glibc 2.43+) | [`CoreRules-1.2.1-x86_64.AppImage`](https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1-x86_64.AppImage) | `chmod +x CoreRules-1.2.1-x86_64.AppImage`, then run it |
 | Community add-ons, for every system above | [`CoreRules-Community-Addons.zip`](https://github.com/brahm/corerules/releases/download/addons/CoreRules-Community-Addons.zip) | In Core Rules, Import Add-ons…, then pick the folder that holds the zip ([how](#community-add-ons)) |
 
 The release also has the
-[`CoreRules-1.2.0.flatpak`](https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0.flatpak)
+[`CoreRules-1.2.1.flatpak`](https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1.flatpak)
 file, the
-[`PKGBUILD`](https://github.com/brahm/corerules/releases/download/v1.2.0/PKGBUILD)
+[`PKGBUILD`](https://github.com/brahm/corerules/releases/download/v1.2.1/PKGBUILD)
 of the pacman package and
-[`SHA256SUMS`](https://github.com/brahm/corerules/releases/download/v1.2.0/SHA256SUMS),
+[`SHA256SUMS`](https://github.com/brahm/corerules/releases/download/v1.2.1/SHA256SUMS),
 the checksums of every file. Before 1.0 there were betas (0.x) and release
-candidates (`-rc`), marked as pre-releases on the releases page; the 1.2.0
-packages replace 1.0.0 or a release candidate on update.
+candidates (`-rc`), marked as pre-releases on the releases page; the 1.2.1
+packages replace any earlier version on update.
 
 Users ran 1.0 on Fedora 45 beta (the `.rpm`), Ubuntu 26.10 (the `.deb`),
 Bazzite (the Flatpak and the AppImage, as on any Fedora Atomic desktop),
@@ -588,7 +612,7 @@ opens an installation of the original program on the same computer.
 
 The Mac version is for Apple Silicon Macs (M1 or newer) with macOS 14 or
 newer. Download
-[`CoreRules-1.2.0-arm64.dmg`](https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0-arm64.dmg),
+[`CoreRules-1.2.1-arm64.dmg`](https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1-arm64.dmg),
 open it and drag Core Rules to Applications.
 
 The app is signed without a certificate from Apple and is not notarized,

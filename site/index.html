@@ -38,7 +38,7 @@
       <a class="btn" href="#mac">Download for Mac</a>
       <a class="btn" href="#addons">Community Add-ons</a>
     </div>
-    <p class="version">Version 1.2.0 · Linux, Windows 11 and macOS · new: Import Add-ons</p>
+    <p class="version">Version 1.2.1 · Linux, Windows 11 and macOS · a maintenance release: the fixes of a full audit</p>
     <p class="small">Free and open source · Requires your original AD&amp;D Core Rules discs</p>
   </div>
   <p class="art-caption"><cite>Knight at the Crossroads</cite>, Viktor Vasnetsov, 1882</p>
@@ -181,7 +181,7 @@
       <article><h3>Character Generator</h3><p>New Character, Enter Character and Update Character, with races, subraces, kits, proficiencies, rogue skills, psionics, spells learned as the rules learn them, and starting equipment.</p></article>
       <article><h3>DM Toolkit</h3><p>NPC, treasure and encounter generators, encounter templates and frequency tables, traps, Table Rolls, and packages to share with other DMs.</p></article>
       <article><h3>The library</h3><p>Races, classes, kits, items, spells, psionic powers and monsters, with their pictures and icons, and the Core Rules books in a reader with search.</p></article>
-      <article><h3>Import Add-ons</h3><p>New in 1.2.0: a whole folder of community add-ons in one go, loose or zipped, checked before anything is written, with their pictures and a backup first. The Community Add-ons Collection comes as one .zip for it.</p></article>
+      <article><h3>Import Add-ons</h3><p>Since 1.2.0: a whole folder of community add-ons in one go, loose or zipped, checked before anything is written, with their pictures and a backup first. The Community Add-ons Collection comes as one .zip for it.</p></article>
       <article><h3>Faithful files</h3><p>Characters, monsters, encounters and packages made in either program open in the other. Results were compared with files the original wrote.</p></article>
       <article><h3>Linux, Windows 11 and macOS</h3><p>.deb for Ubuntu, .rpm for Fedora, pacman for Arch, CachyOS and Omarchy, a Flatpak and an AppImage for every other distribution, the Microsoft Store for Windows 11 and a native app for Apple Silicon Macs, in English, Português (Brasil), Español, Italiano, Français and Deutsch.</p></article>
     </div>
@@ -193,25 +193,29 @@
     <div class="parchment">
       <p class="eyebrow dark">Ready the horses</p>
       <h2>Download Core Rules</h2>
-      <p class="callout">Version 1.2.0, for Linux, Windows 11 and macOS</p>
+      <p class="callout">Version 1.2.1, for Linux, Windows 11 and macOS</p>
+      <p>1.2.1 is a maintenance release, with no new feature and no change to the files the app
+      writes. The whole code was reviewed for bugs, slow paths and security, and this version has
+      the fixes: a file from someone else can no longer crash or hang the app, a failed save leaves
+      the old file intact, and about twenty bugs are gone. Everything made with 1.2.0 opens as before.</p>
       <p>Pick the file for your system; each link downloads it directly. The Linux files are for
       x86-64; Windows 11 comes from the Microsoft Store, and the Mac file is for Apple Silicon.</p>
       <ul class="downloads">
         <li><span class="system">Ubuntu 26.04 or newer</span><span class="kind">.deb</span>
-          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.0/corerules_1.2.0_amd64.deb">corerules_1.2.0_amd64.deb</a>
-          <code>sudo apt install ./corerules_1.2.0_amd64.deb</code></li>
+          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.1/corerules_1.2.1_amd64.deb">corerules_1.2.1_amd64.deb</a>
+          <code>sudo apt install ./corerules_1.2.1_amd64.deb</code></li>
         <li><span class="system">Fedora 44 or newer</span><span class="kind">.rpm</span>
-          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.0/corerules-1.2.0-1.fc44.x86_64.rpm">corerules-1.2.0-1.fc44.x86_64.rpm</a>
-          <code>sudo dnf install ./corerules-1.2.0-1.fc44.x86_64.rpm</code></li>
+          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.1/corerules-1.2.1-1.fc44.x86_64.rpm">corerules-1.2.1-1.fc44.x86_64.rpm</a>
+          <code>sudo dnf install ./corerules-1.2.1-1.fc44.x86_64.rpm</code></li>
         <li><span class="system">Arch Linux, CachyOS, Omarchy</span><span class="kind">pacman</span>
-          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.0/corerules-1.2.0-1-x86_64.pkg.tar.zst">corerules-1.2.0-1-x86_64.pkg.tar.zst</a>
-          <code>sudo pacman -U ./corerules-1.2.0-1-x86_64.pkg.tar.zst</code></li>
+          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.1/corerules-1.2.1-1-x86_64.pkg.tar.zst">corerules-1.2.1-1-x86_64.pkg.tar.zst</a>
+          <code>sudo pacman -U ./corerules-1.2.1-1-x86_64.pkg.tar.zst</code></li>
         <li><span class="system">Bazzite, or any distribution with Flatpak</span><span class="kind">Flatpak</span>
           <a class="file" href="io.github.brahm.CoreRules.flatpakref">io.github.brahm.CoreRules.flatpakref</a>
           <code>flatpak install --user https://brahm.github.io/corerules/io.github.brahm.CoreRules.flatpakref</code></li>
         <li><span class="system">Any distribution (glibc 2.43+)</span><span class="kind">AppImage</span>
-          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0-x86_64.AppImage">CoreRules-1.2.0-x86_64.AppImage</a>
-          <code>chmod +x CoreRules-1.2.0-x86_64.AppImage</code></li>
+          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1-x86_64.AppImage">CoreRules-1.2.1-x86_64.AppImage</a>
+          <code>chmod +x CoreRules-1.2.1-x86_64.AppImage</code></li>
         <li><span class="system">Community Add-ons, for Linux, Windows and macOS</span><span class="kind">.zip</span>
           <a class="file" href="https://github.com/brahm/corerules/releases/download/addons/CoreRules-Community-Addons.zip">CoreRules-Community-Addons.zip</a>
           <span class="file-note">In Core Rules, choose Import Add-ons… and pick the folder that holds the zip (<a href="#addons">how</a>).</span></li>
@@ -219,7 +223,7 @@
           <a class="file" href="https://apps.microsoft.com/detail/9nr2cgp649jm">Core Rules on the Microsoft Store</a>
           <span class="file-note">Free; the Store installs it with the Windows App Runtime it needs and brings every update.</span></li>
         <li id="mac"><span class="system">macOS 14 or newer, Apple Silicon (M1 or newer)</span><span class="kind">.dmg</span>
-          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.0/CoreRules-1.2.0-arm64.dmg">CoreRules-1.2.0-arm64.dmg</a>
+          <a class="file" href="https://github.com/brahm/corerules/releases/download/v1.2.1/CoreRules-1.2.1-arm64.dmg">CoreRules-1.2.1-arm64.dmg</a>
           <span class="file-note">Open it and drag Core Rules to Applications, then let macOS open it once, as below.</span></li>
       </ul>
       <p class="tested"><span>Tested by players on</span> Fedora 45 beta · Ubuntu 26.10 · Bazzite · Arch Linux · CachyOS · Windows 11 · macOS</p>
@@ -247,10 +251,10 @@
       file, which gets no updates, run <code>flatpak uninstall --user io.github.brahm.CoreRules</code> and
       install from the repository; your files stay. The AppImage bundles GTK, libadwaita and the other GNOME 51 libraries. Update
       Arch first (<code>sudo pacman -Syu</code>), or build the package from source with its
-      <a href="https://github.com/brahm/corerules/releases/download/v1.2.0/PKGBUILD">PKGBUILD</a>. The checksums of every file are in
-      <a href="https://github.com/brahm/corerules/releases/download/v1.2.0/SHA256SUMS">SHA256SUMS</a>.</p>
+      <a href="https://github.com/brahm/corerules/releases/download/v1.2.1/PKGBUILD">PKGBUILD</a>. The checksums of every file are in
+      <a href="https://github.com/brahm/corerules/releases/download/v1.2.1/SHA256SUMS">SHA256SUMS</a>.</p>
       <div class="actions left">
-        <a class="btn primary" href="https://github.com/brahm/corerules/releases/tag/v1.2.0">Release notes</a>
+        <a class="btn primary" href="https://github.com/brahm/corerules/releases/tag/v1.2.1">Release notes</a>
         <a class="btn dark" href="https://github.com/brahm/corerules">Source code</a>
       </div>
 

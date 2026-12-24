@@ -1,32 +1,61 @@
-**Core Rules 1.2.0: Import Add-ons.** A new command, **Import Add-ons…**
-(the main menu on Linux, the More menu on Windows, the File menu on the
-Mac), imports every add-on in a folder at once. It reads the folder, its
-subfolders and its ZIP archives (also ZIPs inside ZIPs, as the community
-shared them), tells each `.xpx` and `.xpt` package apart by what it holds,
-and lists what comes in, what was found twice and what cannot be imported,
-with why, before anything is written. Then it backs up the user databases
-and characters, imports from the oldest file to the newest, leaves out the
-characters already in the list, copies the add-ons' pictures to where
-their records look for them and writes a log.
+Core Rules 1.2.1 is a maintenance release. It adds no feature and
+changes nothing in the files the app writes. The whole code was reviewed
+for bugs, slow paths and security on 2026-12-23 and 2026-12-24, and this
+version has the fixes: about twenty bugs and thirty security findings,
+each with a test. Every character, database, package and add-on made
+with 1.2.0 or with the original program opens as before.
 
-**The Community Add-ons Collection as a .zip.** The 672 community add-ons
-(36,525 items, 668 pictures and the authors' texts) now come as one file,
-[`CoreRules-Community-Addons.zip`](https://github.com/brahm/corerules/releases/download/addons/CoreRules-Community-Addons.zip),
-on the [addons release](https://github.com/brahm/corerules/releases/tag/addons).
-Put it in a folder of its own, choose Import Add-ons… and pick that folder;
-there is no need to extract it. The whole collection comes in in about a
-minute, on Linux, Windows 11 and macOS. The Linux add-ons installer (an
-AppImage) is no longer published: the zip and Import Add-ons replace it.
+### Files from someone else can no longer crash or hang the app
+
+A package, an add-on, a CD image, a help file, a book or a picture may
+declare an impossible size, count or depth. The app now refuses it or
+cuts it short with a message. Before, it could take all the memory,
+overflow the stack or loop for ever. The add-ons import no longer
+follows links to other folders, and it places pictures only where the
+records look for them. A character sheet exported as HTML runs no script
+and calls no server a file names. An encounter template or a package
+that asks for too much work stops and says so.
+
+### A failed save leaves the old file intact
+
+Every file the app writes (characters, user databases, packages,
+exports) goes through a new file first. It replaces the old one only
+when complete. On Linux and macOS the saved file keeps the permissions
+of the one it replaces.
+
+### Bugs fixed
+
+The money pouch no longer duplicates a gem or another item when the
+coins change. A thief above level 100, or a spell level above 10, from a
+template or a database no longer reads past the tables. Deleting a
+character stays inside the Chars folder. On the Mac, reloading the
+library no longer closes the help, tables, treasure and encounter
+windows. On Windows, a clipboard failure is reported instead of crashing
+the app. The combat kit rows show their text as written on the three
+systems.
+
+### For the people who maintain it
+
+The repository now has a
+[maintenance guide](https://github.com/brahm/corerules/blob/main/docs/maintenance.md),
+a [map of every source file](https://github.com/brahm/corerules/blob/main/docs/code-map.md)
+and a comment on every file and public item. The project follows Project
+Kit: a [progress dashboard](https://brahm.github.io/corerules/dashboard/),
+a backlog and an automatic review of each pull request. The
+[audit report](https://github.com/brahm/corerules/blob/main/docs/audits/2026-12-23.md)
+lists every finding.
+
+### Downloads
 
 | System | File | Install |
 | --- | --- | --- |
-| macOS 14 or newer, Apple Silicon (M1 or newer) | `CoreRules-1.2.0-arm64.dmg` | Open it and drag Core Rules to Applications, then see below |
+| macOS 14 or newer, Apple Silicon (M1 or newer) | `CoreRules-1.2.1-arm64.dmg` | Open it and drag Core Rules to Applications, then see below |
 | Windows 11 | [Microsoft Store](https://apps.microsoft.com/detail/9nr2cgp649jm) | Get it from the Store page |
-| Fedora 44 or newer | `corerules-1.2.0-1.fc44.x86_64.rpm` | `sudo dnf install ./corerules-1.2.0-1.fc44.x86_64.rpm` |
-| Ubuntu 26.04 or newer | `corerules_1.2.0_amd64.deb` | `sudo apt install ./corerules_1.2.0_amd64.deb` |
-| Arch Linux, CachyOS, Omarchy | `corerules-1.2.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./corerules-1.2.0-1-x86_64.pkg.tar.zst` |
+| Fedora 44 or newer | `corerules-1.2.1-1.fc44.x86_64.rpm` | `sudo dnf install ./corerules-1.2.1-1.fc44.x86_64.rpm` |
+| Ubuntu 26.04 or newer | `corerules_1.2.1_amd64.deb` | `sudo apt install ./corerules_1.2.1_amd64.deb` |
+| Arch Linux, CachyOS, Omarchy | `corerules-1.2.1-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./corerules-1.2.1-1-x86_64.pkg.tar.zst` |
 | Any distribution with Flatpak, such as Bazzite | The [Flatpak repository](https://brahm.github.io/corerules/io.github.brahm.CoreRules.flatpakref) | `flatpak install --user https://brahm.github.io/corerules/io.github.brahm.CoreRules.flatpakref` |
-| Any distribution (glibc 2.43+) | `CoreRules-1.2.0-x86_64.AppImage` | `chmod +x CoreRules-1.2.0-x86_64.AppImage`, then run it |
+| Any distribution (glibc 2.43+) | `CoreRules-1.2.1-x86_64.AppImage` | `chmod +x CoreRules-1.2.1-x86_64.AppImage`, then run it |
 
 **Opening it on a Mac the first time.** The Mac app is signed without a
 certificate from Apple and is not notarized, because the project has no
