@@ -157,6 +157,7 @@ impl Editor {
         ));
     }
 
+    /// Handles an input on the Proficiencies tab.
     pub(super) fn proficiencies_input(&mut self, input: EditInput) {
         match input {
             EditInput::Add(ListKind::Nonweapon, name) => {

@@ -145,6 +145,21 @@ What followed. Every kit update brings back `dashboard.yml` and drops the
 line-end rules of `.gitattributes`. `scripts/project-checks.sh` now fails
 until both are fixed.
 
+### D-057: maintenance while paused (2026-12-23)
+
+Decision. The maintenance documentation and the code comments Wagner
+Brahm asked for are phase P7, in progress, with the rows PL-015 and
+PL-016. Development stays paused: P6 and its features do not move.
+
+Why. On 2026-12-23 Wagner Brahm asked for the whole code to be reviewed
+for bugs, performance and security, for documentation that lets a person
+maintain the project by hand, and for the whole code to be commented.
+D-053 pauses development, not maintenance, and rule 5 of AGENTS.md wants
+every piece of work in a phase. Assumed by the agent, to be confirmed.
+
+Consequences. The dashboard shows P7 in progress with an estimate of
+three days; the forecast grows by them.
+
 ## What changed direction, and what it cost
 
 Flathub was dropped for the project's own Flatpak repository (D-022 and
@@ -153,6 +168,7 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 
 ## Where the project stands, and what comes next
 
+On 2026-12-23: P7, the maintenance documentation, is in progress (D-057).
 On 2026-12-12: the project follows the kit 2.0. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
 Development is paused (D-053); the rest of step 4 waits in P6 until
 Wagner Brahm resumes it and plans it again.

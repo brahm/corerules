@@ -12,6 +12,8 @@ use super::{Effect, Input, List, ListKind, Page, Prompt, Wizard, money};
 /// The most of an item bought at once.
 pub const MOST_ITEMS: u32 = 999;
 
+/// New Character's Equipment page: the money, the standard pack and the
+/// purchases.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EquipmentPage {
     /// The gold rolled and what is left of it, or how much is short.
@@ -29,6 +31,7 @@ pub struct EquipmentPage {
 }
 
 impl Wizard {
+    /// Opens the Equipment page from the draft.
     pub(super) fn equipment_page(&mut self) {
         let rules = self.rules.clone();
         // Like the original, start with one of each weapon the character
@@ -175,6 +178,7 @@ impl Wizard {
         self.message(tr("Error Message!"), tr("This item is too expensive."));
     }
 
+    /// Handles an input on the Equipment page.
     pub(super) fn equipment_input(&mut self, input: Input) {
         let Page::Equipment(page) = self.page() else {
             return;

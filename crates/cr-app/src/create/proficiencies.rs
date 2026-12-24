@@ -797,6 +797,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the Proficiencies page.
     pub(super) fn proficiencies_input(&mut self, input: Input) {
         let Some(page) = self.proficiencies() else {
             return;
@@ -1369,6 +1370,7 @@ impl Wizard {
         page.problem = problem;
     }
 
+    /// Handles an input on the Combat page.
     pub(super) fn combat_input(&mut self, input: Input) {
         let Page::Combat(page) = self.page() else {
             return;

@@ -13,6 +13,9 @@ use cr_store::party::{ALL, Deleted};
 use cr_store::{Installation, Result};
 use gtk::glib;
 
+/// What Manage Parties asks of the window: the installation to read and
+/// write, toasts, a reload of the sections, the entry on the detail page,
+/// Group Encounter on a party, and the widget dialogs open over.
 pub trait Host {
     fn with_install<T>(&self, run: impl FnOnce(&Installation) -> Result<T>) -> Option<Result<T>>;
     fn toast(&self, message: &str);

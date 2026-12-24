@@ -6,6 +6,8 @@
 import AppKit
 import SwiftUI
 
+/// Roll on a Table in its window: the books and tables to choose from,
+/// the table's options and the result of the roll.
 @MainActor
 final class TableModel: ObservableObject {
     let session: TableSession
@@ -22,6 +24,7 @@ final class TableModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         books = session.books()
         book = Int(session.book())
@@ -50,6 +53,7 @@ final class TableModel: ObservableObject {
             })
     }
 
+    /// The choice of option `index`, bound to the session.
     func option(_ index: Int) -> Binding<Int> {
         Binding<Int>(
             get: { index < self.options.count ? Int(self.options[index].chosen) : 0 },
@@ -59,16 +63,19 @@ final class TableModel: ObservableObject {
             })
     }
 
+    /// Rolls on the table chosen.
     func roll() {
         session.roll()
         refresh()
     }
 
+    /// Roll Again, on the same table.
     func again() {
         session.again()
         refresh()
     }
 
+    /// Copies the result's text to the clipboard.
     func copy() {
         guard let text = result?.text else { return }
         NSPasteboard.general.clearContents()
@@ -76,6 +83,7 @@ final class TableModel: ObservableObject {
     }
 }
 
+/// The window of Roll on a Table, over the app's roller.
 struct TableWindow: View {
     @EnvironmentObject var app: AppModel
 
@@ -90,6 +98,8 @@ struct TableWindow: View {
     }
 }
 
+/// The roller: the book and table pickers, the options and the result,
+/// with the toolbar.
 struct TableView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var tables: TableModel
@@ -143,6 +153,7 @@ struct TableView: View {
     }
 }
 
+/// One option of the table, as a picker of its choices.
 struct TableOptionRow: View {
     @ObservedObject var tables: TableModel
     let index: Int
@@ -212,6 +223,8 @@ struct TableColumns: View {
     }
 }
 
+/// The roller's toolbar: Roll, Roll Again, Copy Results, and Read in
+/// Book or Open Treasure Generator when the result points there.
 struct TableTools: ToolbarContent {
     @ObservedObject var tables: TableModel
     /// Opens the table's book at the table.
@@ -265,6 +278,7 @@ struct TableTools: ToolbarContent {
     }
 }
 
+/// The roller of the window in front, for the menu's commands.
 struct TablesFocusKey: FocusedValueKey {
     typealias Value = TableModel
 }

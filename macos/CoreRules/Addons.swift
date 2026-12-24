@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// Import Add-ons… over a folder: what was found, and the import while
+/// it runs.
 @MainActor
 final class AddonsModel: ObservableObject {
     let session: AddonsSession
@@ -30,6 +32,8 @@ final class AddonsModel: ObservableObject {
     }
 }
 
+/// The Import Add-ons… sheet: what the folder holds, by category, and
+/// Import.
 struct AddonsView: View {
     @ObservedObject var model: AddonsModel
     let close: () -> Void
@@ -52,6 +56,8 @@ struct AddonsView: View {
         .interactiveDismissDisabled(model.importing)
     }
 
+    /// Runs the import and hands its report to `imported`, or shows why it
+    /// failed.
     private func importAll() {
         model.importAll { (done: Result<ImportReport, Error>) in
             switch done {

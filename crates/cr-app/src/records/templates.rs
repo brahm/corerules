@@ -90,6 +90,7 @@ pub struct TemplateData {
 }
 
 impl TemplateData {
+    /// Reads from the installation everything a template's pages offer.
     pub fn load(install: &Installation) -> cr_store::Result<Self> {
         let flavor = cr_store::encounter::flavor_of(install);
         let monsters = UserDb::<Monsters>::load(install)?;
@@ -281,6 +282,7 @@ impl TemplatePage {
         Self::Table,
     ];
 
+    /// The page's name, translated.
     pub fn name(self) -> &'static str {
         match self {
             Self::Template => tr("Template"),
@@ -293,6 +295,7 @@ impl TemplatePage {
         }
     }
 
+    /// The page's help topic.
     pub fn help(self) -> u32 {
         match self {
             Self::Template => topic::ENCOUNTER_TEMPLATE,
@@ -325,6 +328,7 @@ pub enum LineEdit {
 }
 
 impl LineEdit {
+    /// The Properties dialog's title, translated.
     pub fn title(&self) -> &'static str {
         match self {
             Self::Monster { .. } => tr("Monster Properties for Encounter Templates"),
@@ -333,6 +337,7 @@ impl LineEdit {
         }
     }
 
+    /// The Properties dialog's help topic.
     pub fn help(&self) -> u32 {
         match self {
             Self::Monster { .. } => topic::TEMPLATE_MONSTER,
@@ -733,6 +738,7 @@ impl Picker {
         }
     }
 
+    /// The item chosen, by its index in the editor's data.
     pub fn chosen(&self) -> Option<usize> {
         match self {
             Self::Monster(p) => p.chosen,
@@ -749,6 +755,7 @@ impl Picker {
         }
     }
 
+    /// The picker's title, by what it picks and for what.
     pub fn title(&self) -> &'static str {
         match self {
             Self::Monster(MonsterPicker {
@@ -761,6 +768,7 @@ impl Picker {
         }
     }
 
+    /// The picker's help topic, by what it picks and for what.
     pub fn help(&self) -> u32 {
         match self {
             Self::Monster(MonsterPicker {
@@ -955,10 +963,12 @@ impl TemplateForm {
         }
     }
 
+    /// The editor's title.
     pub fn title(&self) -> &str {
         &self.title
     }
 
+    /// What the pages offer: the monsters, parts, traps and terrains.
     pub fn data(&self) -> &TemplateData {
         &self.data
     }
@@ -1091,6 +1101,8 @@ impl TemplateForm {
         self.template != self.kept
     }
 
+    /// Whether Save may be pressed: not while saving, asking, or with a
+    /// dialog over the page.
     pub fn can_save(&self) -> bool {
         !self.saving
             && self.prompt.is_none()
@@ -1099,18 +1111,22 @@ impl TemplateForm {
             && self.escort.is_none()
     }
 
+    /// The prompt open, if any.
     pub fn prompt(&self) -> Option<&Prompt> {
         self.prompt.as_ref()
     }
 
+    /// The number of the prompt open, for an app to tell one from the next.
     pub fn prompt_serial(&self) -> u64 {
         self.serial
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<TemplateEffect> {
         std::mem::take(&mut self.effects)
     }
 
+    /// Answers the prompt open and goes on with what it waited for.
     pub fn answer(&mut self, answer: Answer) {
         let Some(prompt) = self.prompt.take() else {
             return;
@@ -1158,6 +1174,7 @@ impl TemplateForm {
         }
     }
 
+    /// Handles an input on the editor, unless a prompt or a save holds it.
     pub fn input(&mut self, input: TemplateInput) {
         if self.prompt.is_some() || self.saving {
             return;

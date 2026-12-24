@@ -83,6 +83,7 @@ impl ListEditor {
         editor
     }
 
+    /// The names in the list, in its order.
     pub fn items(&self) -> Vec<String> {
         self.items.borrow().clone()
     }
@@ -426,6 +427,8 @@ impl<T: Clone + 'static> RowList<T> {
         list
     }
 
+    /// Adds a row for `spec` at the end of the list, with Remove when the
+    /// list is editable.
     pub fn push(&self, spec: RowSpec<T>) {
         let remove = gtk::Button::builder()
             .icon_name("list-remove-symbolic")

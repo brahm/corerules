@@ -585,6 +585,7 @@ impl RecordForm {
         self.section
     }
 
+    /// The kind of record edited.
     pub fn kind(&self) -> Kind {
         self.kind
     }
@@ -604,6 +605,7 @@ impl RecordForm {
         &self.sources
     }
 
+    /// The form's pages, with their fields.
     pub fn pages(&self) -> &[Page] {
         &self.pages
     }

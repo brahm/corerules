@@ -400,6 +400,7 @@ impl ScreenHelp {
             .map(|&(_, topic)| topic)
     }
 
+    /// Whether no topic was indexed: the help file could not be read.
     pub fn is_empty(&self) -> bool {
         self.texts.is_empty()
     }
@@ -532,6 +533,7 @@ impl ItemHelp {
         }
     }
 
+    /// Whether no item was indexed: the help files could not be read.
     pub fn is_empty(&self) -> bool {
         self.names.is_empty()
     }
@@ -904,6 +906,8 @@ impl Installation {
             .unwrap_or_default()
     }
 
+    /// The lines of the original's About box and Credits window, read from
+    /// the program; empty when the program is not there.
     pub fn original_about(&self) -> OriginalAbout {
         let image = crate::exe::Image::open(self, crate::treasure::Flavor::Expansion).ok();
         let texts = |id| {

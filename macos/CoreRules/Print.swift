@@ -4,6 +4,7 @@
 import AppKit
 import PDFKit
 
+/// Prints a PDF the backend made, through the system's print panel.
 struct PDFDocumentPrinter {
     private let document: PDFDocument
 

@@ -134,6 +134,7 @@ pub struct Finder {
 }
 
 impl Finder {
+    /// A finder under `root`, no folder read yet.
     pub fn new(root: &Path) -> Self {
         Self {
             root: root.to_owned(),

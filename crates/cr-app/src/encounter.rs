@@ -222,6 +222,7 @@ impl Picker {
         }
     }
 
+    /// The picker's title: Add Monster, Add NPC or Add Trap.
     pub fn title(&self) -> &'static str {
         match self.pick {
             Pick::Monster => tr("Add Monster"),
@@ -230,6 +231,7 @@ impl Picker {
         }
     }
 
+    /// The search box's placeholder.
     pub fn placeholder(&self) -> &'static str {
         match self.pick {
             Pick::Monster => tr("Search Monsters"),
@@ -367,6 +369,8 @@ pub struct EncounterForm {
 }
 
 impl EncounterForm {
+    /// A form on `encounter`, saved under `saved` if it was, with the NPCs
+    /// still being created.
     pub fn new(
         rules: Arc<EncounterRules>,
         encounter: Encounter,
@@ -395,10 +399,12 @@ impl EncounterForm {
         }
     }
 
+    /// The encounter rules.
     pub fn rules(&self) -> &Arc<EncounterRules> {
         &self.rules
     }
 
+    /// The treasure rules the items follow.
     pub fn treasure_rules(&self) -> &Arc<TreasureRules> {
         &self.treasure_rules
     }
@@ -539,6 +545,7 @@ impl EncounterForm {
         self.encounter != self.kept
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<EncounterEffect> {
         std::mem::take(&mut self.effects)
     }
@@ -581,6 +588,7 @@ impl EncounterForm {
         self.rules = rules;
     }
 
+    /// Handles an input on the form; `rand` rolls what the input rolls.
     pub fn input(&mut self, input: EncounterInput, rand: &mut Rand) {
         match input {
             EncounterInput::Name(name) => self.encounter.name = name,
@@ -768,6 +776,7 @@ pub struct TableEditor {
 }
 
 impl TableEditor {
+    /// An editor on `table`, or on a new one with its 19 empty slots.
     pub fn new(rules: Arc<EncounterRules>, table: Option<FrequencyTable>) -> Self {
         let saved = table.as_ref().map(|t| t.name.clone());
         let mut table = table.unwrap_or_else(|| FrequencyTable::new(""));
@@ -784,6 +793,7 @@ impl TableEditor {
         }
     }
 
+    /// The encounter rules.
     pub fn rules(&self) -> &Arc<EncounterRules> {
         &self.rules
     }
@@ -831,6 +841,7 @@ impl TableEditor {
         self.table != self.kept
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<TableEffect> {
         std::mem::take(&mut self.effects)
     }
@@ -839,6 +850,7 @@ impl TableEditor {
         self.rules.candidate_names(&self.table.filter, frequency)
     }
 
+    /// Handles an input on the editor; `rand` rolls Fill and Roll.
     pub fn input(&mut self, input: TableEditInput, rand: &mut Rand) {
         let filter = &mut self.table.filter;
         match input {

@@ -69,6 +69,7 @@ pub struct Dice {
 }
 
 impl Dice {
+    /// `count` dice of `sides` sides, times `multiplier`, plus `bonus`.
     pub fn new(count: i32, sides: i32, multiplier: i32, bonus: i32) -> Self {
         Self {
             count,
@@ -793,6 +794,9 @@ fn check_flavor(list: &[Encounter], flavor: Flavor) -> Result<()> {
     Ok(())
 }
 
+/// Writes `bytes` to `relative`, replacing the file in place when it
+/// exists and otherwise creating it as `file` in `UserDbas`; an error when
+/// that folder is missing.
 pub(crate) fn replace_or_create(
     install: &Installation,
     relative: &str,
@@ -876,6 +880,8 @@ pub fn store_encounter(
 }
 
 impl Encounter {
+    /// The encounter a file record holds; an object of the wrong class is
+    /// an error.
     pub fn from_record(r: &format::Encounter) -> Result<Self> {
         let monsters = r
             .monsters
@@ -939,6 +945,7 @@ impl Encounter {
         })
     }
 
+    /// The file record of the encounter.
     pub fn to_record(&self) -> format::Encounter {
         format::Encounter {
             name: self.name.clone(),

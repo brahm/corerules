@@ -40,6 +40,7 @@ impl AddonsSession {
         self.found.summary().1
     }
 
+    /// Whether anything found can be imported, so Import is enabled.
     pub fn can_import(&self) -> bool {
         self.found.can_import()
     }

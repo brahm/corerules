@@ -187,6 +187,7 @@ impl BookSession {
 
 #[uniffi::export]
 impl BookSession {
+    /// The book's title, for the window.
     pub fn title(&self) -> String {
         self.title.clone()
     }
@@ -201,6 +202,8 @@ impl BookSession {
         self.path.display().to_string()
     }
 
+    /// The book's contents outline, one entry per heading in reading
+    /// order, for the sidebar.
     pub fn headings(&self) -> Vec<BookHeading> {
         self.headings
             .iter()
@@ -260,6 +263,7 @@ impl BookSession {
         Some(web::go(heading.paragraph))
     }
 
+    /// The zoom in force, 1 being the book's own size.
     pub fn zoom(&self) -> f64 {
         self.reader().zoom
     }
@@ -280,6 +284,7 @@ impl BookSession {
         Some(web::zoom(zoom))
     }
 
+    /// What Find is looking for; empty when nothing is.
     pub fn query(&self) -> String {
         self.reader().query.clone()
     }
@@ -302,6 +307,7 @@ impl BookSession {
         self.show_match(&mut reader, next)
     }
 
+    /// Whether Find found anything, so Next and Previous are enabled.
     pub fn has_matches(&self) -> bool {
         !self.reader().matches.is_empty()
     }

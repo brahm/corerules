@@ -40,6 +40,8 @@ pub struct PromptInfo {
 }
 
 impl PromptInfo {
+    /// The prompt `p` of a form as the Swift side shows it: its kind, its
+    /// texts and its buttons' labels.
     pub(crate) fn of<T>(p: &Prompt<T>) -> Self {
         let kind = match &p.kind {
             prompt::PromptKind::Message => PromptKind::Message,

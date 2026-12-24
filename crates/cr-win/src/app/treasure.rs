@@ -78,6 +78,9 @@ fn letters(
     )
 }
 
+/// Roll Treasure: the commands (Roll, Reset, Save, Print, PDF, Delete,
+/// Use Treasure), the treasure types with their counts, the coin and
+/// Accumulate Rolls, and the bundle with its Calculate summary.
 pub fn view(roller: &Roller, busy: bool, context: &mut ViewContext<Shell>) -> View {
     let mut commands: Vec<KeyedView> = Vec::new();
     let mut add = |key: &'static str, label: String, symbol: Symbol, enabled: bool, message| {

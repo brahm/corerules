@@ -147,6 +147,7 @@ impl TreasureSession {
         self.roller().saved.clone()
     }
 
+    /// Whether Save is enabled: no save is under way.
     pub fn can_save(&self) -> bool {
         !self.roller().saving
     }
@@ -180,6 +181,7 @@ impl TreasureSession {
         }
     }
 
+    /// Rolls the treasure types chosen.
     pub fn roll(&self) {
         self.input(TreasureInput::Roll);
     }

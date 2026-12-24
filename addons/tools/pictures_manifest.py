@@ -15,6 +15,7 @@ extras, refs_tsv, items_tsv, cd, out = sys.argv[1:6]
 EVERMORE = ('official addons/', 'equipment/cr2-march-goodie/')
 
 def evermore(path):
+    """Whether `path` is one of Evermore's own pictures (the goodie disc), which go to the program's folders."""
     p = path.lower()
     return p.startswith(EVERMORE) or 'goodie' in p
 
@@ -46,6 +47,7 @@ for line in open(items_tsv, encoding='utf-8'):
         winner[key] = (int(order), pkg)
 
 def closeness(a, b):
+    """How many leading folders the paths `a` and `b` share, to match a picture with the nearest add-on."""
     a, b = a.lower().split('/')[:-1], b.lower().split('/')[:-1]
     n = 0
     while n < min(len(a), len(b)) and a[n] == b[n]:

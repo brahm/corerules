@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 /// What a control was changed to, by the control's number.
 typealias FormAct = (UInt32, FormValue) -> Void
 
+/// A form the bridge describes: its groups, each control calling `act`
+/// with its id and value.
 struct FormView: View {
     let groups: [FormGroup]
     let act: FormAct
@@ -24,6 +26,7 @@ struct FormView: View {
     }
 }
 
+/// One group of a form: its title, its rows and its buttons.
 struct FormGroupView: View {
     let group: FormGroup
     let act: FormAct
@@ -65,6 +68,7 @@ struct FormHeading: View {
     }
 }
 
+/// One row of a form, drawn by its kind.
 struct FormRowView: View {
     let row: FormRow
     let act: FormAct
@@ -152,6 +156,7 @@ struct TwoLines: View {
     }
 }
 
+/// A button of a form, with its role and whether it is enabled.
 struct FormButtonView: View {
     let button: FormButton
     let act: FormAct
@@ -173,6 +178,7 @@ struct FormButtonView: View {
     }
 }
 
+/// A row of buttons, right-aligned.
 struct FormButtons: View {
     let buttons: [FormButton]
     let act: FormAct
@@ -184,6 +190,7 @@ struct FormButtons: View {
     }
 }
 
+/// A row that only shows a value, with buttons beside it.
 struct ValueRow: View {
     let title: String
     let subtitle: String
@@ -205,6 +212,7 @@ struct ValueRow: View {
     }
 }
 
+/// A row with a popup of options.
 struct ChoiceRow: View {
     let id: UInt32
     let title: String
@@ -237,6 +245,7 @@ struct ChoiceRow: View {
     }
 }
 
+/// A row of radio buttons, one option chosen.
 struct RadioRow: View {
     let id: UInt32
     let options: [FormOption]
@@ -260,6 +269,7 @@ struct RadioRow: View {
     }
 }
 
+/// A row with a number field and its stepper, within the form's limits.
 struct NumberRow: View {
     let id: UInt32
     let title: String
@@ -311,6 +321,7 @@ struct NumberField: View {
     }
 }
 
+/// A row with a text field, on one line or several.
 struct TextRow: View {
     let id: UInt32
     let title: String
@@ -625,6 +636,7 @@ struct PortraitChooser: View {
         }
     }
 
+    /// Reads the portraits off the main thread, the race's own first.
     private func load() async {
         guard let library = app.library else { return }
         let race = self.race
@@ -637,11 +649,13 @@ struct PortraitChooser: View {
         }
     }
 
+    /// Chooses the portrait `file` (empty for none) and closes.
     private func pick(_ file: String) {
         choose(file)
         dismiss()
     }
 
+    /// Choose File…: a picture of the user's, kept as a portrait.
     private func chooseFile() {
         guard let library = app.library else { return }
         let panel = NSOpenPanel()
@@ -688,6 +702,7 @@ struct PortraitGrid: View {
     }
 }
 
+/// One portrait of the grid: its picture and its name, chosen on click.
 struct PortraitTile: View {
     let choice: PortraitChoice
     let pick: (String) -> Void

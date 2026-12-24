@@ -97,6 +97,8 @@ pub struct NpcForm {
 }
 
 impl NpcForm {
+    /// A form with the original's defaults; `template` for an encounter
+    /// template's NPC, which has no party.
     pub fn new(rules: Arc<NpcRules>, template: bool) -> Self {
         let mut form = Self {
             rules,
@@ -117,6 +119,7 @@ impl NpcForm {
         form
     }
 
+    /// The NPC rules.
     pub fn rules(&self) -> &Arc<NpcRules> {
         &self.rules
     }
@@ -127,10 +130,12 @@ impl NpcForm {
         &self.races
     }
 
+    /// The race chosen, as an index of the races offered.
     pub fn race_index(&self) -> usize {
         self.race
     }
 
+    /// The race chosen, by name.
     pub fn race(&self) -> &str {
         self.races.get(self.race).map_or("", String::as_str)
     }
@@ -140,6 +145,7 @@ impl NpcForm {
         self.combinations.iter().map(|c| c.join("/")).collect()
     }
 
+    /// The class combination chosen, as an index of those offered.
     pub fn class_index(&self) -> usize {
         self.class
     }
@@ -238,6 +244,7 @@ impl NpcForm {
         }
     }
 
+    /// Handles an input on the form; `rand` rolls the abilities.
     pub fn input(&mut self, input: NpcInput, rand: &mut Rand) {
         self.error = None;
         match input {
@@ -422,6 +429,8 @@ pub struct GroupForm {
 }
 
 impl GroupForm {
+    /// A form with the race, kit, alignment and warrior class at "~Random",
+    /// and the other class groups at "None".
     pub fn new(rules: Arc<NpcRules>) -> Self {
         let classes = std::array::from_fn(|g| {
             let mut items = vec![RANDOM.to_owned(), NO_CLASS.to_owned()];
@@ -455,10 +464,12 @@ impl GroupForm {
         form
     }
 
+    /// The races offered, "~Random" first.
     pub fn race_items(&self) -> Vec<String> {
         self.race.shown()
     }
 
+    /// The race chosen, as an index of the races offered.
     pub fn race_index(&self) -> usize {
         self.race.selected
     }
@@ -469,6 +480,7 @@ impl GroupForm {
         self.classes[group].shown()
     }
 
+    /// The choice made in class group `group`.
     pub fn class_index(&self, group: usize) -> usize {
         self.classes[group].selected
     }
@@ -478,22 +490,28 @@ impl GroupForm {
         !self.allowed
     }
 
+    /// The kits offered, "~Random" first.
     pub fn kit_items(&self) -> Vec<String> {
         self.kit.shown()
     }
 
+    /// The kit chosen, as an index of the kits offered.
     pub fn kit_index(&self) -> usize {
         self.kit.selected
     }
 
+    /// The alignments offered, "~Random" first.
     pub fn alignment_items(&self) -> Vec<String> {
         self.alignment.shown()
     }
 
+    /// The alignment chosen, as an index of the alignments offered.
     pub fn alignment_index(&self) -> usize {
         self.alignment.selected
     }
 
+    /// Whether the alignment takes a choice: not when the kit holds it, nor
+    /// when only one is offered.
     pub fn alignment_enabled(&self) -> bool {
         !self.alignment_locked && self.alignment.items.len() > 1
     }
@@ -566,6 +584,7 @@ impl GroupForm {
         }
     }
 
+    /// Handles an input on the form.
     pub fn input(&mut self, input: GroupInput) {
         self.error = None;
         match input {

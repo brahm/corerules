@@ -27,6 +27,8 @@ private func savePdf(_ data: Data, title: String) throws {
     try data.write(to: url, options: .atomic)
 }
 
+/// An encounter in its window: the form, the template chooser while it
+/// is open, and what Save, Delete and Print come to.
 @MainActor
 final class EncounterModel: ObservableObject {
     let session: EncounterSession
@@ -53,6 +55,7 @@ final class EncounterModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         title = session.title()
         form = session.form()
@@ -73,21 +76,25 @@ final class EncounterModel: ObservableObject {
         }
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Generates the encounter from the template chosen.
     func create() {
         session.create()
         refresh()
     }
 
+    /// Saves the encounter under its name.
     func save() {
         session.save()
         refresh()
     }
 
+    /// Print, Save as PDF or Delete on the encounter.
     func perform(_ action: Action) {
         switch action {
         case Action.ENCOUNTER_PRINT:
@@ -105,6 +112,7 @@ final class EncounterModel: ObservableObject {
         }
     }
 
+    /// Deletes the saved encounter and closes the window.
     func delete() {
         do {
             try session.deleteSaved()
@@ -152,6 +160,7 @@ final class EncounterModel: ObservableObject {
     }
 }
 
+/// The window of an encounter, found by its id in the app's model.
 struct EncounterWindow: View {
     @EnvironmentObject var app: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -169,6 +178,7 @@ struct EncounterWindow: View {
     }
 }
 
+/// The encounter's form, with its toolbar and the chooser as a sheet.
 struct EncounterView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var encounter: EncounterModel
@@ -208,6 +218,8 @@ struct EncounterView: View {
     }
 }
 
+/// The encounter's toolbar: Create Encounter while a template is being
+/// chosen; else Save, with Print, Save as PDF and Delete in More.
 struct EncounterTools: ToolbarContent {
     @ObservedObject var encounter: EncounterModel
 
@@ -247,6 +259,7 @@ struct EncounterTools: ToolbarContent {
     }
 }
 
+/// The encounter of the window in front, for the menu's commands.
 struct EncounterFocusKey: FocusedValueKey {
     typealias Value = EncounterModel
 }
@@ -276,6 +289,7 @@ final class TableEditModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         title = session.title()
         form = session.form()
@@ -290,26 +304,31 @@ final class TableEditModel: ObservableObject {
         }
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Saves the table under its name.
     func save() {
         session.save()
         refresh()
     }
 
+    /// Fill: the templates that pass the filter, by frequency.
     func fill() {
         session.fill()
         refresh()
     }
 
+    /// Roll: rolls on the table, 2 to 20, and shows the template it gives.
     func roll() {
         session.roll()
         refresh()
     }
 
+    /// Deletes the saved table and closes the window.
     func delete() {
         do {
             try session.deleteSaved()
@@ -339,6 +358,8 @@ final class TableEditModel: ObservableObject {
     }
 }
 
+/// The window of a 2-20 encounter table, found by its id in the app's
+/// model.
 struct TableEditWindow: View {
     @EnvironmentObject var app: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -356,6 +377,7 @@ struct TableEditWindow: View {
     }
 }
 
+/// The table editor's form, with its toolbar.
 struct TableEditView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var table: TableEditModel
@@ -387,6 +409,8 @@ struct TableEditView: View {
     }
 }
 
+/// The table editor's toolbar: Save, Fill, Roll, and Delete Table in
+/// More once the table is saved.
 struct TableEditTools: ToolbarContent {
     @ObservedObject var table: TableEditModel
 
@@ -424,6 +448,7 @@ struct TableEditTools: ToolbarContent {
     }
 }
 
+/// The table editor of the window in front, for the menu's commands.
 struct TableEditFocusKey: FocusedValueKey {
     typealias Value = TableEditModel
 }

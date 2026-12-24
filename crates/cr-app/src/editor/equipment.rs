@@ -223,6 +223,7 @@ impl Editor {
         }
     }
 
+    /// Handles an input on the Equipment tab.
     pub(super) fn equipment_input(&mut self, input: EditInput) {
         match input {
             EditInput::Coin(coin, n) if coin < COIN_NAMES.len() => {

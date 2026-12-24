@@ -27,6 +27,8 @@ struct Interop2Vtbl {
 }
 
 #[derive(Clone)]
+/// The CoreWebView2 behind a WebView2 control: what the pages are
+/// navigated, scripted and messaged through.
 pub struct Web {
     core: ICoreWebView2,
 }

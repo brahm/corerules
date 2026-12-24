@@ -12,6 +12,7 @@ use super::{
 };
 use crate::{Error, Installation, Result};
 
+/// The spells database: `Database/Spells.dat` and `UserDbas/SpellsU.dat`.
 pub struct Spells;
 
 /// The spell types, the list's radio buttons, by scope.

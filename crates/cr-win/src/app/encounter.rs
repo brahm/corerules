@@ -95,6 +95,7 @@ pub struct Chooser {
 }
 
 impl Chooser {
+    /// The chooser over `rules`' templates, nothing searched or chosen.
     pub fn new(rules: Arc<EncounterRules>) -> Self {
         Self {
             templates: cr_app::encounter::templates(&rules),
@@ -123,6 +124,8 @@ impl Chooser {
     }
 }
 
+/// New Encounter: the templates that match the search, the one chosen,
+/// and Create, disabled while `busy`.
 pub fn chooser_view(chooser: &Chooser, busy: bool, context: &mut ViewContext<Shell>) -> View {
     let rows = chooser.shown();
     let selected = chooser
@@ -1037,6 +1040,8 @@ pub struct GroupDialog {
     pub preview: bool,
 }
 
+/// Group Encounter's dialog: create or print, the full or condensed
+/// format, and preview, for the party's NPCs.
 pub fn group_dialog(group: &GroupDialog, context: &mut ViewContext<Shell>) -> View {
     let content = StackPanel::new().spacing(12.0).children((
         ui::body(tr!(

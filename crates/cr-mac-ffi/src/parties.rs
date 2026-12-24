@@ -64,6 +64,8 @@ pub struct PartiesSession {
 }
 
 impl PartiesSession {
+    /// Manage Parties over the installation: its parties, with none chosen,
+    /// and the characters in no party.
     pub(crate) fn open(install: Arc<Installation>) -> Result<Arc<Self>, CoreError> {
         let lists = PartyLists::read(&install, "", &[])?;
         Ok(Arc::new(Self {

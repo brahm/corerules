@@ -90,6 +90,8 @@ impl AllowedForm {
         Ok(Self::new(race, db.entries(race), classes, dual))
     }
 
+    /// An editor on the race's entries as saved; `dual` when the race may
+    /// dual-class.
     pub fn new(race: &str, entries: Vec<Allowed>, classes: Vec<ClassEntry>, dual: bool) -> Self {
         Self {
             race: race.to_owned(),
@@ -106,10 +108,12 @@ impl AllowedForm {
         }
     }
 
+    /// The dialog's title, with the race.
     pub fn title(&self) -> String {
         tr!("Allowed Classes for {race}", race = self.race.clone())
     }
 
+    /// The dialog's help topic.
     pub fn help(&self) -> u32 {
         topic::CLASSES_ALLOWED
     }
@@ -150,26 +154,32 @@ impl AllowedForm {
         self.adding[usize::from(multi)].as_deref()
     }
 
+    /// Whether the entries differ from those saved.
     pub fn changed(&self) -> bool {
         self.entries != self.kept
     }
 
+    /// Whether Save may be pressed: not while saving or asking.
     pub fn can_save(&self) -> bool {
         !self.saving && self.prompt.is_none()
     }
 
+    /// The prompt open, if any.
     pub fn prompt(&self) -> Option<&Prompt> {
         self.prompt.as_ref()
     }
 
+    /// The number of the prompt open, for an app to tell one from the next.
     pub fn prompt_serial(&self) -> u64 {
         self.serial
     }
 
+    /// The effects since the last call, for the app to carry out.
     pub fn take_effects(&mut self) -> Vec<AllowedEffect> {
         std::mem::take(&mut self.effects)
     }
 
+    /// Answers the prompt open and goes on with what it waited for.
     pub fn answer(&mut self, answer: Answer) {
         let Some(prompt) = self.prompt.take() else {
             return;
@@ -179,6 +189,7 @@ impl AllowedForm {
         }
     }
 
+    /// Handles an input on the dialog, unless a prompt or a save holds it.
     pub fn input(&mut self, input: AllowedInput) {
         if self.prompt.is_some() || self.saving {
             return;

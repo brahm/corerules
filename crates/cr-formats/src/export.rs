@@ -124,6 +124,9 @@ impl ExportFile {
         }
     }
 
+    /// Reads a package, telling the Expansion's `.xpx` (which starts with
+    /// -1 and a version string) from Core Rules 2.0's `.xpt` (which starts
+    /// with the character count).
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let first = r.read_i32()?;
@@ -174,6 +177,8 @@ impl ExportFile {
         Ok(file)
     }
 
+    /// Writes the package in the layout of the program it came from, the
+    /// maps' bytes kept as they were.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         if let Some(version) = &self.version {

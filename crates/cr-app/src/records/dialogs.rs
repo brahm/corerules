@@ -102,6 +102,7 @@ impl Dialog {
         matches!(self, Dialog::Attack(_)).then_some(topic::MONSTER_ATTACK)
     }
 
+    /// Passes an input to the dialog open.
     pub(super) fn input(&mut self, input: DialogInput) {
         match self {
             Dialog::Group(d) => d.input(input),
@@ -225,6 +226,7 @@ pub struct GroupEdit {
 }
 
 impl GroupEdit {
+    /// The dialog on field `field`'s group `at`, or on a new group.
     pub(super) fn new(field: usize, at: Option<usize>, count: i64, names: Vec<String>) -> Self {
         Self {
             field,
@@ -262,6 +264,8 @@ pub struct FreeSpellsEdit {
 }
 
 impl FreeSpellsEdit {
+    /// The dialog on field `field`'s level `at` of `list`, or on a new level:
+    /// the first one free.
     pub(super) fn new(field: usize, at: Option<usize>, list: &[FreeSpellLevel]) -> Self {
         let level = at.and_then(|i| list.get(i).cloned()).unwrap_or_else(|| {
             FreeSpellLevel::new(free_level(list.iter().map(|l| l.level.into())) as i32)
@@ -364,6 +368,8 @@ pub struct NwpsEdit {
 pub const MOST_MODIFICATION: i64 = MODIFICATION_MAX as i64;
 
 impl NwpsEdit {
+    /// The dialog on field `field`'s level `at` of `list`, or on a new level:
+    /// the first one free.
     pub(super) fn new(field: usize, at: Option<usize>, list: &[LevelNwps]) -> Self {
         let level = at
             .and_then(|i| list.get(i).cloned())
@@ -434,6 +440,8 @@ pub struct AbilityEdit {
 }
 
 impl AbilityEdit {
+    /// The dialog on field `field`'s entry `at` of `list`, or on a new one,
+    /// choosing among `choices`.
     pub(super) fn new(
         field: usize,
         at: Option<usize>,
@@ -496,6 +504,7 @@ pub struct AttackEdit {
 pub const MOST_ATTACK_NUMBER: i32 = i32::MAX;
 
 impl AttackEdit {
+    /// The dialog on field `field`'s attack `at`, or on a new attack.
     pub(super) fn new(field: usize, at: Option<usize>, attack: MonsterAttack) -> Self {
         Self {
             field,
@@ -518,10 +527,12 @@ impl AttackEdit {
         index_in(self.attack.area, AREAS.len())
     }
 
+    /// The saving throw, as an index of [`SAVES`].
     pub fn save(&self) -> usize {
         index_in(self.attack.save_against, SAVES.len())
     }
 
+    /// A successful save's result, as an index of [`SAVE_RESULTS`].
     pub fn result(&self) -> usize {
         index_in(self.attack.save_result, SAVE_RESULTS.len())
     }

@@ -97,6 +97,7 @@ impl Border {
         }
     }
 
+    /// The value as the character stores it.
     pub fn stored(self) -> u32 {
         match self {
             Self::None => 0,
@@ -132,6 +133,7 @@ pub struct Section {
     pub content: SectionContent,
 }
 
+/// What a section of the sheet holds.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SectionContent {
     /// A row of columns, each a stack of boxes. Most sections have one
@@ -149,6 +151,7 @@ pub struct SheetBox {
     pub body: Vec<Block>,
 }
 
+/// One block of a box's body.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Block {
     Table(Table),
@@ -178,6 +181,7 @@ pub struct Table {
     pub rows: Vec<Vec<Cell>>,
 }
 
+/// One cell of a table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cell {
     pub text: String,
@@ -188,6 +192,7 @@ pub struct Cell {
 }
 
 impl Cell {
+    /// A data cell, left-aligned, spanning one column.
     pub fn new(text: impl Into<String>) -> Self {
         Self {
             text: text.into(),
@@ -197,6 +202,7 @@ impl Cell {
         }
     }
 
+    /// A column heading.
     pub fn header(text: impl Into<String>) -> Self {
         Self {
             kind: CellKind::Header,
@@ -204,6 +210,7 @@ impl Cell {
         }
     }
 
+    /// A cell in large text.
     pub fn large(text: impl Into<String>) -> Self {
         Self {
             kind: CellKind::Large,
@@ -211,25 +218,30 @@ impl Cell {
         }
     }
 
+    /// The cell aligned as `align`.
     pub fn align(mut self, align: Align) -> Self {
         self.align = align;
         self
     }
 
+    /// The cell spanning `colspan` columns.
     pub fn span(mut self, colspan: u32) -> Self {
         self.colspan = colspan;
         self
     }
 
+    /// The cell centered.
     pub fn center(self) -> Self {
         self.align(Align::Center)
     }
 
+    /// The cell right-aligned.
     pub fn right(self) -> Self {
         self.align(Align::Right)
     }
 }
 
+/// What a cell is, for the export to style it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CellKind {
     Data,
@@ -239,6 +251,7 @@ pub enum CellKind {
     Large,
 }
 
+/// A cell's horizontal alignment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Align {
     Left,
@@ -502,6 +515,7 @@ impl Installation {
 }
 
 impl SheetRules {
+    /// Which program the rules were read from.
     pub fn flavor(&self) -> Flavor {
         self.flavor
     }

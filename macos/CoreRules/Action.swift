@@ -4,6 +4,7 @@
 
 import Foundation
 
+/// An action of the app, named as `cr_app::action` names it.
 struct Action: Hashable {
     /// The name with its group, as the GNOME app has it:
     /// `win.new-character`.

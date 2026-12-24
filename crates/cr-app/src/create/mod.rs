@@ -95,6 +95,7 @@ pub fn money(copper: u32) -> String {
     }
 }
 
+/// "5 slots", translated with its plural.
 pub fn slots(n: u32) -> String {
     trn!("{n} slot", "{n} slots", n)
 }
@@ -423,6 +424,8 @@ pub struct Wizard {
 }
 
 impl Wizard {
+    /// A wizard on its first page, with a draft set up for New Character or
+    /// for Enter Character.
     pub fn new(rules: CreationRules, needs: Needs) -> Self {
         let mut draft = Draft::new(&SETTINGS[0]);
         if needs.entering {
@@ -456,18 +459,22 @@ impl Wizard {
         self
     }
 
+    /// The creation rules the wizard follows.
     pub fn rules(&self) -> &CreationRules {
         &self.rules
     }
 
+    /// Whether this is Enter Character rather than New Character.
     pub fn entering(&self) -> bool {
         self.needs.entering
     }
 
+    /// The window's title: New Character or Enter Character.
     pub fn title(&self) -> &'static str {
         title(self.needs.entering)
     }
 
+    /// The character as drafted so far.
     pub fn draft(&self) -> &Draft {
         &self.draft
     }

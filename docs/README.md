@@ -10,6 +10,8 @@ person.
 | [decisions.md](decisions.md) | Every decision of the project, and the ones each replaced |
 | [formats](formats/README.md) | Every file of the original that the app reads or writes, byte by byte |
 | [architecture.md](architecture.md) | The parts of the system, their boundaries and how data flows, with diagrams |
+| [maintenance.md](maintenance.md) | How to set up a machine, build, test and release on each system, read the code and make the usual changes, by hand |
+| [code-map.md](code-map.md) | Every source file and what it is for, written from the files' headers by `scripts/code-map.py` |
 | [roadmap.md](roadmap.md) | The phases, what each delivers, and how a phase is run and closed |
 | [verification.md](verification.md) | What the work is checked against, where, and how the result is recorded |
 | [engineering.md](engineering.md) | The defaults of design, code, tests, security and review that nobody should have to repeat |

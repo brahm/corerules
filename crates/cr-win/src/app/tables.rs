@@ -123,6 +123,9 @@ fn results_view(result: Option<&RollResult>) -> View {
     )
 }
 
+/// Roll on a Table: the commands (Roll, Roll Again, Copy, the book, the
+/// treasure generator), the book and table boxes, the options and the
+/// results.
 pub fn view(roller: &TableRoller, context: &mut ViewContext<Shell>) -> View {
     let result = roller.result.as_ref();
     let mut commands: Vec<KeyedView> = Vec::new();

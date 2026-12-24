@@ -1,3 +1,6 @@
+//! Tests of the table rolls, on made-up table files and a test program
+//! whose texts are their addresses in angle brackets.
+
 use super::strings as st;
 use super::*;
 

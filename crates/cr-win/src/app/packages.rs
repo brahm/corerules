@@ -96,6 +96,9 @@ fn buttons(
         ))
 }
 
+/// Export… or Add Items: the records and characters by category, each
+/// with its check, and the button that writes or adds them, disabled
+/// while `busy`.
 pub fn export_view(page: &ExportPage, busy: bool, context: &mut ViewContext<Shell>) -> View {
     let chooser = &page.chooser;
     let (title, action) = if page.adding {
@@ -156,6 +159,9 @@ pub fn export_view(page: &ExportPage, busy: bool, context: &mut ViewContext<Shel
     )))
 }
 
+/// Edit Package…: the package's items by category, each with the button
+/// that takes it out, and Add Items when the package has the
+/// installation's layout.
 pub fn editor_view(editor: &PackageEditor, busy: bool, context: &mut ViewContext<Shell>) -> View {
     let add = vec![KeyedView::new(
         "add",

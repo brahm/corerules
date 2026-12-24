@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// New Character or Enter Character over its session: the page in view
+/// as a form, and the prompt it waits on.
 @MainActor
 final class WizardModel: ObservableObject {
     let session: WizardSession
@@ -36,36 +38,43 @@ final class WizardModel: ObservableObject {
         }
     }
 
+    /// A control of the page changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// "Do not show this again" of the prompt, ticked or not.
     func promptOff(_ off: Bool) {
         session.promptOff(off: off)
         refresh()
     }
 
+    /// A choice made in group `group` of the prompt: its option `index`.
     func promptGroup(_ group: UInt32, _ index: UInt32) {
         session.promptGroup(group: group, index: index)
         refresh()
     }
 
+    /// Next: leaves the page, with the original's questions on the way.
     func next() {
         session.next()
         refresh()
     }
 
+    /// Back: the page before.
     func back() {
         session.back()
         refresh()
     }
 
+    /// Answers the prompt's question, Yes or No.
     func answer(_ yes: Bool) {
         session.answer(yes: yes)
         refresh()
     }
 
+    /// Answers a prompt that offers choices with its option `index`.
     func answerChoice(_ index: UInt32) {
         session.answerChoice(index: index)
         refresh()
@@ -83,6 +92,8 @@ final class WizardModel: ObservableObject {
     }
 }
 
+/// The wizard's sheet: the page as a form, Back and Next or Create, and
+/// the prompts as alerts or dialogs.
 struct WizardView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var model: WizardModel
@@ -227,6 +238,8 @@ struct PromptControls: View {
     }
 }
 
+/// A group of a prompt that asks for a class in each: its options as a
+/// picker.
 struct ClassGroupPicker: View {
     let index: UInt32
     let group: PromptGroup

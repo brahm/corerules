@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// The icon of a library section: a system symbol, or the sword drawn
+/// for the weapons.
 struct SectionIconView: View {
     let section: String
 
@@ -24,14 +26,17 @@ struct Sword: Shape {
     private static let data =
         "M4.61,3.33 L3.33,3.33 L9.33,9.33 L10,8.71 M13.31,12.75 L12.75,13.31 C12.49,13.57 12.07,13.57 11.81,13.31 L9.73,11.23 L7.94,13 L7,12.06 L7.95,11.11 L2,5.17 L2,2 L5.17,2 L11.11,7.95 L12.06,7 L13,7.94 L11.22,9.72 L13.3,11.8 C13.57,12.07 13.57,12.49 13.31,12.75 Z"
 
+    /// The icon's path data, scaled from its 16-point grid into `rect`.
     func path(in rect: CGRect) -> Path {
         let scale = min(rect.width, rect.height) / 16
         var path = Path()
         var command = Character("M")
         var numbers: [CGFloat] = []
+        /// The point at numbers `i` and `i + 1`, scaled.
         func point(_ i: Int) -> CGPoint {
             CGPoint(x: rect.minX + numbers[i] * scale, y: rect.minY + numbers[i + 1] * scale)
         }
+        /// Applies the command read so far with its numbers.
         func flush() {
             switch command {
             case "M" where numbers.count >= 2: path.move(to: point(0))
@@ -62,7 +67,9 @@ struct Sword: Shape {
     }
 }
 
+/// The system symbol of each library section.
 enum SectionIcon {
+    /// The SF Symbols name for `section`.
     static func name(_ section: String) -> String {
         switch section {
         case "characters": return "person.2"

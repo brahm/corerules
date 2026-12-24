@@ -125,6 +125,8 @@ fn item_check(choice: &ImportChoice, n: usize, context: &mut ViewContext<Shell>)
         .content(two_lines(&item.name, choice.note(n)))
 }
 
+/// The Import page: the package's items with their checks, the warning
+/// on a package the installation refuses, and Import.
 pub fn view(page: &ImportPage, shell: &Shell, context: &mut ViewContext<Shell>) -> View {
     let choice = &page.choice;
     let refused = choice.refused();

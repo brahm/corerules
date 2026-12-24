@@ -92,6 +92,8 @@ pub(crate) fn check_group(
 }
 
 impl KitMagicEditor {
+    /// The editor for `character` under `rules`, with `kit` giving the kit
+    /// as the Details page has it now.
     pub fn new(
         rules: Rc<KitMagicRules>,
         character: &Character,
@@ -133,6 +135,7 @@ impl KitMagicEditor {
         self.new.borrow().clone()
     }
 
+    /// The kit as the Details page has it now.
     pub fn kit(&self) -> String {
         (self.kit)()
     }

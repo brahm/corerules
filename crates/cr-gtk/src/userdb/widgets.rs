@@ -89,6 +89,10 @@ fn name_row(name: &str) -> gtk::ListBoxRow {
     row
 }
 
+/// The originals' Available and Selected lists: `available` on the left,
+/// moved right and back with the arrows, each selected name with a
+/// number when `number` says so; `on_change` gets the selection after
+/// every change.
 pub fn two_list(
     available: Rc<Vec<String>>,
     number: Option<Number>,

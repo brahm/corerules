@@ -124,6 +124,7 @@ pub struct SkillsForm {
 }
 
 impl SkillsForm {
+    /// A form on the character's skills as stored.
     pub fn new(rules: Arc<SkillRules>, character: Character) -> Self {
         let skills = rules.skills_of(&character);
         let talents = if rules.psionic_level(&character).is_some() {
@@ -161,10 +162,12 @@ impl SkillsForm {
         self.rules.rogue_level(&self.character)
     }
 
+    /// The skill rules.
     pub fn rules(&self) -> &Arc<SkillRules> {
         &self.rules
     }
 
+    /// The character the form was opened on.
     pub fn character(&self) -> &Character {
         &self.character
     }

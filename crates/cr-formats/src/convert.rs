@@ -30,6 +30,7 @@ pub struct ConversionMaps {
 }
 
 impl ConversionMaps {
+    /// Reads `Convert.dat` to its end.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let maps = Field::read(&mut r)?;
@@ -37,6 +38,7 @@ impl ConversionMaps {
         Ok(Self { maps })
     }
 
+    /// Writes the maps in the order they were read, byte for byte.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         self.maps.write(&mut w)?;

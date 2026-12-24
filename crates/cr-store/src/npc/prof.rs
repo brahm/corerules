@@ -351,6 +351,7 @@ impl Gen<'_> {
         cost
     }
 
+    /// The bonus languages Knowledge gives (0x422376).
     pub(super) fn int_languages(&self) -> i32 {
         INT_LANGS[self.knowledge().clamp(0, 25) as usize]
     }

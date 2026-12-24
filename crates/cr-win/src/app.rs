@@ -119,6 +119,10 @@ const HELP: &str = "Help";
 const PANE: f64 = 240.0;
 const PANE_CLOSED: f64 = 48.0;
 
+/// The window's state: the installation open, the catalog, the page in
+/// view and the pages under it, the search and filters, and the dialogs
+/// and jobs over them. One component holds it all, and every message
+/// changes it here.
 pub struct Shell {
     install: Option<Arc<Installation>>,
     /// Whether the installation takes changes: an Expansion installation
@@ -414,6 +418,8 @@ impl Printable {
 }
 
 #[derive(Clone)]
+/// Everything that can happen in the window: what the user did on a
+/// page and what a job finished, each handled by the shell's `update`.
 pub enum Message {
     /// The catalog was read; the entry with this key stays on the
     /// details.

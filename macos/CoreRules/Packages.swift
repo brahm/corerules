@@ -20,6 +20,8 @@ func askPackagePath(extension ext: String, name: String) -> String? {
     return url.path
 }
 
+/// Export…, or a package editor's Add Items: the installation's
+/// exportable items by category, each checked or not.
 @MainActor
 final class ExportModel: ObservableObject, Identifiable {
     let session: ExportSession
@@ -35,12 +37,14 @@ final class ExportModel: ObservableObject, Identifiable {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         categories = session.categories()
         all = session.all()
         any = session.any()
     }
 
+    /// Checks or unchecks `item`.
     func set(_ item: ImportItem, _ on: Bool) {
         session.set(index: item.index, on: on)
         refresh()
@@ -56,6 +60,8 @@ final class ExportModel: ObservableObject, Identifiable {
     }
 }
 
+/// The Export… or Add Items sheet: the items with their checks, Check
+/// All, and the button that exports or adds.
 struct ExportView: View {
     @ObservedObject var model: ExportModel
     let close: () -> Void
@@ -111,10 +117,13 @@ struct ExportView: View {
         }
     }
 
+    /// The check of `item`, bound to the model.
     private func checked(_ item: ImportItem) -> Binding<Bool> {
         Binding<Bool>(get: { item.checked }, set: { (on: Bool) in model.set(item, on) })
     }
 
+    /// Adds the checked items to the package editor, or exports them to the
+    /// file chosen in the Save panel.
     private func act() {
         if let package = model.adding {
             package.add(model.session)
@@ -131,6 +140,8 @@ struct ExportView: View {
     }
 }
 
+/// New Package… or Edit Package… over its session: the package's items
+/// by category, and whether they changed.
 @MainActor
 final class PackageModel: ObservableObject {
     let session: PackageSession
@@ -148,12 +159,14 @@ final class PackageModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         title = session.title()
         categories = session.categories()
         changed = session.changed()
     }
 
+    /// Takes `item` out of the package.
     func remove(_ item: PackageItem) {
         session.remove(id: item.id)
         refresh()
@@ -199,6 +212,8 @@ final class PackageModel: ObservableObject {
     }
 }
 
+/// The package editor's sheet: the items by category, each with Remove,
+/// Add Items, and Save and Cancel.
 struct PackageView: View {
     @ObservedObject var model: PackageModel
     let close: () -> Void
@@ -270,6 +285,7 @@ struct PackageView: View {
         }
     }
 
+    /// Closes, asking first when a saved package has changes to lose.
     private func cancel() {
         if model.changed && model.session.hasPath() {
             discarding = true
@@ -300,6 +316,7 @@ struct PackageView: View {
     }
 }
 
+/// One item of the package, with the button that takes it out.
 struct PackageItemRow: View {
     let item: PackageItem
     let remove: () -> Void

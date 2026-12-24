@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// Manage Parties over its session: the form, the party chosen and
+/// whether it has members.
 @MainActor
 final class PartiesModel: ObservableObject {
     let session: PartiesSession
@@ -22,6 +24,7 @@ final class PartiesModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         form = session.form()
         party = session.party()
@@ -34,11 +37,13 @@ final class PartiesModel: ObservableObject {
         }
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Delete Members: deletes the party's characters and reports.
     func delete() {
         deleted(Result { try session.deleteMembers() })
     }
@@ -61,6 +66,9 @@ final class PartiesModel: ObservableObject {
     }
 }
 
+/// The Manage Parties sheet: the form (the parties, the members and the
+/// characters in none), Delete Members… and Done, with the questions
+/// they ask.
 struct PartiesView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var model: PartiesModel

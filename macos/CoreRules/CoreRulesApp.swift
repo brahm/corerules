@@ -4,6 +4,8 @@
 import AppKit
 import SwiftUI
 
+/// The app: the main window, the windows of the sheets, books and
+/// generators, Settings, and the menu bar's commands.
 @main
 struct CoreRulesApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
@@ -84,6 +86,7 @@ struct CoreRulesApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var model: AppModel?
 
+    /// Opens each package the Finder hands over in Import….
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { @MainActor in
             for url in urls {
@@ -92,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// The app quits with its last window, as a document-less app does.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }
@@ -141,6 +145,8 @@ struct MenuCommands: Commands {
         }
     }
 
+    /// A menu item that performs `action`, on the sheet in front when the
+    /// action is a sheet's.
     private func item(_ title: String, _ action: Action) -> some View {
         Button(title) { model.perform(action, sheet: sheet) }
             .disabled(!model.enabled(action, sheet: sheet))
@@ -168,6 +174,7 @@ struct ToolsCommands: Commands {
         }
     }
 
+    /// A menu item that performs `action` in the main window.
     private func item(_ title: String, _ action: Action) -> some View {
         Button(title) { model.perform(action) }
             .disabled(!model.enabled(action))

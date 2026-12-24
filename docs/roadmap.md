@@ -9,6 +9,8 @@ first day to 1.2.0 is in [roadmap-history.md](roadmap-history.md).
 1.2.0, published on 2026-10-30, is the latest release, on Linux,
 Windows 11 and macOS. Development has been paused since 2026-12-09 (D-053).
 Phases P1 to P5 are done. P6 waits until Wagner Brahm plans it again.
+P7, the maintenance documentation and the code comments Wagner Brahm
+asked for on 2026-12-23, is in progress (D-057).
 
 ## Phases
 
@@ -28,10 +30,11 @@ the time they took. The sections below tell each one in full.
 | **P4** macOS | The SwiftUI app for Apple Silicon, released as 1.1.0 ([step 3](roadmap-history.md#step-3-macos-done)) | 2 | 2 |
 | **P5** Import Add-ons | The first release of step 4: Import Add-ons and the Community Add-ons Collection as a `.zip`, in 1.2.0 ([step 4](#step-4-new-features-and-independence-from-the-original)) | 2 | 1 |
 | **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits | 4 | 0 |
+| **P7** Maintenance documentation | A guide for a person maintaining the project by hand, a map of every source file, and every file and public item commented by the standard of CONTRIBUTING.md, each kept so by a check ([P7](#p7-maintenance-documentation)) | 2 | 3 |
 
-**Estimate: 24 working days**, the time P1 to P5 took. P6 is paused and
-has no estimate (decision D-053): its 0 keeps it out of the forecast
-until Wagner Brahm plans it.
+**Estimate: 27 working days**, the 24 that P1 to P5 took and 3 for P7.
+P6 is paused and has no estimate (decision D-053): its 0 keeps it out of
+the forecast until Wagner Brahm plans it.
 
 ## How a phase runs
 
@@ -76,6 +79,25 @@ P5 delivered the first release of the step, 1.2.0 on 2026-10-30. Import
 Add-ons imports a folder of add-ons in one go, and the Community Add-ons
 Collection ships as a `.zip` for it (D-045). The rest of the step is P6,
 paused.
+
+## P7: maintenance documentation
+
+Asked for on 2026-12-23, while development stays paused (D-057): the
+project documented so that a person can maintain it by hand, without an
+agent. Two rows:
+
+- PL-015: a [maintenance guide](maintenance.md) (how to build, test and
+  release on each system, where each kind of thing lives, how the usual
+  changes are made) and a [map of every source file](code-map.md),
+  written by `scripts/code-map.py` from the files' own headers and checked
+  against them.
+- PL-016: every source file with its header and every public item with
+  its doc comment, by the standard of
+  [CONTRIBUTING.md](../CONTRIBUTING.md#comments), and a test that fails
+  when a new one lacks them.
+
+The review of the code for bugs, performance and security runs beside it,
+in its own thread of work, as the audits B-001 and B-002 of P6.
 
 ## Decisions pending
 

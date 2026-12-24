@@ -28,6 +28,7 @@ with their reasons, and the F, B, K and X catalogues go on there.
 
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
+| D-057 | 2026-12-23 | Maintenance work goes on while development stays paused (D-053): the maintenance documentation and the code comments Wagner Brahm asked for on 2026-12-23 are phase P7, in progress, with the rows PL-015 and PL-016. P6 and its features stay paused. | Current (assumed, not contested) |
 | D-055 | 2026-12-12 | The kit's workflows keep their names (checks.yml, review.yml, project.yml) beside ci.yml, pages.yml, release.yml and addons.yml. The Linux checks (format, lint and tests of the whole workspace) run from scripts/project-checks.sh, in the job test of project.yml; ci.yml keeps the Windows and macOS jobs. The required check test of main stays the same. Confirmed by Wagner Brahm. | Current |
 | D-054 | 2026-12-12 | The project follows Project Kit 2.0 on the frontier profile, the profile docs/profiles.tsv gives Claude Opus: the rules of AGENTS.md alone, without the steps of docs/guided.md at every task. A weaker model, or a project that skips steps, goes back to guided in docs/kit.toml. | Current (assumed, not contested) |
 | D-053 | 2026-12-09 | Development is paused. Phase P5 closes with what 1.2.0 shipped (Import Add-ons and the add-ons `.zip`); the rest of step 4 (PL-009 to PL-012) and the audits B-001 and B-002 move to P6, which has no plan and no estimate until Wagner Brahm resumes development and plans it again. | Current |

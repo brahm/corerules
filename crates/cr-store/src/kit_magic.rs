@@ -109,6 +109,8 @@ impl Installation {
         Ok(kits)
     }
 
+    /// Reads from the kit parts what each kit does to a caster's schools and
+    /// spheres.
     pub fn kit_magic_rules(&self) -> Result<KitMagicRules> {
         let kits = self
             .kit_parts()?
@@ -163,6 +165,9 @@ impl KitMagicRules {
             .collect()
     }
 
+    /// The character's kit magic as stored: the schools eliminated, the
+    /// free sphere, and whether the barred-schools and spell-use warnings
+    /// were ignored.
     pub fn magic_of(&self, character: &Character) -> CharacterKitMagic {
         let d = &character.data;
         CharacterKitMagic {
