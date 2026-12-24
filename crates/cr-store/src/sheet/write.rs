@@ -173,6 +173,14 @@ pub fn escape_html(text: &str) -> String {
         .replace('&', "and")
 }
 
+/// A table cell's text as the export writes it. The originals write it as
+/// it is ("Detect Snares & Pits"), and so does this but for `<` and `>`:
+/// a name from someone else's package would put a tag, and so a script,
+/// in the page (D-059).
+fn cell_html(text: &str) -> String {
+    text.replace('<', "&lt;").replace('>', "&gt;")
+}
+
 struct Html {
     out: String,
     /// Nesting depth (writer +0x20), which sets the indentation.
@@ -292,7 +300,9 @@ impl Html {
             }
             Block::Image { windows, .. } => {
                 self.out.push_str("<p><img src=\"file://");
-                self.out.push_str(windows);
+                // A quote, which no Windows path has, would end the
+                // attribute (D-059).
+                self.out.push_str(&windows.replace('"', "&quot;"));
                 self.out.push_str("\" border=\"2\"></p>\n");
             }
         }
@@ -336,9 +346,7 @@ impl Html {
                     }
                     self.out.push('>');
                 }
-                // Cells are written as they are (the export has "Detect
-                // Snares & Pits" in a table).
-                let text = &cell.text;
+                let text = &cell_html(&cell.text);
                 if cell.kind == CellKind::Large {
                     let size = if self.expansion() {
                         "<FONT SIZE=\"+2\">"
@@ -377,5 +385,70 @@ impl Html {
         self.indent(self.depth + 1);
         self.out.push_str("</UL>\n");
         self.depth -= 1;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Cell, SheetBox};
+    use super::*;
+
+    fn html(flavor: Flavor, body: Vec<Block>) -> String {
+        let sheet = Sheet {
+            title: "Borin".into(),
+            flavor,
+            sections: vec![Section {
+                id: 0,
+                content: SectionContent::Columns(vec![vec![SheetBox {
+                    title: "Combat".into(),
+                    body,
+                }]]),
+            }],
+            border: None,
+        };
+        sheet.to_html("")
+    }
+
+    // S-024, PL-019.
+    #[test]
+    fn a_name_in_a_cell_or_a_portrait_path_makes_no_tag() {
+        for flavor in [Flavor::Expansion, Flavor::Core20] {
+            let text = html(
+                flavor,
+                vec![
+                    Block::Table(Table {
+                        columns: 1,
+                        rows: vec![
+                            vec![Cell::new("Name: <script>a()</script>")],
+                            vec![Cell::header("<img src=x>")],
+                            vec![Cell::large("<b>")],
+                        ],
+                    }),
+                    Block::Image {
+                        windows: "C:\\a\" onerror=\"b()\\c.bmp".into(),
+                        file: None,
+                    },
+                ],
+            );
+            assert!(text.contains("Name: &lt;script&gt;a()&lt;/script&gt;</TD>"));
+            assert!(text.contains("&lt;img src=x&gt;</TH>"));
+            assert!(text.contains("&lt;b&gt;</FONT>"));
+            assert!(text.contains(
+                "<img src=\"file://C:\\a&quot; onerror=&quot;b()\\c.bmp\" border=\"2\">"
+            ));
+        }
+    }
+
+    #[test]
+    fn the_rest_of_a_cell_is_written_as_the_originals_write_it() {
+        let cell = "Detect Snares & Pits \"x\" 'y' 18/00";
+        let text = html(
+            Flavor::Expansion,
+            vec![Block::Table(Table {
+                columns: 1,
+                rows: vec![vec![Cell::new(cell)]],
+            })],
+        );
+        assert!(text.contains(&format!(">{cell}</TD>")));
     }
 }

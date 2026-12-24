@@ -182,7 +182,7 @@ impl Item {
     }
 
     /// A flagged line (errors, weapon abilities, the gems group).
-    fn line(name: impl Into<String>) -> Self {
+    pub(crate) fn line(name: impl Into<String>) -> Self {
         Self {
             flag: true,
             ..Self::new(name, 1)

@@ -387,7 +387,7 @@ msgstr "{rolls} · la Constitution l’ajuste sur la feuille"
 #: crates/cr-mac-ffi/src/form.rs:516
 #: crates/cr-mac-ffi/src/prompt.rs:66
 #: crates/cr-mac-ffi/src/wizard.rs:783
-#: crates/cr-store/src/encounter/text.rs:477
+#: crates/cr-store/src/encounter/text.rs:554
 #: crates/cr-store/src/userdb/monsters.rs:730
 #: crates/cr-store/src/userdb/parts/kit.rs:347
 #: crates/cr-win/src/app/allowed.rs:61
@@ -2313,8 +2313,8 @@ msgstr "Modèles de rencontre"
 #: crates/cr-mac-ffi/src/templates.rs:188
 #: crates/cr-store/src/catalog.rs:280
 #: crates/cr-store/src/catalog.rs:738
-#: crates/cr-store/src/encounter/text.rs:400
-#: crates/cr-store/src/encounter/text.rs:524
+#: crates/cr-store/src/encounter/text.rs:477
+#: crates/cr-store/src/encounter/text.rs:601
 #: crates/cr-win/src/app/encounter.rs:695
 #: crates/cr-win/src/app/templates.rs:411
 msgid "Traps"
@@ -9079,93 +9079,97 @@ msgstr "Les événements du passé du programme sont introuvables"
 msgid "{file} is not a character file name"
 msgstr "{file} n’est pas un nom de fichier de personnage"
 
-#: crates/cr-store/src/encounter/generate.rs:70
+#: crates/cr-store/src/encounter/generate.rs:72
 msgid "no encounter template named {name}"
 msgstr "aucun modèle de rencontre nommé {name}"
 
-#: crates/cr-store/src/encounter/generate.rs:163
+#: crates/cr-store/src/encounter/generate.rs:130
+msgid "The template {name} asks for too many creatures or dice: part of the encounter was not rolled."
+msgstr "Le modèle {name} demande trop de créatures ou de dés : une partie de la rencontre n’a pas été générée."
+
+#: crates/cr-store/src/encounter/generate.rs:220
 msgid "Unable to find the Monster in the Database: {name}"
 msgstr "Impossible de trouver le monstre dans la base de données : {name}"
 
-#: crates/cr-store/src/encounter/generate.rs:495
+#: crates/cr-store/src/encounter/generate.rs:560
 msgid "The NPC generator is not available: {error}"
 msgstr "Le générateur de PNJ n’est pas disponible : {error}"
 
-#: crates/cr-store/src/encounter/text.rs:427
+#: crates/cr-store/src/encounter/text.rs:504
 msgid "Type: {type}"
 msgstr "Type : {type}"
 
-#: crates/cr-store/src/encounter/text.rs:481
+#: crates/cr-store/src/encounter/text.rs:558
 msgid "Lair Treasure: {treasure}"
 msgstr "Trésor du repaire : {treasure}"
 
-#: crates/cr-store/src/encounter/text.rs:494
+#: crates/cr-store/src/encounter/text.rs:571
 msgid "{dice} {item} worth {coins} {coin}"
 msgstr "{dice} {item} valant {coins} {coin}"
 
-#: crates/cr-store/src/encounter/text.rs:503
+#: crates/cr-store/src/encounter/text.rs:580
 msgid "With these items,"
 msgstr "Avec ces objets,"
 
-#: crates/cr-store/src/encounter/text.rs:509
+#: crates/cr-store/src/encounter/text.rs:586
 msgid "For each of these items"
 msgstr "Pour chacun de ces objets"
 
-#: crates/cr-store/src/encounter/text.rs:516
+#: crates/cr-store/src/encounter/text.rs:593
 msgid "The presence of these items causes the {monsters} appearing to double."
 msgstr "La présence de ces objets double le nombre de {monsters} qui apparaissent."
 
-#: crates/cr-store/src/encounter/text.rs:536
+#: crates/cr-store/src/encounter/text.rs:613
 msgid "For every {per} {reference} beyond {beyond}"
 msgstr "Pour chaque groupe de {per} {reference} au-delà de {beyond}"
 
-#: crates/cr-store/src/encounter/text.rs:543
+#: crates/cr-store/src/encounter/text.rs:620
 msgid "For every {per} {reference} present"
 msgstr "Pour chaque groupe de {per} {reference} présents"
 
-#: crates/cr-store/src/encounter/text.rs:546
+#: crates/cr-store/src/encounter/text.rs:623
 msgid "If there are at least {beyond} {reference} then"
 msgstr "S’il y a au moins {beyond} {reference}, alors"
 
-#: crates/cr-store/src/encounter/text.rs:559
+#: crates/cr-store/src/encounter/text.rs:636
 #: crates/cr-store/src/userdb/parts/pages.rs:726
 msgid "Platinum Pieces"
 msgstr "Pièces de platine"
 
-#: crates/cr-store/src/encounter/text.rs:560
+#: crates/cr-store/src/encounter/text.rs:637
 #: crates/cr-store/src/userdb/parts/pages.rs:727
 msgid "Gold Pieces"
 msgstr "Pièces d’or"
 
-#: crates/cr-store/src/encounter/text.rs:561
+#: crates/cr-store/src/encounter/text.rs:638
 #: crates/cr-store/src/userdb/parts/pages.rs:729
 msgid "Copper Pieces"
 msgstr "Pièces de cuivre"
 
-#: crates/cr-store/src/encounter/text.rs:562
+#: crates/cr-store/src/encounter/text.rs:639
 #: crates/cr-store/src/userdb/parts/pages.rs:728
 msgid "Silver Pieces"
 msgstr "Pièces d’argent"
 
-#: crates/cr-store/src/encounter/text.rs:568
+#: crates/cr-store/src/encounter/text.rs:645
 msgid "There is a {percent}% chance that"
 msgstr "Il y a {percent} % de chances que"
 
-#: crates/cr-store/src/encounter/text.rs:578
+#: crates/cr-store/src/encounter/text.rs:655
 msgid "{dice} {name} appears."
 msgid_plural "{dice} {name} appear."
 msgstr[0] "{dice} {name} apparaisse."
 msgstr[1] "{dice} {name} apparaissent."
 
-#: crates/cr-store/src/encounter/text.rs:602
+#: crates/cr-store/src/encounter/text.rs:679
 msgid "{dice} selected from the following:"
 msgstr "{dice} choisis parmi les suivants :"
 
-#: crates/cr-store/src/encounter/text.rs:613
+#: crates/cr-store/src/encounter/text.rs:690
 msgid "and {dice} {name} appear."
 msgstr "et {dice} {name} apparaissent."
 
-#: crates/cr-store/src/encounter/text.rs:615
+#: crates/cr-store/src/encounter/text.rs:692
 msgid "or {dice} {name} appears."
 msgid_plural "or {dice} {name} appear."
 msgstr[0] "ou {dice} {name} apparaisse."
@@ -9180,7 +9184,7 @@ msgstr "{encounter} : le PNJ {name} est un personnage {version}, que Core Rules 
 msgid "the installation has no UserDbas folder"
 msgstr "l’installation n’a pas de dossier UserDbas"
 
-#: crates/cr-store/src/encounter.rs:1067
+#: crates/cr-store/src/encounter.rs:1068
 msgid "{name} is a {version} character; Core Rules 2.0 reads only {core20}"
 msgstr "{name} est un personnage {version} ; Core Rules 2.0 ne lit que {core20}"
 

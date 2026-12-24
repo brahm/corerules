@@ -15,7 +15,8 @@ use cr_formats::character::{Character, EXPANSION_VERSION};
 use cr_formats::classes::Class;
 use cr_formats::database::ObjectList;
 use cr_formats::encounter::{
-    EncounterTemplate, TemplateItemProperties, TemplateMonsterProperties, TemplateNumAppear,
+    EncounterTemplate, TemplateItemProperties, TemplateMonsterProperties, TemplateNpcProperties,
+    TemplateNumAppear,
 };
 use cr_formats::monster::Monster;
 use cr_formats::race::Race;
@@ -23,10 +24,11 @@ use cr_formats::{ArchiveReader, Field, Object};
 use cr_store::Installation;
 use cr_store::encounter::{
     CATEGORY_ROLLS, Dice, Encounter, EncounterRules, Flavor, FrequencyTable, FrequencyTables,
-    LairMode, NameError, NpcPackage, PICK_ROLLS, Package, Prices, Rand, TableFilter, check_name,
-    dice_text, encounters_to_bytes, experience_for_hit_dice, hit_point_text, parse_encounters,
-    roll_2_to_20, roll_and_pick, store_encounter,
+    LairMode, MOST_ROLLS, MonsterPackage, NameError, NpcPackage, PICK_ROLLS, Package, Prices, Rand,
+    TableFilter, check_name, dice_text, encounters_to_bytes, experience_for_hit_dice,
+    hit_point_text, parse_encounters, roll_2_to_20, roll_and_pick, store_encounter,
 };
+use cr_store::treasure::Bundle;
 
 // ---- synthetic installation ----
 
@@ -380,6 +382,234 @@ fn dependents_count_the_first_pass_only() {
     let (_t, rules) = rules("dep", vec![template("Camp", lines)], true);
     let g = rules.generate("Camp", &mut Rand::seeded(9)).unwrap();
     assert_eq!(names(&g.encounter), [("Goblin", 13), ("Goblin, Leader", 2)]);
+}
+
+/// Whether the generation said that it stopped short.
+fn cut_short(messages: &[String]) -> bool {
+    messages.iter().any(|m| m.contains("was not rolled"))
+}
+
+// S-018, PL-019. Without a limit each of the next tests would run for
+// minutes, or until the memory runs out.
+
+#[test]
+fn a_template_that_asks_for_too_many_dice_stops_and_says_so() {
+    // 2,147,483,647 dice; the monsters they make get no hit points, since
+    // nothing is left to roll them with.
+    let lines = vec![line("Goblin", [i32::MAX, 1, 1, 0])];
+    let (_t, rules) = rules("many-dice", vec![template("Many", lines)], true);
+    let mut r = Rand::seeded(1);
+    let g = rules.generate("Many", &mut r).unwrap();
+    assert!(cut_short(&g.messages), "{:?}", g.messages);
+    assert_eq!(r.calls(), u64::from(MOST_ROLLS));
+    let p = &g.encounter.monsters[0];
+    assert_eq!(p.count, MOST_ROLLS as i32);
+    assert_eq!(p.unassigned(), p.count);
+}
+
+#[test]
+fn a_dependent_line_and_a_list_stop_at_the_same_limit() {
+    // 2,147,483,647 goblins with fixed hit points, over a list of two, then
+    // one leader for every goblin.
+    let mut many = line("Half HD", [0, 0, 0, i32::MAX]);
+    many.monsters = vec![
+        Object::Monster(Box::new(monster("Half HD", "Goblinoid", (0, 4, 8), (1, 1)))),
+        Object::Monster(Box::new(monster("Goblin", "Goblinoid", (1, 0, 6), (4, 6)))),
+    ];
+    let mut leaders = line("Goblin, Leader", [0, 0, 0, 0]);
+    leaders.flags[0] = 1;
+    leaders.per = 1;
+    leaders.reference_name = "Half HD".into();
+    let templates = vec![template("List", vec![many, leaders])];
+    let (_t, rules) = rules("many-list", templates, true);
+    let g = rules.generate("List", &mut Rand::seeded(1)).unwrap();
+    assert!(cut_short(&g.messages), "{:?}", g.messages);
+    // None of the monsters asked for is lost.
+    let total: i64 = g
+        .encounter
+        .monsters
+        .iter()
+        .map(|p| i64::from(p.count))
+        .sum();
+    assert_eq!(total, i64::from(i32::MAX));
+}
+
+#[test]
+fn the_hit_points_of_a_package_stop_at_the_limit() {
+    // Each monster would throw more dice than the limit.
+    let huge = monster("Colossus", "Giant", (i32::MAX, 0, 8), (3, 3));
+    let (_t, install) = install("huge", vec![huge], vec![], true);
+    let rules = install.encounter_rules().unwrap();
+    let mut r = Rand::seeded(1);
+    let p = rules.new_monster_package("Colossus", None, &mut r).unwrap();
+    assert_eq!((p.count, p.unassigned(), r.calls()), (3, 3, 0));
+}
+
+#[test]
+fn items_stop_at_the_limit() {
+    let mut item: TemplateItemProperties = blank();
+    item.percent = 100;
+    item.part.head.name = "Cart".into();
+    item.dice = [0, 0, 1, i32::MAX, 1, 1, 1, 1, 0];
+    let mut t = template("Carts", vec![]);
+    t.items = vec![Object::TemplateItemProperties(Box::new(item))];
+    let (_t, rules) = rules("many-items", vec![t], true);
+    let g = rules.generate("Carts", &mut Rand::seeded(1)).unwrap();
+    assert!(cut_short(&g.messages), "{:?}", g.messages);
+}
+
+/// What a template of one NPC line gives: the number of each NPC, whether
+/// it was cut short, and the draws. The generator has no databases here,
+/// so the NPCs come back pending. `dice` are the line's two boxes; `list`
+/// is how many NPCs its random list has.
+fn npcs(name: &str, dice: [i32; 8], list: usize) -> (Vec<i32>, bool, u64) {
+    let mut p: TemplateNpcProperties = blank();
+    p.percent = 100;
+    p.flags[1] = 1;
+    p.dice = dice;
+    p.npcs = (0..list)
+        .map(|_| Object::EncounterNpc(Box::new(blank())))
+        .collect();
+    let mut t = template("Army", vec![]);
+    t.npcs = vec![Object::TemplateNpcProperties(Box::new(p))];
+    let (_t, rules) = rules(name, vec![t], true);
+    let mut r = Rand::seeded(1);
+    let g = rules.generate("Army", &mut r).unwrap();
+    let mut counts: Vec<i32> = g.pending_npcs.iter().map(|p| p.count).collect();
+    counts.sort_unstable();
+    (counts, cut_short(&g.messages), r.calls())
+}
+
+#[test]
+fn the_npcs_of_an_encounter_stop_at_the_limit() {
+    let fixed = |first, second| {
+        let dice = [0, 0, 1, first, 0, 0, 1, second];
+        let (counts, cut, _) = npcs(&format!("npcs-{first}"), dice, 0);
+        (counts, cut)
+    };
+    assert_eq!(fixed(60_000, 39_000), (vec![39_000, 60_000], false));
+    assert_eq!(fixed(70_000, 39_000), (vec![29_799, 70_000], true));
+    // A line makes one NPC even when none is left.
+    assert_eq!(fixed(i32::MAX, i32::MAX), (vec![1, 99_899], true));
+}
+
+#[test]
+fn the_dice_of_an_npc_line_stop_at_the_limit() {
+    for (name, dice) in [
+        ("npc-dice", [i32::MAX, 1, 1, 0, 0, 0, 1, 1]),
+        ("npc-second-dice", [0, 0, 1, 1, i32::MAX, 1, 1, 0]),
+    ] {
+        let (_, cut, draws) = npcs(name, dice, 0);
+        assert!(cut, "{name}");
+        // Two more for the packages, which cost nothing.
+        assert!(draws <= u64::from(MOST_ROLLS) + 10, "{name}: {draws}");
+    }
+}
+
+#[test]
+fn each_character_of_a_list_counts() {
+    // Every NPC of the list is a character to generate.
+    let (counts, cut, _) = npcs("npc-list", [0, 0, 1, 50_000, 0, 0, 1, 1], 5_000);
+    assert!(cut);
+    assert!((400..=500).contains(&counts.len()), "{}", counts.len());
+}
+
+#[test]
+fn copies_of_a_long_record_count() {
+    let mut long = monster("Long", "Giant", (1, 0, 8), (1, 1));
+    long.monster_type = "z".repeat(1_000_000);
+    let lines = vec![line("Long", [0, 0, 0, 1]); 500];
+    let (_t, install) = install("long", vec![long], vec![template("Long", lines)], true);
+    let rules = install.encounter_rules().unwrap();
+    let g = rules.generate("Long", &mut Rand::seeded(1)).unwrap();
+    assert!(cut_short(&g.messages));
+    assert!((90..=100).contains(&g.encounter.monsters.len()));
+}
+
+#[test]
+fn names_to_look_for_count() {
+    // Each name is compared with each of the 2,000 packages.
+    let mut item: TemplateItemProperties = blank();
+    item.percent = 100;
+    item.monster_names = vec!["x".into(); 100_000];
+    let mut t = template("Names", vec![line("Goblin", [0, 0, 0, 1]); 2_000]);
+    t.items = vec![Object::TemplateItemProperties(Box::new(item))];
+    let (_t, rules) = rules("names", vec![t], true);
+    let g = rules.generate("Names", &mut Rand::seeded(1)).unwrap();
+    assert!(cut_short(&g.messages));
+}
+
+#[test]
+fn different_hit_point_values_count() {
+    let odd = monster("Odd", "Giant", (50, 0, i32::MAX), (1, 1));
+    let (_t, install) = install("values", vec![odd], vec![], true);
+    let rules = install.encounter_rules().unwrap();
+    let mut r = Rand::seeded(1);
+    let mut p = rules.new_monster_package("Odd", None, &mut r).unwrap();
+    // The dice alone would fit.
+    p.count = MOST_ROLLS as i32 / 50;
+    rules.roll_hit_points(&mut p, &mut r);
+    assert!(p.hit_points.len() > 1_000 && p.unassigned() > 0);
+}
+
+#[test]
+fn what_a_great_number_of_monsters_carries_is_merged() {
+    let part = |name: &str, contents: bool| {
+        let mut item = cr_store::treasure::Item::new(name, 2);
+        item.contents = contents.then(Bundle::default);
+        item
+    };
+    let mut carried = Bundle::default();
+    for item in [
+        part("Sack", true),
+        part("Arrow", false),
+        part("Sack", false),
+    ] {
+        carried.insert(item, true);
+    }
+    let mut m = monster("Goblin", "Goblinoid", (1, 0, 6), (4, 6));
+    m.inventory = carried.to_inventory();
+    let (_t, install) = install("carried", vec![m], vec![], true);
+    let rules = install.encounter_rules().unwrap();
+    let mut p = rules
+        .new_monster_package("Goblin", None, &mut Rand::seeded(1))
+        .unwrap();
+    let merged = |p: &MonsterPackage| {
+        let e = Encounter {
+            monsters: vec![p.clone()],
+            ..Encounter::default()
+        };
+        rules.merged_treasure(&e)
+    };
+    // As one insertion for each monster gives it.
+    p.count = 3;
+    let mut each = Bundle::default();
+    for _ in 0..3 {
+        for item in &Bundle::from_inventory(&p.monster.inventory).unwrap().items {
+            each.insert(item.clone(), true);
+        }
+    }
+    assert_eq!(merged(&p), each);
+    p.count = i32::MAX;
+    let all = merged(&p);
+    let limit = |b: &Bundle| b.items.iter().any(|i| i.name.starts_with("!! Limit"));
+    assert!(limit(&all) && all.items.len() < 1_000_000);
+    // What is in a container counts.
+    let mut sack = cr_store::treasure::Item::new("Sack", 1);
+    let held = |i| cr_store::treasure::Item::new(format!("{i}"), 1);
+    sack.contents = Some(Bundle {
+        items: (0..1_000).map(held).collect(),
+    });
+    p.monster.inventory = Bundle { items: vec![sack] }.to_inventory();
+    let all = merged(&p);
+    assert!(limit(&all) && all.items.len() < 1_000);
+}
+
+#[test]
+fn a_long_list_of_hit_points_is_cut() {
+    let list: Vec<(i32, i32)> = (0..1_001).map(|hp| (hp, 1)).collect();
+    assert!(hit_point_text(&list[..1_000]).ends_with(", 999"));
+    assert!(hit_point_text(&list).ends_with(", 999, …"));
 }
 
 #[test]

@@ -18,6 +18,7 @@ The lines below the markers were written by hand before the kit 2.0.
 
 ## Changes since the last release
 
+* Close the findings of the security audit of phase P7 (#150)
 * Close the maintenance documentation phase, with its security audit (#149)
 * Fix the bugs, slow paths and security findings of the audit of the whole code (#148)
 * Maintenance guide, code map and a comment on every file and public item (#147)

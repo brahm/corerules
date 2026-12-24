@@ -1017,8 +1017,9 @@ impl Encounter {
     }
 
     /// Edit… (0x63dba3): a new number for a package, 1 to 100,000,000. A
-    /// monster package rolls all its hit points again; an NPC package only
-    /// takes the number. The same number, or 0, changes nothing.
+    /// monster package rolls its hit points again, as many as
+    /// [`roll_hit_points`](EncounterRules::roll_hit_points) does; an NPC
+    /// package only takes the number. The same number, or 0, changes nothing.
     pub fn set_count(
         &mut self,
         package: Package,
@@ -1100,6 +1101,64 @@ impl Encounter {
     }
 }
 
+/// The most work one Generate does for a template, or one roll of a
+/// package's hit points, in dice: the counts come from a template or a
+/// monster record, which may be anyone's (lesson L-001, D-059). It is the
+/// highest number of monsters the original lets one type; its own
+/// templates need far less. What costs more than a die counts as many:
+/// [`CHARACTER_WORK`], [`NPC_WORK`], [`VALUE_WORK`] and a die for each
+/// byte of a monster's record copied into the encounter.
+pub const MOST_ROLLS: u32 = 100_000_000;
+
+/// The dice a character the NPC generator makes counts as (2 or 3 ms).
+const CHARACTER_WORK: u32 = 100_000;
+
+/// The dice an NPC counts as: it has hit points of its own, rolled for
+/// every level and kept in the file.
+const NPC_WORK: u32 = 1_000;
+
+/// The dice a new hit point value of a package counts as, past the first
+/// thousand: each is kept, and written as an object in the file.
+const VALUE_WORK: u32 = 100;
+
+/// The work still allowed, out of [`MOST_ROLLS`].
+#[derive(Debug, Clone, Copy)]
+struct Budget {
+    left: u32,
+    /// Whether more were asked for than were left.
+    refused: bool,
+}
+
+impl Default for Budget {
+    fn default() -> Self {
+        Self {
+            left: MOST_ROLLS,
+            refused: false,
+        }
+    }
+}
+
+impl Budget {
+    /// Takes `dice` of what is left. When there are not so many it takes
+    /// all, so that nothing is rolled after the first refusal.
+    fn spend(&mut self, dice: u32) -> bool {
+        let left = self.left.checked_sub(dice);
+        self.left = left.unwrap_or(0);
+        self.refused |= left.is_none();
+        left.is_some()
+    }
+
+    /// Takes the work of one character and of the individuals a line makes
+    /// of it: `rolled`, at least 1 and no more than there is work left for.
+    fn npcs(&mut self, rolled: i32) -> i32 {
+        let most = self.left.saturating_sub(CHARACTER_WORK) / NPC_WORK;
+        let n = rolled.clamp(1, most.max(1) as i32);
+        self.refused |= rolled > n;
+        self.spend(CHARACTER_WORK + n as u32 * NPC_WORK);
+        n
+    }
+}
+
 impl EncounterRules {
     /// The program whose rules apply.
     pub fn flavor(&self) -> Flavor {
@@ -1163,8 +1222,16 @@ impl EncounterRules {
 
     /// `(Σ count dice of sides) × multiplier + bonus` (0x6521a9).
     pub fn roll(&self, rand: &mut Rand, dice: Dice) -> i32 {
+        self.roll_within(rand, dice, &mut Budget::default())
+    }
+
+    /// [`roll`](Self::roll) with the dice `budget` still allows.
+    fn roll_within(&self, rand: &mut Rand, dice: Dice, budget: &mut Budget) -> i32 {
         let mut sum = 0i32;
         for _ in 0..dice.count {
+            if !budget.spend(1) {
+                break;
+            }
             sum = sum.wrapping_add(self.between(rand, 1, dice.sides));
         }
         sum.wrapping_mul(dice.multiplier).wrapping_add(dice.bonus)
@@ -1182,8 +1249,20 @@ impl EncounterRules {
     /// Rolls the hit points of every monster of a package (0x6406f4):
     /// `Σ hit dice + bonus` each, equal values merged. Those set by hand
     /// ([`MonsterPackage::hand_set`]) are kept, which the original's
-    /// later patch does too; the rest are rolled.
+    /// later patch does too; the rest are rolled. Those past
+    /// [`MOST_ROLLS`] dice stay [unassigned](MonsterPackage::unassigned).
     pub fn roll_hit_points(&self, package: &mut MonsterPackage, rand: &mut Rand) {
+        self.roll_hit_points_within(package, rand, &mut Budget::default());
+    }
+
+    /// [`roll_hit_points`](Self::roll_hit_points) with the dice `budget`
+    /// still allows.
+    fn roll_hit_points_within(
+        &self,
+        package: &mut MonsterPackage,
+        rand: &mut Rand,
+        budget: &mut Budget,
+    ) {
         let m = &package.monster;
         let (dice, bonus, sides) = (m.hit_dice, m.unknown_0x438, m.hit_die_size);
         package.hit_points.clear();
@@ -1194,15 +1273,32 @@ impl EncounterRules {
             *n > 0
         });
         package.hit_points.clone_from(&package.hand_set);
+        // Where each value is in the list, which keeps the order they came.
+        let mut at: HashMap<i32, usize> = HashMap::new();
+        for (i, (hp, _)) in package.hit_points.iter().enumerate() {
+            at.entry(*hp).or_insert(i);
+        }
         for _ in 0..left {
+            if !budget.spend(dice.max(1) as u32) {
+                break;
+            }
             let mut hp = 0i32;
             for _ in 0..dice {
                 hp = hp.wrapping_add(self.between(rand, 1, sides));
             }
             hp = hp.wrapping_add(bonus);
-            match package.hit_points.iter_mut().find(|(h, _)| *h == hp) {
-                Some(entry) => entry.1 = entry.1.wrapping_add(1),
-                None => package.hit_points.push((hp, 1)),
+            match at.get(&hp) {
+                Some(&i) => {
+                    let n = &mut package.hit_points[i].1;
+                    *n = n.wrapping_add(1);
+                }
+                None => {
+                    if at.len() >= 1_000 {
+                        budget.spend(VALUE_WORK);
+                    }
+                    at.insert(hp, package.hit_points.len());
+                    package.hit_points.push((hp, 1));
+                }
             }
         }
     }
