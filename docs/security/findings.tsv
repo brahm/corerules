@@ -18,13 +18,13 @@ S-014	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	au
 S-015	confirmed	low	Resource and file handling	crates/cr-gtk/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	403cbdf6c150
 S-016	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	7ae8c4ba67a9
 S-017	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	67e12ac1a717
-S-018	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-004	open	-	0b9a06ea2bff
+S-018	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-004	fixed	2026-12-24 pull request Bound encounter templates and keep the sheet export safe to open	0b9a06ea2bff
 S-019	confirmed	high	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	477f17389f5e
 S-020	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	e49bae467ca2
 S-021	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	B-005	fixed	2026-12-24 pull request #148, observed by the audit of phase P7	c74220910275
 S-022	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	4af8902ea350
 S-023	confirmed	high	Resource and file handling	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	5d5dfadee461
-S-024	confirmed	low	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	B-003	open	-	991a37b5c0cd
+S-024	confirmed	low	Injection	crates/cr-formats/src	2026-12-23	audit 2026-12-23	B-003	fixed	2026-12-24 pull request Bound encounter templates and keep the sheet export safe to open	991a37b5c0cd
 S-025	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-23	-	fixed	2026-12-23	bebd58b41717
 S-026	confirmed	low	Business logic	crates/cr-store/src/userdb/classes	2026-12-23	audit 2026-12-23	B-005	fixed	2026-12-24 pull request #148, observed by the audit of phase P7	897527e7e470
 S-027	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request #148	-	fixed	2026-12-23 pull request Fix bugs, performance and security	-

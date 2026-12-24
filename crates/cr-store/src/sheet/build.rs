@@ -1211,13 +1211,16 @@ fn portrait(ctx: &Ctx) -> Section {
     // The folder comes first.
     let d = &ctx.ch.data;
     let (dir, file) = (&d.unknown_0x1db8[0], &d.unknown_0x1db8[1]);
-    let windows = if file.is_empty() || dir.is_empty() {
-        format!("{}\\Bitmaps\\Portrait\\NA.bmp", ctx.rules.windows_root)
+    let stored = if file.is_empty() || dir.is_empty() {
+        None
     } else {
-        crate::pictures::joined(dir, file)
+        Some(crate::pictures::joined(dir, file))
     };
-    let file = crate::pictures::Finder::new(&ctx.rules.root)
-        .picture(&windows, crate::pictures::Kind::Portrait);
+    let windows = exported_portrait(stored.as_deref(), &ctx.rules.windows_root);
+    let file = crate::pictures::Finder::new(&ctx.rules.root).picture(
+        stored.as_deref().unwrap_or(&windows),
+        crate::pictures::Kind::Portrait,
+    );
     single(
         ids::PORTRAIT,
         "Portrait",
@@ -1225,9 +1228,62 @@ fn portrait(ctx: &Ctx) -> Section {
     )
 }
 
+/// The path of the portrait in the HTML export: the one `stored`, or the
+/// "not available" picture of the installation at `root` when there is
+/// none or when it is not a file of a drive of this computer (`C:\...`).
+/// The export writes the path after `file://`, where any other form can
+/// name a server, which the browser would call when the sheet is opened: a
+/// character from someone else would learn who opens it (D-059). The
+/// control characters are those a browser may drop from an address, or
+/// read as a change of character set.
+fn exported_portrait(stored: Option<&str>, root: &str) -> String {
+    stored
+        .filter(|path| {
+            matches!(path.as_bytes(), [letter, b':', b'\\' | b'/', ..] if letter.is_ascii_alphabetic())
+                && !path.contains(|c| c < ' ')
+        })
+        .map_or_else(
+            || format!("{root}\\Bitmaps\\Portrait\\NA.bmp"),
+            str::to_owned,
+        )
+}
+
 #[cfg(test)]
 mod tests {
-    use super::ability_display_name;
+    use super::{ability_display_name, exported_portrait};
+
+    // S-024, PL-019.
+    #[test]
+    fn a_portrait_on_a_server_is_not_exported() {
+        let export = |path| exported_portrait(Some(path), "C:\\CR");
+        // The last name has the bytes of a Shift-JIS one (0x90).
+        for local in [
+            "C:\\Program Files\\AD&D\\a.bmp",
+            "z:/a.bmp",
+            "C:\\\u{90}\\a.bmp",
+        ] {
+            assert_eq!(export(local), local);
+        }
+        let none = "C:\\CR\\Bitmaps\\Portrait\\NA.bmp";
+        assert_eq!(exported_portrait(None, "C:\\CR"), none);
+        for remote in [
+            "\\\\host\\a.bmp",
+            "//host/a.bmp",
+            "/\\host/a.bmp",
+            "/&sol;host\\a.bmp",
+            "/&#47;host\\a.bmp",
+            "/.//host/a.bmp",
+            "/%5C%5Chost%5Ca.bmp",
+            "/\t/host/a.bmp",
+            "host\\a.bmp",
+            " \\\\host\\a.bmp",
+            "C:a.bmp",
+            "1:\\a.bmp",
+            "C:\\a\u{1b}$B.bmp",
+        ] {
+            assert_eq!(export(remote), none, "{remote:?}");
+        }
+    }
 
     #[test]
     fn display_names_drop_the_prefix_and_cost_only() {

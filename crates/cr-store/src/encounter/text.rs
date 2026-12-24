@@ -4,7 +4,10 @@
 //! (CEncTemplatePrinter 0x64d1f6). The printouts were read from the code
 //! only (Wine has no printer), so their layout here is plain text.
 
+use std::collections::HashMap;
+
 use cr_formats::Object;
+use cr_formats::archive::ansi_bytes;
 use cr_formats::monster::Monster;
 use cr_i18n::{tr, trn};
 
@@ -12,7 +15,7 @@ use super::{
     Dice, Encounter, EncounterRules, Flavor, MonsterLine, MonsterPackage, NpcPackage, Template,
     npc_inventory,
 };
-use crate::treasure::{Bundle, LETTERS, SUMMARY_TYPE_NAMES, thousands};
+use crate::treasure::{Bundle, Item, LETTERS, SUMMARY_TYPE_NAMES, thousands};
 
 /// A dice text of the template printer (0x554ff2): "3d6x10+5"; the
 /// bonus alone when a part is 0, "N·M+B" for one-sided dice.
@@ -37,10 +40,16 @@ pub fn dice_text(d: Dice) -> String {
     s
 }
 
-/// The hit points of a package (0x64093a): "3x40, 3x31, 42".
+/// The most hit point values [`hit_point_text`] writes; the original's
+/// monster with the most hit dice, 72d10, has at most 649.
+const MOST_VALUES: usize = 1_000;
+
+/// The hit points of a package (0x64093a): "3x40, 3x31, 42"; an ellipsis
+/// ends a list of more than [`MOST_VALUES`].
 pub fn hit_point_text(hit_points: &[(i32, i32)]) -> String {
-    hit_points
+    let mut text = hit_points
         .iter()
+        .take(MOST_VALUES)
         .map(|&(hp, n)| {
             if n == 1 {
                 hp.to_string()
@@ -49,7 +58,27 @@ pub fn hit_point_text(hit_points: &[(i32, i32)]) -> String {
             }
         })
         .collect::<Vec<_>>()
-        .join(", ")
+        .join(", ");
+    if hit_points.len() > MOST_VALUES {
+        text.push_str(", …");
+    }
+    text
+}
+
+/// The most room the containers [`EncounterRules::merged_treasure`] lists
+/// take, in bytes by [`room`]: the number of creatures that carry one
+/// comes from the encounter's file or template. The original's largest
+/// template lists 6,852 containers.
+const MOST_ROOM: usize = 100_000_000;
+
+/// About how many bytes an item takes, with all it holds.
+fn room(item: &Item) -> usize {
+    let spells = item.extra.iter().map(|e| {
+        let names: usize = e.unknown_0x10.iter().map(|n| 24 + n.len()).sum();
+        100 + names + 4 * e.unknown_0x24.len() + e.unknown_0x38.len()
+    });
+    let held = item.contents.iter().flat_map(|b| &b.items).map(room);
+    100 + item.name.len() + spells.chain(held).sum::<usize>()
 }
 
 const ALIGNMENTS: [(&str, &str); 9] = [
@@ -286,31 +315,79 @@ impl EncounterRules {
 
     /// Everything the encounter holds, merged as the printer merges it:
     /// treasure, items, then what each monster and NPC carries, once per
-    /// individual.
+    /// individual. A container is a row for each individual; past
+    /// [`MOST_ROOM`] a line says that the rest were left out.
     pub fn merged_treasure(&self, encounter: &Encounter) -> Bundle {
-        let mut all = encounter.items.clone();
+        // The rows as [`Bundle::insert`] merges them, put in its order at
+        // the end: finding the place of each one is slow for thousands.
+        let mut rows = encounter.items.items.clone();
+        let mut at: HashMap<String, usize> = HashMap::new();
+        for (i, item) in rows.iter().enumerate() {
+            if item.contents.is_none() {
+                at.entry(item.name.clone()).or_insert(i);
+            }
+        }
+        let (mut left, mut left_out) = (MOST_ROOM, false);
         let mut add = |bundle: &Bundle, times: i32| {
-            for _ in 0..times.max(0) {
-                for item in &bundle.items {
-                    all.insert(item.clone(), true);
+            if times < 1 {
+                return;
+            }
+            // Round one, in order; the next ones only repeat the
+            // containers, since the rest merges.
+            let mut containers = Vec::new();
+            let mut hold = |rows: &mut Vec<Item>, item: &Item, room: usize| {
+                match left.checked_sub(room) {
+                    Some(rest) => {
+                        left = rest;
+                        rows.push(item.clone());
+                    }
+                    None => left_out = true,
+                }
+                !left_out
+            };
+            for item in &bundle.items {
+                if item.contents.is_some() {
+                    let room = room(item);
+                    containers.push((item, room));
+                    hold(&mut rows, item, room);
+                    continue;
+                }
+                let quantity = item.quantity.wrapping_mul(times as u32);
+                if let Some(&i) = at.get(&item.name) {
+                    rows[i].quantity = rows[i].quantity.wrapping_add(quantity);
+                } else {
+                    at.insert(item.name.clone(), rows.len());
+                    rows.push(Item {
+                        quantity,
+                        ..item.clone()
+                    });
+                }
+            }
+            if containers.is_empty() {
+                return;
+            }
+            for _ in 1..times {
+                for &(item, room) in &containers {
+                    if !hold(&mut rows, item, room) {
+                        return;
+                    }
                 }
             }
         };
         add(&encounter.treasure, 1);
         for p in &encounter.monsters {
-            if let Ok(b) = Bundle::from_inventory(&p.monster.inventory)
-                && !b.is_empty()
-            {
+            if let Ok(b) = Bundle::from_inventory(&p.monster.inventory) {
                 add(&b, p.count);
             }
         }
         for p in &encounter.npcs {
-            let b = npc_inventory(&p.character);
-            if !b.is_empty() {
-                add(&b, p.count);
-            }
+            add(&npc_inventory(&p.character), p.count);
         }
-        all
+        if left_out {
+            rows.push(Item::line("!! Limit of containers exceeded."));
+        }
+        rows.sort_by_cached_key(|i| ansi_bytes(&i.name));
+        Bundle { items: rows }
     }
 
     /// The printout of an encounter (View / Print, 0x64adf4): title,

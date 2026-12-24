@@ -2,12 +2,12 @@
 //! encounter from a template.
 
 use cr_formats::monster::Monster;
-
 use cr_formats::parts::PartId;
+use cr_formats::{ArchiveWriter, Field};
 
 use super::{
-    Dice, Encounter, EncounterRules, ItemLine, MonsterLine, MonsterPackage, NpcDescription,
-    NpcLine, NpcPackage, Reference, Template, coin_name,
+    Budget, CHARACTER_WORK, Dice, Encounter, EncounterRules, ItemLine, MonsterLine, MonsterPackage,
+    NpcDescription, NpcLine, NpcPackage, Reference, Template, coin_name,
 };
 use cr_i18n::tr;
 
@@ -56,6 +56,8 @@ struct Run<'a> {
     work: Vec<usize>,
     pending: Vec<PendingNpc>,
     messages: Vec<String>,
+    /// The work the template may still ask for.
+    budget: Budget,
 }
 
 impl EncounterRules {
@@ -72,6 +74,8 @@ impl EncounterRules {
     }
 
     /// [`generate`](Self::generate) for a template at hand.
+    /// A template that asks for more work than
+    /// [`MOST_ROLLS`](super::MOST_ROLLS) stops there, and a message says so.
     pub fn generate_from(&self, template: &Template, rand: &mut Rand) -> Generated {
         let mut run = Run {
             rules: self,
@@ -84,6 +88,7 @@ impl EncounterRules {
             work: Vec::new(),
             pending: Vec::new(),
             messages: Vec::new(),
+            budget: Budget::default(),
         };
         for dependent in [false, true] {
             for line in template
@@ -92,10 +97,16 @@ impl EncounterRules {
                 .filter(|l| l.dependent == dependent)
             {
                 run.monster_line(line);
+                if run.budget.refused {
+                    break;
+                }
             }
         }
         let mut extra = Vec::new();
         for item in &template.items {
+            if run.budget.refused {
+                break;
+            }
             run.item(item, &mut extra);
         }
         run.encounter.monsters.extend(extra);
@@ -105,6 +116,9 @@ impl EncounterRules {
         // Every NPC line makes a package object in both passes.
         for dependent in [false, true] {
             for (i, line) in template.npcs.iter().enumerate() {
+                if run.budget.refused {
+                    break;
+                }
                 run.npc_package_object();
                 if line.dependent == dependent {
                     run.npc_line(i, line);
@@ -112,6 +126,12 @@ impl EncounterRules {
             }
         }
         run.encounter.description = template.description.clone();
+        if run.budget.refused {
+            run.messages.push(tr!(
+                "The template {name} asks for too many creatures or dice: part of the encounter was not rolled.",
+                name = template.name
+            ));
+        }
         Generated {
             encounter: run.encounter,
             pending_npcs: run.pending,
@@ -126,7 +146,37 @@ impl Run<'_> {
     }
 
     fn dice(&mut self, dice: Dice) -> i32 {
-        self.rules.roll(self.rand, dice)
+        self.rules.roll_within(self.rand, dice, &mut self.budget)
+    }
+
+    /// `times` rolls of `dice` added up, as a dependent line makes them.
+    fn dice_times(&mut self, times: i32, dice: Dice) -> i32 {
+        let mut n = 0i32;
+        for _ in 0..times {
+            if !self.budget.spend(1) {
+                break;
+            }
+            n = n.wrapping_add(self.dice(dice));
+        }
+        n
+    }
+
+    /// Splits `total` over a list of `len`, one draw each. What the budget
+    /// does not reach goes to the first, so that none is lost.
+    fn split(&mut self, total: i32, len: usize) -> Vec<i32> {
+        let mut tally = vec![0i32; len];
+        let last = len as i32 - 1;
+        for done in 0..total {
+            if !self.budget.spend(1) {
+                tally[0] += total - done;
+                break;
+            }
+            let i = self.between(0, last);
+            if let Some(t) = tally.get_mut(i as usize) {
+                *t += 1;
+            }
+        }
+        tally
     }
 
     /// `percent != 100 && d100 > percent`: the line does not happen.
@@ -139,14 +189,21 @@ impl Run<'_> {
         if or { self.between(1, 100) } else { 0 }
     }
 
+    /// A package of `count` monsters with their hit points. The copy of the
+    /// record counts as work, by its size in the file.
     fn package(&mut self, monster: &Monster, count: i32) -> MonsterPackage {
+        let mut record = ArchiveWriter::new();
+        // What cannot be written counts up to there.
+        let _ = monster.write(&mut record);
+        self.budget.spend(record.into_bytes().len() as u32);
         let mut p = MonsterPackage {
             count,
             monster: monster.clone(),
             hit_points: Vec::new(),
             hand_set: Vec::new(),
         };
-        self.rules.roll_hit_points(&mut p, self.rand);
+        self.rules
+            .roll_hit_points_within(&mut p, self.rand, &mut self.budget);
         p
     }
 
@@ -170,9 +227,12 @@ impl Run<'_> {
 
     /// The monsters counted by a reference (0x64430b by type, 0x644458 by
     /// name); `None` when it has neither.
-    fn reference_count(&self, reference: &Reference) -> Option<i32> {
+    fn reference_count(&mut self, reference: &Reference) -> Option<i32> {
         let by_type = !reference.monster_type.is_empty();
         if !by_type && reference.monster.is_empty() {
+            return None;
+        }
+        if !self.budget.spend(self.work.len() as u32) {
             return None;
         }
         Some(self.work.iter().fold(0i32, |sum, &i| {
@@ -197,7 +257,7 @@ impl Run<'_> {
 
     /// How many times a dependent line rolls: `(c - beyond) / per`, or 1
     /// without "for every"; `None` when `c` is not above `beyond`.
-    fn groups(&self, reference: &Reference, per: i32, beyond: i32) -> Option<i32> {
+    fn groups(&mut self, reference: &Reference, per: i32, beyond: i32) -> Option<i32> {
         let c = self.reference_count(reference).unwrap_or(0);
         if c < 1 || c <= beyond {
             return None;
@@ -214,14 +274,7 @@ impl Run<'_> {
     /// returned; the others go into the encounter at once, and into the
     /// working list in the first pass.
     fn distribute(&mut self, list: &[Monster], total: i32, work: bool) -> MonsterPackage {
-        let mut tally = vec![0i32; list.len()];
-        let last = list.len() as i32 - 1;
-        for _ in 0..total {
-            let i = self.between(0, last);
-            if let Some(t) = tally.get_mut(i as usize) {
-                *t += 1;
-            }
-        }
+        let tally = self.split(total, list.len());
         let mut first = None;
         for (monster, &n) in list.iter().zip(&tally) {
             if n > 0 {
@@ -306,10 +359,7 @@ impl Run<'_> {
             return None;
         }
         let k = self.groups(&line.reference, line.per, line.beyond)?.max(0);
-        let mut n = 0i32;
-        for _ in 0..k {
-            n = n.wrapping_add(self.dice(line.dice));
-        }
+        let n = self.dice_times(k, line.dice);
         if n < 1 {
             return None;
         }
@@ -327,13 +377,13 @@ impl Run<'_> {
     fn dependent_second(&mut self, line: &MonsterLine, or: bool) -> Option<MonsterPackage> {
         let k = self.groups(&line.reference, line.per, line.beyond)?.max(1);
         let monster = self.lookup(&line.second_monster)?;
-        let mut n = 0i32;
-        for _ in 0..k {
-            n = n.wrapping_add(self.dice(line.second_dice));
-        }
+        let mut n = self.dice_times(k, line.second_dice);
         if n < 1 {
             n = 0;
             for _ in 0..if or { k } else { 1 } {
+                if !self.budget.spend(1) {
+                    break;
+                }
                 n = n.wrapping_add(self.rules.number_appearing(self.rand, &monster));
             }
         }
@@ -370,6 +420,9 @@ impl Run<'_> {
                 n = self.rules.number_appearing(self.rand, &escort.monster);
             }
             extra.push(self.package(&escort.monster, n.max(1)));
+            if self.budget.refused {
+                break;
+            }
         }
         // 0x651341: the multiplier applies to the running total.
         if item.groups.get() < 1 {
@@ -377,6 +430,9 @@ impl Run<'_> {
         }
         let mut quantity = 0i32;
         for _ in 0..item.groups.get() {
+            if !self.budget.spend(1) {
+                break;
+            }
             quantity = self.add_dice(quantity, item.quantity);
         }
         if quantity > 0 {
@@ -387,6 +443,9 @@ impl Run<'_> {
         // 0x6513fc: coins for at least one item, compounding the same way.
         let mut coins = 0i32;
         for _ in 0..quantity.max(1) {
+            if !self.budget.spend(1) {
+                break;
+            }
             coins = self.add_dice(coins, item.coins);
         }
         if coins > 0 {
@@ -395,17 +454,20 @@ impl Run<'_> {
                 .insert(Item::new(coin_name(item.coin), coins as u32), true);
         }
         for escort in &item.per_item {
-            let mut n = 0i32;
-            for _ in 0..quantity {
-                n = n.wrapping_add(self.dice(escort.dice));
-            }
+            let mut n = self.dice_times(quantity, escort.dice);
             if n < 1 {
                 n = self.rules.number_appearing(self.rand, &escort.monster);
             }
             extra.push(self.package(&escort.monster, n.max(1)));
+            if self.budget.refused {
+                break;
+            }
         }
         // 0x64481b: only the number doubles, the hit points stay.
         for name in &item.doubled {
+            if !self.budget.spend(self.encounter.monsters.len() as u32) {
+                break;
+            }
             for p in &mut self.encounter.monsters {
                 if &p.monster.name == name {
                     p.count = p.count.wrapping_shl(1);
@@ -418,6 +480,9 @@ impl Run<'_> {
     fn add_dice(&mut self, acc: i32, dice: Dice) -> i32 {
         let mut sum = acc;
         for _ in 0..dice.count {
+            if !self.budget.spend(1) {
+                break;
+            }
             sum = sum.wrapping_add(self.between(1, dice.sides));
         }
         sum.wrapping_mul(dice.multiplier).wrapping_add(dice.bonus)
@@ -471,7 +536,7 @@ impl Run<'_> {
     }
 
     /// The number of groups of a dependent NPC line, at least 1.
-    fn npc_groups(&self, line: &NpcLine) -> Option<i32> {
+    fn npc_groups(&mut self, line: &NpcLine) -> Option<i32> {
         if !line.dependent {
             return Some(1);
         }
@@ -538,28 +603,21 @@ impl Run<'_> {
             return None;
         }
         let k = self.npc_groups(line)?;
-        let mut n = 0i32;
-        for _ in 0..k {
-            n = n.wrapping_add(self.dice(line.dice));
-        }
-        let n = n.max(1);
+        let n = self.dice_times(k, line.dice);
+        let n = self.budget.npcs(n);
         if line.list.len() < 2 {
             return Some(self.make_npc(index, &line.npc, move |_| n));
         }
-        let mut tally = vec![0i32; line.list.len()];
-        let last = line.list.len() as i32 - 1;
-        for _ in 0..n {
-            let i = self.between(0, last);
-            if let Some(t) = tally.get_mut(i as usize) {
-                *t += 1;
-            }
-        }
+        let tally = self.split(n, line.list.len());
         let mut first = None;
         for (npc, &count) in line.list.iter().zip(&tally) {
             if count > 0 {
                 if first.is_none() {
                     first = Some(self.make_npc(index, npc, move |_| count));
                 } else {
+                    if !self.budget.spend(CHARACTER_WORK) {
+                        break;
+                    }
                     self.npc_package_object();
                     let p = self.make_npc(index, npc, move |_| count);
                     self.push_npc(p);
@@ -579,12 +637,18 @@ impl Run<'_> {
         let k = self.npc_groups(line)?;
         let rules = self.rules;
         let dice = line.second_dice;
-        Some(self.make_npc(index, &line.second_npc, move |rand| {
-            let mut n = 0i32;
+        let mut budget = self.budget;
+        let made = self.make_npc(index, &line.second_npc, |rand| {
+            let mut rolled = 0i32;
             for _ in 0..k {
-                n = n.wrapping_add(rules.roll(rand, dice));
+                if !budget.spend(1) {
+                    break;
+                }
+                rolled = rolled.wrapping_add(rules.roll_within(rand, dice, &mut budget));
             }
-            n.max(1)
-        }))
+            budget.npcs(rolled)
+        });
+        self.budget = budget;
+        Some(made)
     }
 }

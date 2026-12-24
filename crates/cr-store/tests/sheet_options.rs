@@ -128,3 +128,27 @@ fn an_encounter_npc_is_viewed_with_the_default_sections() {
     assert_eq!(ids_of(&character), before);
     assert_ne!(before, choice.sections);
 }
+
+// S-024, PL-019.
+#[test]
+fn the_export_of_a_sheet_names_no_server() {
+    let Some(s) = scratch("server") else {
+        return;
+    };
+    let choice = SheetChoice {
+        sections: vec![ids::PORTRAIT],
+        border: Border::Normal,
+    };
+    s.install.save_sheet_choice(&s.file, &choice).unwrap();
+    let mut character = s.install.character(&s.file).unwrap();
+    let mut portrait = |folder: &str| {
+        character.data.unknown_0x1db8 = [folder.into(), "face.bmp".into()];
+        let html = s.install.sheet(&character).unwrap().to_html("");
+        let (_, path) = html.split_once("<img src=\"").expect("a portrait");
+        path.split('"').next().unwrap().to_string()
+    };
+    assert_eq!(portrait("D:\\Faces\\"), "file://D:\\Faces\\face.bmp");
+    for folder in ["\\\\server\\faces\\", "/&sol;server\\", "/.//server/"] {
+        assert!(portrait(folder).ends_with("\\Bitmaps\\Portrait\\NA.bmp"));
+    }
+}
