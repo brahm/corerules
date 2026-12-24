@@ -50,6 +50,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.brah
 %{_metainfodir}/io.github.brahm.CoreRules.metainfo.xml
 
 %changelog
+* Thu Dec 24 2026 Wagner Brahm - 1.2.1-1
+- The fixes of the audit of the whole code: files from someone else can no
+  longer crash or hang the app, a failed save leaves the old file intact,
+  and about twenty bugs are fixed
+
 * Fri Oct 30 2026 Wagner Brahm - 1.2.0-1
 - Import Add-ons imports every add-on in a folder, its subfolders and ZIPs
 - The Community Add-ons Collection as a .zip for it, instead of an installer

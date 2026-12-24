@@ -6,3 +6,4 @@ date	decision	items	days	tokens	by	what
 2026-12-23	D-057	+2	3	-	maker	PL-015 and PL-016 enter: the maintenance guide, the code map and the comments of the whole code, asked for by Wagner Brahm on 2026-12-23 while development stays paused
 2026-12-24	-	+1	0	-	maker	PL-018 entered: Wagner Brahm chose on 2026-12-24 to fix the findings of the audit of phase P7 now instead of leaving them in P6
 2026-12-24	D-059	+1	0	-	maker	PL-019 entered: Wagner Brahm chose on 2026-12-24 to settle B-003 and B-004 now instead of leaving them in P6
+2026-12-24	D-061	+1	-	-	agent	PL-020 enters P6: the release 1.2.1 of the fixes of the audits, asked for by Wagner Brahm on 2026-12-24

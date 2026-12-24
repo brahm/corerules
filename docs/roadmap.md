@@ -6,8 +6,10 @@ first day to 1.2.0 is in [roadmap-history.md](roadmap-history.md).
 
 ## Where we are
 
-1.2.0, published on 2026-10-30, is the latest release, on Linux,
-Windows 11 and macOS. Development has been paused since 2026-12-09 (D-053).
+1.2.1, published on 2026-12-24, is the latest release, on Linux,
+Windows 11 and macOS: a maintenance release with the fixes of the audit
+of the whole code (D-061). Development has been paused since 2026-12-09
+(D-053).
 Phases P1 to P5 are done. P6 waits until Wagner Brahm plans it again.
 P7, the maintenance documentation and the code comments Wagner Brahm
 asked for on 2026-12-23, is done since 2026-12-24 (D-057).
@@ -29,7 +31,7 @@ the time they took. The sections below tell each one in full.
 | **P3** Windows 11 | The WinUI 3 app on the Microsoft Store, released as 1.0.1 ([step 2](roadmap-history.md#step-2-windows-11-done)) | 2 | 3 |
 | **P4** macOS | The SwiftUI app for Apple Silicon, released as 1.1.0 ([step 3](roadmap-history.md#step-3-macos-done)) | 2 | 2 |
 | **P5** Import Add-ons | The first release of step 4: Import Add-ons and the Community Add-ons Collection as a `.zip`, in 1.2.0 ([step 4](#step-4-new-features-and-independence-from-the-original)) | 2 | 1 |
-| **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits, run on 2026-12-23 at the maker's request (D-056, PL-017), and the fixes of the audit of P7 (PL-018) and of the two findings that waited for a decision (D-059, PL-019) | 7 | 0 |
+| **P6** Paused: the rest of step 4 | Nothing planned: development is paused, and Wagner Brahm plans this phase again when it resumes (decision D-053). It holds the four independence rows and the two audits, run on 2026-12-23 at the maker's request (D-056, PL-017), and the fixes of the audit of P7 (PL-018) and of the two findings that waited for a decision (D-059, PL-019), and the release 1.2.1 that ships them (D-061, PL-020) | 8 | 0 |
 | **P7** Maintenance documentation | A guide for a person maintaining the project by hand, a map of every source file, and every file and public item commented by the standard of CONTRIBUTING.md, each kept so by a check ([P7](#p7-maintenance-documentation)) | 2 | 2 |
 
 **Estimate: 26 working days**, the 24 that P1 to P5 took and the 2 of P7,
