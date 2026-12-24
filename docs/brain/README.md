@@ -103,4 +103,5 @@ note was last made true.
 | --- | --- | --- | --- |
 | [Code comments and the code map](code-comments-and-code-map.md) | Every source file opens with a header and every public Rust item has a doc comment. A test keeps it so. `docs/code-map.md` comes from the headers, by `scripts/code-map.py`, never by hand. | maintenance, documentation | 2026-12-24 |
 | [Glossary](glossary.md) | The words of Core Rules: what each means here, and the word not to use for it. | vocabulary | 2026-12-09 |
+| [Pull requests and the CI](pull-requests-and-ci.md) | A pull request targets `main`, even when it builds on another one that is still open. The automatic review fails on any other base, and runs again only on a push. | ci, maintenance | 2026-12-24 |
 <!-- brain:index end -->

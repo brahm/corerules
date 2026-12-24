@@ -66,8 +66,8 @@ impl ClassAdvance {
                 hit_die: data.unknown_0x84[0],
                 last_die_level: data.unknown_0x84[1],
                 flat: data.unknown_0x84[2],
-                slots: table(&data.unknown_0x414),
-                alternative_slots: table(&data.unknown_0x159c),
+                slots: table(&data.unknown_0x414[..]),
+                alternative_slots: table(&data.unknown_0x159c[..]),
                 warrior_constitution: data.flag_0x279c.unwrap_or(0) != 0,
                 keep_first_roll: data.flags_0x4864.is_some_and(|f| f[0] != 0),
                 double_wisdom: data.flag_0x2790.unwrap_or(0) != 0,
@@ -77,8 +77,8 @@ impl ClassAdvance {
             // The 2.0 layout keeps the same values in one array.
             Class::Core20(data) => {
                 let v = &data.unknown_0x10;
-                let slots = table(&data.unknown_0x264);
-                let alternative_slots = table(&data.unknown_0x13ec);
+                let slots = table(&data.unknown_0x264[..]);
+                let alternative_slots = table(&data.unknown_0x13ec[..]);
                 let any = |t: &[[i32; 11]]| t.iter().flatten().any(|&s| s > 0);
                 let group = v[0];
                 Self {
@@ -946,8 +946,8 @@ impl Advancement {
         let d = &character.data;
         Self {
             experience: d.unknown_0x1618,
-            rolls: d.unknown_0xc60,
-            psionic: d.unknown_0x1430,
+            rolls: *d.unknown_0xc60,
+            psionic: *d.unknown_0x1430,
             points: 0,
             level_limits: d.unknown_0x1dc4,
         }
@@ -966,8 +966,8 @@ impl Advancement {
     pub fn apply(&self, character: &mut Character) {
         let d = &mut character.data;
         d.unknown_0x1618 = self.experience;
-        d.unknown_0xc60 = self.rolls;
-        d.unknown_0x1430 = self.psionic;
+        *d.unknown_0xc60 = self.rolls;
+        *d.unknown_0x1430 = self.psionic;
         d.unknown_0x1dc4 = self.level_limits;
         d.unknown_0x1778[0] = (i64::from(d.unknown_0x1778[0]) + self.points).max(0) as u32;
     }

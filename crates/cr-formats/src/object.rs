@@ -183,4 +183,74 @@ mod tests {
         let message = result.expect_err("too deep").to_string();
         assert!(message.contains("nested deeper than"), "{message}");
     }
+
+    /// An object whose fields are all zero after `head`, the version
+    /// string of the largest layout of its class.
+    fn blank<T: Field>(head: &str) -> T {
+        let mut w = ArchiveWriter::new();
+        w.write_string(head).expect("written");
+        let mut data = w.into_bytes();
+        data.resize(1 << 16, 0);
+        T::read(&mut ArchiveReader::new(&data)).expect("zero bytes read")
+    }
+
+    #[test]
+    // S-030, PL-018: the limit was sized with a bundle, the smallest record.
+    fn the_largest_records_nest_to_the_limit_on_a_small_stack() {
+        use crate::classes::Class;
+        use crate::encounter::NpcPackage;
+        type Nest = fn(Object) -> Object;
+        let cases: [(&str, Nest); 4] = [
+            ("class", |inner| {
+                let mut class = blank("TSRP3 V39");
+                let Class::Expansion { data, .. } = &mut class else {
+                    panic!("not the Expansion's layout");
+                };
+                data.free_spells = vec![inner];
+                Object::Class(Box::new(class))
+            }),
+            ("class of Core Rules 2.0", |inner| {
+                let mut class = blank("Fighter");
+                let Class::Core20(data) = &mut class else {
+                    panic!("not the layout of Core Rules 2.0");
+                };
+                data.unknown_0x26bc[0] = vec![inner];
+                Object::Class(Box::new(class))
+            }),
+            ("part", |inner| {
+                let mut part: crate::parts::Part = blank("");
+                part.data.unknown_0x748 = vec![inner];
+                Object::Part(Box::new(part))
+            }),
+            ("character", |inner| {
+                let mut character: Box<crate::character::Character> = Box::new(blank("TSRP3 V54"));
+                character.data.nonweapon_details = vec![inner];
+                Object::NpcPackage(Box::new(NpcPackage {
+                    count: 1,
+                    character,
+                    hit_points: Vec::new(),
+                }))
+            }),
+        ];
+        // The macOS app reads packages on threads of 512 KiB. A debug
+        // build takes 950 KiB here, and a release one 220.
+        let stack = if cfg!(debug_assertions) { 1280 } else { 512 } * 1024;
+        for (name, nest) in cases {
+            let mut object = Object::StringArray(Vec::new());
+            for _ in 1..crate::archive::MAX_OBJECT_DEPTH {
+                object = nest(object);
+            }
+            let mut w = ArchiveWriter::new();
+            object.write(&mut w).expect("written");
+            let data = w.into_bytes();
+            let read = std::thread::Builder::new()
+                .stack_size(stack)
+                .spawn(move || Object::read(&mut ArchiveReader::new(&data)))
+                .expect("thread")
+                .join()
+                .expect("the reader must not overflow the stack")
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_eq!(read, object, "{name}");
+        }
+    }
 }

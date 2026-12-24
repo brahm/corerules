@@ -10,7 +10,7 @@
 //! own use.
 
 use std::fs::{self, File};
-use std::io;
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 use cr_i18n::tr;
@@ -43,6 +43,42 @@ enum Node {
     Path(PathBuf),
     Iso(iso9660::Entry),
 }
+
+/// What one extraction may still copy. The records of an image may share
+/// folders and files, and the links of a folder may lead back into it or
+/// to a device, so a small source can ask for more than any disk holds.
+struct Quota {
+    /// Files and folders.
+    entries: u32,
+    bytes: u64,
+}
+
+impl Quota {
+    /// Far more than a CD of Core Rules holds, with the add-ons a user
+    /// put in the installation.
+    fn new() -> Self {
+        Self {
+            entries: 50_000,
+            bytes: 2 << 30,
+        }
+    }
+
+    /// Takes `bytes` of a file away; an error when there are not as many.
+    fn take(&mut self, bytes: u64) -> io::Result<()> {
+        self.bytes = self.bytes.checked_sub(bytes).ok_or_else(Self::spent)?;
+        Ok(())
+    }
+
+    fn spent() -> io::Error {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "more files than a Core Rules CD holds",
+        )
+    }
+}
+
+/// How deep the folders copied may be; a CD's stop at 8.
+const FOLDER_DEPTH: usize = 32;
 
 /// Where the data is read from: a folder (a mounted CD, an installation
 /// or a Wine prefix holding one) or an ISO image.
@@ -103,24 +139,48 @@ impl Tree {
             .try_fold(dir.clone(), |d, name| self.entry(&d, name))
     }
 
-    fn copy_file(&self, node: &Node, to: &Path) -> io::Result<()> {
+    fn copy_file(&self, node: &Node, to: &Path, quota: &mut Quota) -> io::Result<()> {
         // Written fresh rather than with fs::copy, whose copy of the
         // permissions would leave files from a CD read-only.
         let mut out = File::create(to)?;
         match (self, node) {
-            (Tree::Iso(image), Node::Iso(e)) => io::Write::write_all(&mut out, &image.read(e)?),
-            (_, Node::Path(p)) => io::copy(&mut File::open(p)?, &mut out).map(|_| ()),
+            (Tree::Iso(image), Node::Iso(e)) => {
+                let data = image.read(e)?;
+                quota.take(data.len() as u64)?;
+                out.write_all(&data)
+            }
+            // A pipe or a device is not a file of the installation.
+            (_, Node::Path(p)) if !p.is_file() => Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "not a regular file",
+            )),
+            // One byte past the quota tells that the file goes on.
+            (_, Node::Path(p)) => {
+                let mut file = File::open(p)?.take(quota.bytes + 1);
+                quota.take(io::copy(&mut file, &mut out)?)
+            }
             _ => unreachable!("a folder node in an image"),
         }
     }
 
     /// Copies a folder and everything in it, leaving out the `.bak`
-    /// backups an earlier edit left.
-    fn copy_tree(&self, node: &Node, to: &Path) -> Result<()> {
+    /// backups an earlier edit left. `depth` is how many folders above it
+    /// were copied.
+    fn copy_tree(&self, node: &Node, to: &Path, depth: usize, quota: &mut Quota) -> Result<()> {
+        if quota.entries == 0 || depth > FOLDER_DEPTH {
+            return Err(io_error(to, Quota::spent()));
+        }
+        quota.entries -= 1;
         if !self.is_dir(node) {
             return self
-                .copy_file(node, to)
+                .copy_file(node, to, quota)
                 .map_err(|source| io_error(to, source));
+        }
+        // Reading the records of a folder costs as much as a file does.
+        if let Node::Iso(e) = node {
+            quota
+                .take(u64::from(e.size))
+                .map_err(|source| io_error(to, source))?;
         }
         fs::create_dir_all(to).map_err(|source| io_error(to, source))?;
         for child in self.list(node).map_err(|source| io_error(to, source))? {
@@ -128,7 +188,7 @@ impl Tree {
             if !self.is_dir(&child) && name.ends_with(".bak") {
                 continue;
             }
-            self.copy_tree(&child, &to.join(name))?;
+            self.copy_tree(&child, &to.join(name), depth + 1, quota)?;
         }
         Ok(())
     }
@@ -343,12 +403,13 @@ impl Extraction {
 
     fn write_into(&self, dest: &Path) -> Result<()> {
         let tree = &self.tree;
+        let quota = &mut Quota::new();
         let mkdir = |dir: &Path| fs::create_dir_all(dir).map_err(|e| io_error(dir, e));
         mkdir(dest)?;
         // Rules databases, user databases and characters.
         for dir in ["Database", "UserDbas", "Chars"] {
             match tree.entry(&self.root, dir) {
-                Some(found) => tree.copy_tree(&found, &dest.join(dir))?,
+                Some(found) => tree.copy_tree(&found, &dest.join(dir), 0, quota)?,
                 None => mkdir(&dest.join(dir))?,
             }
         }
@@ -356,7 +417,7 @@ impl Extraction {
         // monster pictures.
         for dir in ["Books", "Tables", "Bitmaps"] {
             if let Some(found) = tree.entry(&self.root, dir) {
-                tree.copy_tree(&found, &dest.join(dir))?;
+                tree.copy_tree(&found, &dest.join(dir), 0, quota)?;
             }
         }
         // Texts the original keeps inside its program (Table Rolls, NPC names).
@@ -366,8 +427,7 @@ impl Extraction {
             for exe in ["Tsrp3.exe", "Evermore.exe"] {
                 if let Some(found) = tree.entry(&program, exe) {
                     let path = to.join(Tree::name(&found));
-                    tree.copy_file(&found, &path)
-                        .map_err(|e| io_error(&path, e))?;
+                    tree.copy_tree(&found, &path, 0, quota)?;
                 }
             }
         }
@@ -382,8 +442,7 @@ impl Extraction {
                 });
                 if is_help && !tree.is_dir(&file) {
                     let path = to.join(name);
-                    tree.copy_file(&file, &path)
-                        .map_err(|e| io_error(&path, e))?;
+                    tree.copy_tree(&file, &path, 0, quota)?;
                 }
             }
         }
@@ -413,6 +472,63 @@ impl Extraction {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::iso9660::tests::{image, rec};
+
+    #[test]
+    // S-034, PL-018.
+    fn an_image_whose_folders_share_an_extent_is_not_copied_without_end() {
+        let base = std::env::temp_dir().join(format!("cr-extract-iso-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let tree = |name: &str, sectors: &[Vec<u8>]| {
+            let path = base.join(name);
+            fs::write(&path, image(sectors)).unwrap();
+            let image = Image::open(&path).unwrap();
+            let root = Node::Iso(image.root().clone());
+            (Tree::Iso(image), root)
+        };
+        let copy = |(tree, root): (Tree, Node), quota: Quota| {
+            let to = base.join("copy");
+            let _ = fs::remove_dir_all(&to);
+            tree.copy_tree(&root, &to, 0, &mut { quota })
+        };
+        let quota = |entries, bytes| Quota { entries, bytes };
+
+        // Nine folders deep, each with two records for the next: 1,023.
+        let doubling: Vec<Vec<u8>> = (0..9)
+            .map(|i| [rec(b"A", 19 + i, 2048, true), rec(b"B", 19 + i, 2048, true)].concat())
+            .chain([Vec::new()])
+            .collect();
+        let read = 1_023 * 2_048;
+        assert!(copy(tree("shared.iso", &doubling), quota(1_023, read)).is_ok());
+        assert!(copy(tree("shared.iso", &doubling), quota(1_022, read)).is_err());
+        assert!(copy(tree("shared.iso", &doubling), quota(1_023, read - 1)).is_err());
+        // A folder that holds itself.
+        let looping = [rec(b"A", 18, 2048, true)];
+        assert!(copy(tree("loop.iso", &looping), quota(1_000, 1 << 30)).is_err());
+        // Two names of one file of 2,048 bytes.
+        let files = [
+            [
+                rec(b"A.DAT", 19, 2048, false),
+                rec(b"B.DAT", 19, 2048, false),
+            ]
+            .concat(),
+            vec![7; 2048],
+        ];
+        assert!(copy(tree("files.iso", &files), quota(10, 6144)).is_ok());
+        assert!(copy(tree("files.iso", &files), quota(10, 6143)).is_err());
+
+        // A folder on the disk with a file that does not end.
+        #[cfg(unix)]
+        {
+            let folder = base.join("folder");
+            fs::create_dir_all(&folder).unwrap();
+            std::os::unix::fs::symlink("/dev/zero", folder.join("zero.dat")).unwrap();
+            let node = Node::Path(folder);
+            assert!(copy((Tree::Folder, node), quota(10, 1 << 16)).is_err());
+        }
+        fs::remove_dir_all(base).unwrap();
+    }
 
     #[test]
     fn copies_what_the_app_uses_from_a_folder() {

@@ -234,8 +234,8 @@ impl Files {
     pub fn follow(&self, from: &str, link: &Link) -> Followed {
         let (place, popup) = match link {
             Link::Topic { hash, file, popup } => {
-                let name = file.clone().unwrap_or_else(|| from.to_owned());
-                let place = self.file(&name).and_then(|h| {
+                let name = file.as_deref().unwrap_or(from);
+                let place = self.file(name).and_then(|h| {
                     Some(Place {
                         file: name.to_ascii_lowercase(),
                         topic: h.topic_of_hash(*hash)?,

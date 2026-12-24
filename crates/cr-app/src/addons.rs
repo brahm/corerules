@@ -20,6 +20,7 @@ use cr_formats::Object;
 use cr_formats::export::ExportFile;
 use cr_i18n::{tr, trn};
 use cr_store::Installation;
+use cr_store::edit::write_file;
 use cr_store::export::{Category, ImportReport, contents};
 use cr_store::pictures::{Kind as PictureKind, joined, relative};
 
@@ -33,6 +34,11 @@ const FOLDER_DEPTH: usize = 16;
 /// The most bytes one file of an archive may have once inflated: the
 /// declared size is the archive's word, not a bound.
 const MOST_ENTRY_BYTES: u64 = 64 << 20;
+/// The most pictures one import writes, and their bytes together: a
+/// `pictures.tsv` may place one picture any number of times. The largest
+/// collection known has 668 pictures.
+const MOST_PLACED: usize = 10_000;
+const MOST_PLACED_BYTES: u64 = 1 << 30;
 /// Where a placed picture may go, and what it must be: a `.bmp` under one
 /// of the folders the records look in.
 const PICTURE_FOLDERS: [&str; 2] = ["Bitmaps", "UserBMP"];
@@ -561,6 +567,7 @@ impl AddonFolder {
             backup: Some(backup),
             ..Default::default()
         };
+        let mut quota = Quota::new();
         for (n, found) in ready.iter().enumerate() {
             progress(n, ready.len(), &found.path);
             let Some(file) = &found.file else { continue };
@@ -585,65 +592,103 @@ impl AddonFolder {
             match install.import(file, chosen.as_deref()) {
                 Ok(report) => {
                     done.characters_left.extend(left_out);
-                    let written = self.place_pictures(install, file, &mut done.report_warnings);
-                    done.pictures.extend(written);
+                    self.place_pictures(install, file, &mut quota, &mut done);
                     done.packages.push((found.path.clone(), report));
                 }
                 Err(e) => done.failed.push((found.path.clone(), e.to_string())),
             }
         }
         if !done.packages.is_empty() {
-            let written = self.place_listed(install, &mut done.report_warnings);
-            done.pictures.extend(written);
+            self.place_listed(install, &mut quota, &mut done);
         }
         progress(ready.len(), ready.len(), "");
         let log = beside(install.root(), &format!("addons-{stamp}.log"));
-        if fs::write(&log, done.log()).is_ok() {
+        if write_file(&log, done.log().as_bytes()).is_ok() {
             done.log = Some(log);
         }
         Ok(done)
     }
 
     /// Writes the pictures the records of `file` name where they look for
-    /// them, never over a file that is there; returns the files written.
-    /// A picture that cannot be written is a warning, and the rest are
-    /// still placed.
+    /// them, as [`place`](Self::place) does.
     fn place_pictures(
         &self,
         install: &Installation,
         file: &ExportFile,
-        warnings: &mut Vec<String>,
-    ) -> Vec<PathBuf> {
-        let mut written = Vec::new();
+        quota: &mut Quota,
+        done: &mut Imported,
+    ) {
         for (stored, kind) in picture_references(file) {
             let Some(place) = relative(&stored, kind) else {
                 continue;
             };
             let name = place.rsplit('/').next().unwrap_or_default().to_lowercase();
             if let Some(&n) = self.pictures.by_name.get(&name) {
-                match write_picture(install, &place, &self.pictures.files[n]) {
-                    Ok(file) => written.extend(file),
-                    Err(e) => warnings.push(e),
-                }
+                self.place(install, &place, n, quota, done);
             }
         }
-        written
     }
 
-    /// Writes the pictures a `pictures.tsv` places, never over a file
-    /// that is there; returns the files written. A picture that cannot
-    /// be written is a warning, and the rest are still placed.
-    fn place_listed(&self, install: &Installation, warnings: &mut Vec<String>) -> Vec<PathBuf> {
-        let mut written = Vec::new();
+    /// Writes the pictures a `pictures.tsv` places, as
+    /// [`place`](Self::place) does.
+    fn place_listed(&self, install: &Installation, quota: &mut Quota, done: &mut Imported) {
         for (picture, place) in &self.pictures.placements {
             if let Some(&n) = self.pictures.by_path.get(picture) {
-                match write_picture(install, place, &self.pictures.files[n]) {
-                    Ok(file) => written.extend(file),
-                    Err(e) => warnings.push(e),
-                }
+                self.place(install, place, n, quota, done);
             }
         }
-        written
+    }
+
+    /// Writes picture `n` at `place`, never over a file that is there. One
+    /// that cannot be written is a warning, and the rest are still placed
+    /// until `quota` is spent, which is one warning for all that are left.
+    fn place(
+        &self,
+        install: &Installation,
+        place: &str,
+        n: usize,
+        quota: &mut Quota,
+        done: &mut Imported,
+    ) {
+        let bytes = &self.pictures.files[n];
+        if quota.spent {
+            return;
+        }
+        if quota.pictures == 0 || quota.bytes < bytes.len() as u64 {
+            quota.spent = true;
+            done.report_warnings.push(
+                tr("The add-ons place too many pictures; the rest were left out.").to_owned(),
+            );
+            return;
+        }
+        match write_picture(install, place, bytes) {
+            // Already there, and nothing written.
+            Ok(None) => return,
+            Ok(Some(file)) => done.pictures.push(file),
+            Err(e) => done.report_warnings.push(e),
+        }
+        quota.pictures -= 1;
+        quota.bytes -= bytes.len() as u64;
+    }
+}
+
+/// What one import may still write as pictures; a write that fails
+/// counts too, so a full disk does not make one warning for each line of
+/// a long list.
+struct Quota {
+    pictures: usize,
+    bytes: u64,
+    /// Whether a picture was left out, and the warning given.
+    spent: bool,
+}
+
+impl Quota {
+    fn new() -> Self {
+        Self {
+            pictures: MOST_PLACED,
+            bytes: MOST_PLACED_BYTES,
+            spent: false,
+        }
     }
 }
 
@@ -693,13 +738,14 @@ fn write_picture(
     if target.exists() {
         return Ok(None);
     }
-    let write = || -> io::Result<()> {
+    let folder = || -> io::Result<()> {
         if let Some(dir) = target.parent() {
             fs::create_dir_all(dir)?;
         }
-        fs::write(&target, bytes)
+        Ok(())
     };
-    write().map_err(|e| tr!("Could not write {file}: {e}", file = target.display(), e))?;
+    folder().map_err(|e| tr!("Could not write {file}: {e}", file = target.display(), e))?;
+    write_file(&target, bytes).map_err(|e| e.to_string())?;
     Ok(Some(target))
 }
 
@@ -1074,11 +1120,52 @@ mod tests {
             pictures,
             others: 0,
         };
-        let mut warnings = Vec::new();
-        let written = addons.place_listed(&install, &mut warnings);
-        assert_eq!(written, vec![root.join("Bitmaps/y.bmp")]);
+        let mut done = Imported::default();
+        addons.place_listed(&install, &mut Quota::new(), &mut done);
+        assert_eq!(done.pictures, vec![root.join("Bitmaps/y.bmp")]);
+        let warnings = done.report_warnings;
         assert_eq!(warnings.len(), 1, "{warnings:?}");
         assert!(!root.join("Chars").exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    // S-029, PL-018.
+    fn one_picture_placed_many_times_stops_at_the_quota() {
+        let root = std::env::temp_dir().join(format!("cr-addons-quota-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("Database")).unwrap();
+        let install = Installation::open(&root).unwrap();
+        let mut pictures = Pictures::default();
+        pictures.add("a.bmp", "a.bmp", vec![0; 10]);
+        let lines: String = (0..25)
+            .map(|n| format!("a.bmp\tUserBMP/{n}.bmp\n"))
+            .collect();
+        pictures.read_placements("pictures.tsv", lines.as_bytes());
+        let addons = AddonFolder {
+            folder: root.clone(),
+            expansion: true,
+            found: Vec::new(),
+            pictures,
+            others: 0,
+        };
+        let place = |mut quota: Quota| {
+            let _ = fs::remove_dir_all(root.join("UserBMP"));
+            let mut done = Imported::default();
+            addons.place_listed(&install, &mut quota, &mut done);
+            assert_eq!(done.report_warnings.len(), 1);
+            done.pictures.len()
+        };
+        let few = Quota {
+            pictures: 20,
+            ..Quota::new()
+        };
+        assert_eq!(place(few), 20);
+        let few_bytes = Quota {
+            bytes: 39,
+            ..Quota::new()
+        };
+        assert_eq!(place(few_bytes), 3);
         fs::remove_dir_all(root).unwrap();
     }
 

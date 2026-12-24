@@ -143,10 +143,7 @@ fn write_package(path: &std::path::Path, file: &ExportFile) -> cr_store::Result<
         path: path.to_path_buf(),
         source,
     })?;
-    std::fs::write(path, bytes).map_err(|source| cr_store::Error::Io {
-        path: path.to_path_buf(),
-        source,
-    })
+    cr_store::edit::write_file(path, &bytes)
 }
 
 /// Asks where to save a new package; `done` gets the path, with the

@@ -104,7 +104,11 @@ added under [The technology of this project](#the-technology-of-this-project).
 - A bound goes where every caller passes, not in one of the callers.
   Before a fix is done, search for the same pattern in the sibling
   reader, the other apps and the other entry points, and test the
-  largest case the bound allows (lesson L-002).
+  largest case the bound allows (lesson L-002). The bound counts what
+  the program keeps or writes, not the bytes it reads: one byte of a help
+  file can start a paragraph of 600. Before the pull request of a
+  security fix, someone who did not write it tries to get around it
+  (lesson L-003).
 - Queries and shell commands are built with parameters, never by joining
   strings. Output is escaped for where it goes.
 - The program asks for the least access it needs, and keeps the least

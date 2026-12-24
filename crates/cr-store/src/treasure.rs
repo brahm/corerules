@@ -368,6 +368,19 @@ const MOST_DICE: u32 = 10_000;
 /// does.
 const MOST_ITEMS: u32 = 10_000;
 
+/// The most spells one row writes on a scroll, as Edit Treasure Tables
+/// takes them; the largest of the original's rows writes 7.
+const MOST_SPELLS: i32 = 100;
+
+/// The most treasure types one treasure rolls, all letters together. The
+/// counts come from records too: an encounter adds each monster's letters
+/// times its number, and the original's own records have 1,081 monsters.
+const MOST_TYPE_ROLLS: u32 = 100_000;
+
+/// The most items one treasure makes, over all its types: each roll on a
+/// table has [`MOST_ITEMS`] of its own.
+const MOST_TREASURE_ITEMS: u32 = 1_000_000;
+
 /// One row of a treasure table, as the roller reads it.
 #[derive(Debug, Clone)]
 struct Entry {
@@ -890,16 +903,32 @@ impl TreasureRules {
     /// (0x54d199). Pass an empty bundle for a new roll; passing the last
     /// result is the roller's Accumulate Rolls.
     pub fn roll(&self, rand: &mut Rand, counts: &Counts, coin: Coin, bundle: &mut Bundle) {
+        let mut left = MOST_TYPE_ROLLS;
+        let mut items = MOST_TREASURE_ITEMS;
         for (letter, &count) in counts.iter().enumerate() {
-            for _ in 0..count {
-                self.roll_type(rand, letter, coin, bundle);
+            for _ in 0..count.min(left) {
+                self.roll_type(rand, letter, coin, bundle, &mut items);
             }
+            if count > left {
+                let line = format!("!! Roll limit of {MOST_TYPE_ROLLS} exceeded.");
+                bundle.insert(Item::line(line), true);
+                break;
+            }
+            left -= count;
         }
         self.group_gems_and_art(bundle);
     }
 
-    /// One roll of treasure type `letter` (0 for A), without grouping.
-    fn roll_type(&self, rand: &mut Rand, letter: usize, coin: Coin, bundle: &mut Bundle) {
+    /// One roll of treasure type `letter` (0 for A), without grouping,
+    /// with `items` left to make.
+    fn roll_type(
+        &self,
+        rand: &mut Rand,
+        letter: usize,
+        coin: Coin,
+        bundle: &mut Bundle,
+        items: &mut u32,
+    ) {
         for &(percent, step) in TYPES[letter] {
             // One d100 per guarded step; the step runs on a roll at or
             // under the chance.
@@ -924,11 +953,11 @@ impl TreasureRules {
                 }
                 Rolls(a, table) => {
                     let n = amount(rand, a);
-                    self.roll_on(rand, n, table, bundle);
+                    self.roll_on(rand, n, table, bundle, items);
                 }
                 Tables(list) => {
                     for &(n, table) in list {
-                        self.roll_on(rand, n, table, bundle);
+                        self.roll_on(rand, n, table, bundle, items);
                     }
                 }
             }
@@ -936,14 +965,22 @@ impl TreasureRules {
     }
 
     /// `count` rolls on the table `name`, merged into `bundle`; nothing
-    /// when there is no such table (0x54e8bd).
-    fn roll_on(&self, rand: &mut Rand, count: i32, name: &str, bundle: &mut Bundle) {
+    /// when there is no such table (0x54e8bd). `items` is how many the
+    /// treasure may still make.
+    fn roll_on(
+        &self,
+        rand: &mut Rand,
+        count: i32,
+        name: &str,
+        bundle: &mut Bundle,
+        items: &mut u32,
+    ) {
         if let Some(&t) = self.by_name.get(name) {
             for _ in 0..count {
-                bundle.insert(
-                    self.roll_table_at(rand, t, 0, &mut MOST_ITEMS.clone()),
-                    true,
-                );
+                let given = MOST_ITEMS.min(*items);
+                let mut budget = given;
+                bundle.insert(self.roll_table_at(rand, t, 0, &mut budget), true);
+                *items -= given - budget;
             }
         }
     }
@@ -1054,7 +1091,7 @@ impl TreasureRules {
             unknown_0x24: Vec::new(),
             unknown_0x38: Vec::new(),
         });
-        for _ in 0..entry.spell_count as i32 {
+        for _ in 0..(entry.spell_count as i32).min(MOST_SPELLS) {
             let level = match self.flavor {
                 Flavor::Expansion => {
                     let span = max.wrapping_sub(min).wrapping_add(1).max(1);
@@ -1322,7 +1359,7 @@ impl Installation {
         let folder = self
             .path("UserDbas")
             .ok_or_else(|| Error::Invalid(tr("the installation has no UserDbas folder").into()))?;
-        crate::create::write_new(&folder.join("TreaBunU.dat"), &bytes)
+        crate::edit::write_file(&folder.join("TreaBunU.dat"), &bytes)
     }
 
     /// Saves `bundle` under `name`, refusing a name already used.
@@ -1432,6 +1469,58 @@ mod tests {
         }
         assert!(limit_lines > 0);
         assert!(items <= MOST_ITEMS + limit_lines, "{items}");
+    }
+
+    #[test]
+    // S-035, PL-018.
+    fn a_spell_count_from_a_row_is_bounded() {
+        let mut rules = looping_rules("");
+        rules.spells[0].push((true, 1, "Sleep".into()));
+        let mut entry = rules.tables[0].entries[0].clone();
+        entry.wizard = true;
+        entry.spell_levels = (1, 1);
+        let mut rand = Rand::seeded(3);
+        for (count, written) in [(7, 7), (100, 100), (50_000, 100), (u32::MAX, 0)] {
+            entry.spell_count = count;
+            let mut item = Item::new("Scroll", 1);
+            rules.write_spells(&mut rand, &entry, &mut item);
+            assert_eq!(item.extra.unwrap().unknown_0x10.len(), written);
+        }
+    }
+
+    #[test]
+    // S-036, PL-018.
+    fn letter_counts_from_a_record_are_bounded_together() {
+        let rules = looping_rules("");
+        let roll = |counts: &Counts| {
+            let mut bundle = Bundle::default();
+            rules.roll(&mut Rand::seeded(3), counts, Coin::Platinum, &mut bundle);
+            let limit = |i: &Item| i.name.starts_with("!! Roll limit");
+            bundle.items.iter().filter(|i| limit(i)).count()
+        };
+        let mut counts: Counts = [0; 26];
+        // As many as the original's largest encounter, and more.
+        counts[0] = 20_000;
+        counts[25] = 80_000;
+        assert_eq!(roll(&counts), 0);
+        // Unbounded, these take hours.
+        assert_eq!(roll(&[i32::MAX as u32; 26]), 1);
+    }
+
+    #[test]
+    fn the_rolls_of_a_treasure_share_one_item_limit() {
+        // Each roll alone would make MOST_ITEMS.
+        let rules = looping_rules_rolling("Loop", 2);
+        let (mut bundle, mut left) = (Bundle::default(), 2 * MOST_ITEMS + 5);
+        rules.roll_on(&mut Rand::seeded(3), 10, "Loop", &mut bundle, &mut left);
+        assert_eq!(left, 0);
+        let mut stack: Vec<&Item> = bundle.items.iter().collect();
+        let mut gems = 0;
+        while let Some(i) = stack.pop() {
+            gems += u32::from(i.name == "Gem");
+            stack.extend(i.contents.iter().flat_map(|b| &b.items));
+        }
+        assert!(gems <= 2 * MOST_ITEMS + 5, "{gems}");
     }
 
     #[test]

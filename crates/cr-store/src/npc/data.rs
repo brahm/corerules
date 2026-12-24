@@ -803,7 +803,7 @@ impl Klass {
                 let group = d.unknown_0x10[0];
                 let slots = d.unknown_0x264.to_vec();
                 let any = |t: &[[i32; 11]]| t.iter().flatten().any(|&s| s > 0);
-                let casts = any(&slots) || any(&d.unknown_0x13ec);
+                let casts = any(&slots) || any(&d.unknown_0x13ec[..]);
                 // The twelve lists start with the abilities offered, then
                 // the Expansion's eight lists in the same order.
                 let lists = [0x70, 0xa0, 0x2724, 0x2738, 0x2760, 0x274c, 0x2fa0, 0x2fcc]

@@ -335,7 +335,7 @@ impl Installation {
                 file = relative.as_str()
             ))
         })?;
-        let data = std::fs::read(&path).map_err(|source| Error::Io {
+        let data = crate::read_file(&path).map_err(|source| Error::Io {
             path: path.clone(),
             source,
         })?;
@@ -368,7 +368,7 @@ impl Installation {
             return None;
         }
         seen.push(path.clone());
-        let data = std::fs::read(path).ok()?;
+        let data = crate::read_file(&path).ok()?;
         let mut contents = Contents::parse(&data);
         if depth > 4 {
             return Some(contents);
@@ -943,7 +943,7 @@ impl Installation {
         }
         let license = self
             .path("License.txt")
-            .and_then(|p| std::fs::read(p).ok())
+            .and_then(|p| crate::read_file(&p).ok())
             .map(|d| {
                 d.iter()
                     .map(|&b| cr_formats::rtf::cp1252(b))

@@ -738,8 +738,8 @@ impl Installation {
         for (id, file, count) in id_map(flavor) {
             match self.path(&format!("Tables/{file}.tbl")) {
                 Some(path) => {
-                    let bytes =
-                        std::fs::read(&path).map_err(|source| crate::Error::Io { path, source })?;
+                    let bytes = crate::read_file(&path)
+                        .map_err(|source| crate::Error::Io { path, source })?;
                     tables.insert(id, TableFile::parse(&bytes, Some(count)));
                 }
                 None => missing.push(id),

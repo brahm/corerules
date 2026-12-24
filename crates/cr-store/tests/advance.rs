@@ -103,7 +103,7 @@ fn adding_experience_matches_the_original() {
             .add_experience(&mut borin, 0, 10000, true, 3, &mut dice)
             .unwrap();
         assert_eq!(borin.data.unknown_0x1618[0], 11000);
-        let rolls = borin.data.unknown_0xc60;
+        let rolls = borin.data.unknown_0xc60.clone();
         rules
             .add_experience(&mut borin, 0, -10000, false, 3, &mut dice)
             .unwrap();

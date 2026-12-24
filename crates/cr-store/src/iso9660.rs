@@ -21,8 +21,13 @@ pub struct Entry {
     pub name: String,
     pub is_dir: bool,
     extent: u32,
-    size: u32,
+    /// In bytes; of a folder, the size of its records.
+    pub size: u32,
 }
+
+/// The most bytes the records of one folder take, some 10,000 names: the
+/// list of a folder is kept while those inside it are read.
+const MOST_FOLDER_BYTES: u32 = 1 << 20;
 
 /// An ISO 9660 image, read by sector; Joliet names when it has them.
 pub struct Image {
@@ -111,6 +116,9 @@ impl Image {
 
     /// The entries of a folder, without `.` and `..`.
     pub fn list(&self, dir: &Entry) -> io::Result<Vec<Entry>> {
+        if dir.size > MOST_FOLDER_BYTES {
+            return Err(invalid("folder too large"));
+        }
         let data = self.read(dir)?;
         let mut entries = Vec::new();
         let mut at = 0;
@@ -190,11 +198,11 @@ fn invalid(message: &str) -> io::Error {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// A directory record for `name`.
-    fn rec(name: &[u8], extent: u32, size: u32, dir: bool) -> Vec<u8> {
+    pub(crate) fn rec(name: &[u8], extent: u32, size: u32, dir: bool) -> Vec<u8> {
         let mut r = vec![0u8; 33];
         r[2..6].copy_from_slice(&extent.to_le_bytes());
         r[10..14].copy_from_slice(&size.to_le_bytes());
@@ -208,26 +216,32 @@ mod tests {
         r
     }
 
+    /// An image: the primary descriptor in sector 16, the terminator in
+    /// 17, and `sectors` from 18 on, the first of them the root folder.
+    pub(crate) fn image(sectors: &[Vec<u8>]) -> Vec<u8> {
+        const S: usize = SECTOR as usize;
+        let mut img = vec![0u8; (18 + sectors.len()) * S];
+        let pvd = &mut img[16 * S..17 * S];
+        pvd[0] = 1;
+        pvd[1..6].copy_from_slice(b"CD001");
+        pvd[128..130].copy_from_slice(&2048u16.to_le_bytes());
+        let root = rec(&[0], 18, 2048, true);
+        pvd[156..156 + root.len()].copy_from_slice(&root);
+        img[17 * S] = 255;
+        img[17 * S + 1..17 * S + 6].copy_from_slice(b"CD001");
+        for (at, sector) in (18 * S..).step_by(S).zip(sectors) {
+            img[at..at + sector.len()].copy_from_slice(sector);
+        }
+        img
+    }
+
     #[test]
     fn reads_a_small_image() {
-        // Sector 16: primary descriptor, 17: terminator, 18: root, 19: file.
-        let mut img = vec![0u8; 20 * SECTOR as usize];
-        let pvd = 16 * SECTOR as usize;
-        img[pvd] = 1;
-        img[pvd + 1..pvd + 6].copy_from_slice(b"CD001");
-        img[pvd + 128..pvd + 130].copy_from_slice(&2048u16.to_le_bytes());
-        let root = rec(&[0], 18, 2048, true);
-        img[pvd + 156..pvd + 156 + root.len()].copy_from_slice(&root);
-        let term = 17 * SECTOR as usize;
-        img[term] = 255;
-        img[term + 1..term + 6].copy_from_slice(b"CD001");
         let mut dir = rec(&[0], 18, 2048, true);
         dir.extend(rec(&[1], 18, 2048, true));
         dir.extend(rec(b"RACE.DAT;1", 19, 5, false));
         dir.extend(rec(b"BOOKS", 18, 2048, true));
-        let at = 18 * SECTOR as usize;
-        img[at..at + dir.len()].copy_from_slice(&dir);
-        img[19 * SECTOR as usize..][..5].copy_from_slice(b"hello");
+        let img = image(&[dir, b"hello".to_vec()]);
 
         let path = std::env::temp_dir().join(format!("cr-iso-test-{}.iso", std::process::id()));
         std::fs::write(&path, &img).unwrap();
@@ -261,21 +275,21 @@ mod tests {
         }
         assert!(record(&rec(&joliet, 19, 5, false), true).is_none());
 
-        let mut img = vec![0u8; 20 * SECTOR as usize];
-        let pvd = 16 * SECTOR as usize;
-        img[pvd] = 1;
-        img[pvd + 1..pvd + 6].copy_from_slice(b"CD001");
-        img[pvd + 128..pvd + 130].copy_from_slice(&2048u16.to_le_bytes());
-        let root = rec(&[0], 18, 2048, true);
-        img[pvd + 156..pvd + 156 + root.len()].copy_from_slice(&root);
-        let term = 17 * SECTOR as usize;
-        img[term] = 255;
-        img[term + 1..term + 6].copy_from_slice(b"CD001");
+        let img = image(&[Vec::new(), Vec::new()]);
         let path = std::env::temp_dir().join(format!("cr-iso-size-{}.iso", std::process::id()));
         std::fs::write(&path, &img).unwrap();
         let image = Image::open(&path).unwrap();
         let (_, huge) = record(&rec(b"BIG.DAT;1", 19, u32::MAX, false), false).unwrap();
         assert!(image.read(&huge).is_err());
+        // A folder is refused by its size, whatever the image holds.
+        let folder = |size| record(&rec(b"A", 0, size, true), false).unwrap().1;
+        let sparse = std::fs::File::options().write(true).open(&path).unwrap();
+        sparse.set_len(2 * u64::from(MOST_FOLDER_BYTES)).unwrap();
+        assert!(image.list(&folder(18 * SECTOR as u32)).is_err());
+        let last = 17 * SECTOR as u32;
+        assert!(image.read(&folder(MOST_FOLDER_BYTES + last)).is_ok());
+        let refused = image.list(&folder(MOST_FOLDER_BYTES + 1)).unwrap_err();
+        assert_eq!(refused.to_string(), "folder too large");
         std::fs::remove_file(path).unwrap();
     }
 }
