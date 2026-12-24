@@ -16,8 +16,9 @@ The lines below the markers were written by hand before the kit 2.0.
 <!-- records: begin, after 689e0ad -->
 <!-- Built by scripts/records.py from the commits of main: edit the pull request, not these lines. -->
 
-## Changes since the last release
+## Changes in v1.2.1 (2026-12-24)
 
+* Release 1.2.1: the fixes of the audits, on Linux, Windows 11 and macOS (#153)
 * Keep following a linked folder when saving (#152)
 * Bound encounter templates and keep the sheet export safe to open (#151)
 * Close the findings of the security audit of phase P7 (#150)
@@ -33,7 +34,7 @@ The lines below the markers were written by hand before the kit 2.0.
 
 A maintenance release: the fixes of the audit of the whole code for bugs,
 slow paths and security, the maintenance guide and the code map. Its pull
-requests, #145 to #152, are the lines above, between the markers. Before
+requests, #145 to #153, are the lines above, between the markers. Before
 them:
 
 * Added: The project follows Project Kit: rules for coding agents, the

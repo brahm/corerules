@@ -177,7 +177,7 @@ mod tests {
     use super::*;
 
     /// About's What's New is the metainfo's newest release, which has to
-    /// be this version.
+    /// be this version (PL-020: a release records itself in the metainfo).
     #[test]
     fn newest_release_is_this_version() {
         let release = &METAINFO[METAINFO.find("<release ").unwrap()..];
