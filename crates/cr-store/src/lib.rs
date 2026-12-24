@@ -231,7 +231,7 @@ impl Installation {
                 )));
             }
         };
-        fs::read(&path).map_err(|source| Error::Io { path, source })
+        read_file(&path).map_err(|source| Error::Io { path, source })
     }
 
     /// The character list (`Chars/index.chr`). A missing index means no characters.
@@ -242,7 +242,7 @@ impl Installation {
                 entries: Vec::new(),
             });
         };
-        let data = fs::read(&path).map_err(|source| Error::Io {
+        let data = read_file(&path).map_err(|source| Error::Io {
             path: path.clone(),
             source,
         })?;
@@ -264,6 +264,20 @@ impl Installation {
             .collect();
         files.sort_by_key(|p| p.file_name().map(|n| n.to_ascii_lowercase()));
         Ok(files)
+    }
+}
+
+/// Reads a whole file of an installation, which someone else may have
+/// made: a link to a device or a pipe in place of a file is an error, as
+/// reading one would not end.
+fn read_file(path: &Path) -> io::Result<Vec<u8>> {
+    if fs::metadata(path)?.is_file() {
+        fs::read(path)
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "not a regular file",
+        ))
     }
 }
 
@@ -339,7 +353,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    // S-033, B-011.
+    // S-033, PL-018.
     fn the_write_test_does_not_follow_a_planted_link() {
         let root = std::env::temp_dir().join(format!("cr-store-probe-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
@@ -351,6 +365,22 @@ mod tests {
         std::os::unix::fs::symlink(&outside, folder.join(probe)).unwrap();
         assert!(can_write_in(&folder));
         assert_eq!(fs::read(&outside).unwrap(), b"mine");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    // PL-018, S-039.
+    fn a_device_in_place_of_a_data_file_is_not_read() {
+        let root = std::env::temp_dir().join(format!("cr-store-device-{}", std::process::id()));
+        fs::create_dir_all(root.join("Database")).unwrap();
+        fs::create_dir_all(root.join("Chars")).unwrap();
+        for file in ["Database/Race.dat", "Chars/index.chr"] {
+            std::os::unix::fs::symlink("/dev/zero", root.join(file)).unwrap();
+        }
+        let install = Installation::open(&root).unwrap();
+        assert!(install.read("Database/Race.dat").is_err());
+        assert!(install.characters().is_err());
         fs::remove_dir_all(root).unwrap();
     }
 

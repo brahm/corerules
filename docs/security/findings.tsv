@@ -29,12 +29,14 @@ S-025	confirmed	low	Business logic	crates/cr-store/src	2026-12-23	audit 2026-12-
 S-026	confirmed	low	Business logic	crates/cr-store/src/userdb/classes	2026-12-23	audit 2026-12-23	B-005	fixed	2026-12-24 pull request #148, observed by the audit of phase P7	897527e7e470
 S-027	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request #148	-	fixed	2026-12-23 pull request Fix bugs, performance and security	-
 S-028	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-23	security-review of the pull request #148	B-007	open	-	fbe452a654f4
-S-029	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-24	audit 2026-12-24	B-013	open	-	892c7c959444
-S-030	confirmed	low	Resource and file handling	crates/cr-win/src	2026-12-24	audit 2026-12-24	B-012	open	-	e16e3284c9e9
-S-031	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-012	open	-	f44856cadba7
-S-032	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-012	open	-	2dffa32fe035
-S-033	confirmed	medium	Business logic	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-011	open	-	df5d8c97a6e3
-S-034	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	open	-	7a0ec6f15964
-S-035	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	open	-	442b0d2fe26b
-S-036	confirmed	low	Business logic	crates/cr-app/src	2026-12-24	audit 2026-12-24	B-013	open	-	e423b72b65e1
-S-037	confirmed	low	Business logic	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	open	-	d7067857c1e8
+S-029	confirmed	low	Resource and file handling	crates/cr-app/src	2026-12-24	audit 2026-12-24	B-013	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	892c7c959444
+S-030	confirmed	low	Resource and file handling	crates/cr-win/src	2026-12-24	audit 2026-12-24	B-012	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	e16e3284c9e9
+S-031	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-012	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	f44856cadba7
+S-032	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-012	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	2dffa32fe035
+S-033	confirmed	medium	Business logic	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-011	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	df5d8c97a6e3
+S-034	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	7a0ec6f15964
+S-035	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	442b0d2fe26b
+S-036	confirmed	low	Business logic	crates/cr-app/src	2026-12-24	audit 2026-12-24	B-013	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	e423b72b65e1
+S-037	confirmed	low	Business logic	crates/cr-store/src	2026-12-24	audit 2026-12-24	B-013	fixed	2026-12-24 pull request Close the findings of the security audit of phase P7	d7067857c1e8
+S-038	confirmed	low	Business logic	crates/cr-store/src	2026-12-24	security-review of the fixes of phase P7	B-017	open	-	-
+S-039	confirmed	low	Resource and file handling	crates/cr-store/src	2026-12-24	security-review of the fixes of phase P7	-	fixed	2026-12-24 Close the findings of the security audit of phase P7	-

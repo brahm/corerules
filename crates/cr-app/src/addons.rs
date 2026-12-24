@@ -1130,7 +1130,7 @@ mod tests {
     }
 
     #[test]
-    // S-029, B-013.
+    // S-029, PL-018.
     fn one_picture_placed_many_times_stops_at_the_quota() {
         let root = std::env::temp_dir().join(format!("cr-addons-quota-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);

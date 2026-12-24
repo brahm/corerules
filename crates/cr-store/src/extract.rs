@@ -149,6 +149,11 @@ impl Tree {
                 quota.take(data.len() as u64)?;
                 out.write_all(&data)
             }
+            // A pipe or a device is not a file of the installation.
+            (_, Node::Path(p)) if !p.is_file() => Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "not a regular file",
+            )),
             // One byte past the quota tells that the file goes on.
             (_, Node::Path(p)) => {
                 let mut file = File::open(p)?.take(quota.bytes + 1);
@@ -470,7 +475,7 @@ mod tests {
     use crate::iso9660::tests::{image, rec};
 
     #[test]
-    // S-034, B-013.
+    // S-034, PL-018.
     fn an_image_whose_folders_share_an_extent_is_not_copied_without_end() {
         let base = std::env::temp_dir().join(format!("cr-extract-iso-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);

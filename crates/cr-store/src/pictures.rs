@@ -917,7 +917,7 @@ mod tests {
     }
 
     #[test]
-    // S-037, B-013.
+    // S-037, PL-018.
     fn a_stored_path_does_not_leave_the_installation() {
         let base = std::env::temp_dir().join(format!("cr-pictures-out-{}", std::process::id()));
         let root = base.join("data");

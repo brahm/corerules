@@ -471,7 +471,24 @@ closed B-005. The message of #148 says 23 security findings are fixed,
 each with a test that failed first. The right figures are 23 confirmed
 and 22 fixed, with S-028 open in B-007. The fixes of the GTK, Windows and
 Swift code and of the workflows have no test of their own. The GTK app
-also still writes packages in place (B-014).
+also still wrote packages in place (B-014). PL-018 fixed B-011 to B-014
+the same day.
+
+### D-058: limits on what a file may ask for (2026-12-24)
+
+Decision. A treasure, an add-on import and an extraction stop at limits
+the original does not have. The values are in D-058.
+
+Why. Wagner Brahm chose on 2026-12-24 to fix the findings of the audit
+of phase P7 now. Four of them are a number in a file that drives a loop,
+so each needs a limit. Each value is well above what is known: 1,081
+monsters in the largest encounter, 668 pictures in the largest
+collection of add-ons, 7 spells in the largest scroll row. Assumed by
+the agent, to be confirmed.
+
+Consequences. A file within the limits gives what it gave before, with
+the same random draws. Past a limit, a treasure ends with a line that
+says so, an import with a warning and an extraction with an error.
 
 ## What changed direction, and what it cost
 
@@ -482,7 +499,8 @@ a `.zip` and Import Add-ons (D-026 replaced by D-045).
 ## Where the project stands, and what comes next
 
 On 2026-12-24: P7, the maintenance documentation, is done (D-057), in 2
-days of the 3 estimated. On 2026-12-23: P7 started.
+days of the 3 estimated, and the findings of its security audit that
+need no decision are fixed (PL-018). On 2026-12-23: P7 started.
 On 2026-12-12: the project follows the kit 2.0. On 2026-12-09: 1.2.0 is the latest release, on the three systems.
 Development is paused (D-053); the rest of step 4 waits in P6 until
 Wagner Brahm resumes it and plans it again.

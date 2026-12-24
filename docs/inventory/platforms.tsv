@@ -18,3 +18,4 @@ PL-014	Out of scope	Windows-only User Options and the Options › Interface and 
 PL-017	Maintenance	The code review of the whole repository for bugs, slow paths and security problems (the audits B-001 and B-002), with the confirmed findings fixed under a test each	In	Done	-	P6	docs/audits/2026-12-23.md and docs/security; the tests cite the id
 PL-015	Maintenance	Documentation for a person maintaining the project by hand: a maintenance guide and a map of every source file, kept in step with the code by a check	In	Done	-	P7	docs/specs/PL-015-maintenance-documentation.md
 PL-016	Maintenance	Every source file and every public item commented by the standard of CONTRIBUTING.md, with a test that keeps it so	In	Done	-	P7	docs/specs/PL-016-code-comments.md
+PL-018	Maintenance	The findings of the security audit of phase P7 that need no decision, and the package write of the GTK app, fixed under a test each (B-011 to B-014)	In	Done	-	P6	docs/security; the tests cite the id

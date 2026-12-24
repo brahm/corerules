@@ -320,7 +320,7 @@ impl Book {
     /// Reads and parses the book (no installation needed, so it can run
     /// on another thread).
     pub fn read(&self) -> Result<Document> {
-        let data = std::fs::read(&self.path).map_err(|source| Error::Io {
+        let data = crate::read_file(&self.path).map_err(|source| Error::Io {
             path: self.path.clone(),
             source,
         })?;

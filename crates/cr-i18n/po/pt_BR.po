@@ -505,7 +505,7 @@ msgstr[1] "{n} peças de ouro · faltam {money}"
 #: crates/cr-gtk/src/main.rs:2695
 #: crates/cr-store/src/catalog.rs:194
 #: crates/cr-store/src/catalog.rs:1011
-#: crates/cr-store/src/treasure.rs:469
+#: crates/cr-store/src/treasure.rs:473
 #: crates/cr-store/src/userdb/tables.rs:355
 msgid "Equipment"
 msgstr "Equipamento"
@@ -692,7 +692,7 @@ msgstr "Classe"
 #: crates/cr-gtk/src/userdb/levels.rs:669
 #: crates/cr-mac-ffi/src/record.rs:1307
 #: crates/cr-store/src/catalog.rs:1141
-#: crates/cr-store/src/treasure.rs:476
+#: crates/cr-store/src/treasure.rs:480
 #: crates/cr-store/src/userdb/classes/pages.rs:98
 #: crates/cr-store/src/userdb/parts.rs:111
 #: crates/cr-win/src/app/record.rs:1030
@@ -879,7 +879,7 @@ msgstr "Perícias comuns"
 #: crates/cr-app/src/editor/combat.rs:303
 #: crates/cr-gtk/src/combat.rs:705
 #: crates/cr-gtk/src/create.rs:2373
-#: crates/cr-store/src/treasure.rs:473
+#: crates/cr-store/src/treasure.rs:477
 #: crates/cr-store/src/userdb/parts/pages.rs:272
 #: crates/cr-store/src/userdb/parts.rs:105
 msgid "Traits"
@@ -889,7 +889,7 @@ msgstr "Traços"
 #: crates/cr-app/src/editor/combat.rs:315
 #: crates/cr-gtk/src/combat.rs:718
 #: crates/cr-gtk/src/create.rs:2403
-#: crates/cr-store/src/treasure.rs:474
+#: crates/cr-store/src/treasure.rs:478
 #: crates/cr-store/src/userdb/parts.rs:106
 msgid "Disadvantages"
 msgstr "Desvantagens"
@@ -909,7 +909,7 @@ msgstr "Idiomas aprendidos"
 #: crates/cr-app/src/editor/combat.rs:120
 #: crates/cr-gtk/src/combat.rs:495
 #: crates/cr-gtk/src/create.rs:2498
-#: crates/cr-store/src/treasure.rs:465
+#: crates/cr-store/src/treasure.rs:469
 #: crates/cr-store/src/userdb/classes/pages.rs:555
 #: crates/cr-store/src/userdb/parts/pages.rs:261
 msgid "Weapon Proficiencies"
@@ -2070,7 +2070,7 @@ msgstr "Rolou {roll}, que não tem modelo"
 #: crates/cr-app/src/encounter.rs:932
 #: crates/cr-gtk/src/encounter.rs:1772
 #: crates/cr-store/src/encounter.rs:456
-#: crates/cr-store/src/treasure.rs:1254
+#: crates/cr-store/src/treasure.rs:1275
 #: crates/cr-store/src/userdb.rs:785
 msgid "A name must be supplied."
 msgstr "É preciso informar um nome."
@@ -2258,13 +2258,13 @@ msgstr "Raças"
 
 #: crates/cr-app/src/packages.rs:27
 #: crates/cr-store/src/catalog.rs:237
-#: crates/cr-store/src/treasure.rs:464
+#: crates/cr-store/src/treasure.rs:468
 msgid "Wizard Spells"
 msgstr "Magias de mago"
 
 #: crates/cr-app/src/packages.rs:28
 #: crates/cr-store/src/catalog.rs:238
-#: crates/cr-store/src/treasure.rs:472
+#: crates/cr-store/src/treasure.rs:476
 msgid "Priest Spells"
 msgstr "Magias de sacerdote"
 
@@ -2440,7 +2440,7 @@ msgstr "{file} (não está nesta instalação)"
 #: crates/cr-mac-ffi/src/wizard.rs:924
 #: crates/cr-store/src/catalog.rs:186
 #: crates/cr-store/src/catalog.rs:1004
-#: crates/cr-store/src/treasure.rs:462
+#: crates/cr-store/src/treasure.rs:466
 #: crates/cr-store/src/userdb/classes/pages.rs:89
 #: crates/cr-store/src/userdb/tables.rs:358
 #: crates/cr-win/src/app/create.rs:1155
@@ -2450,7 +2450,7 @@ msgstr "Armas"
 #: crates/cr-app/src/pictures.rs:82
 #: crates/cr-store/src/catalog.rs:191
 #: crates/cr-store/src/catalog.rs:1012
-#: crates/cr-store/src/treasure.rs:463
+#: crates/cr-store/src/treasure.rs:467
 #: crates/cr-store/src/userdb/classes/pages.rs:90
 #: crates/cr-store/src/userdb/tables.rs:354
 msgid "Armor"
@@ -2458,14 +2458,14 @@ msgstr "Armaduras"
 
 #: crates/cr-app/src/pictures.rs:84
 #: crates/cr-store/src/catalog.rs:200
-#: crates/cr-store/src/treasure.rs:470
+#: crates/cr-store/src/treasure.rs:474
 #: crates/cr-store/src/userdb/classes/pages.rs:93
 #: crates/cr-store/src/userdb/tables.rs:357
 msgid "Magical Items"
 msgstr "Itens mágicos"
 
 #: crates/cr-app/src/pictures.rs:85
-#: crates/cr-store/src/treasure.rs:475
+#: crates/cr-store/src/treasure.rs:479
 #: crates/cr-store/src/userdb/parts.rs:107
 #: crates/cr-store/src/userdb/tables.rs:356
 msgid "Gems and Art"
@@ -3938,7 +3938,7 @@ msgstr "Qualquer combinação, uma classe de cada grupo"
 #: crates/cr-gtk/src/create.rs:1551
 #: crates/cr-mac-ffi/src/wizard.rs:475
 #: crates/cr-store/src/catalog.rs:1087
-#: crates/cr-store/src/treasure.rs:467
+#: crates/cr-store/src/treasure.rs:471
 #: crates/cr-store/src/userdb/parts.rs:102
 #: crates/cr-win/src/app/create.rs:591
 msgid "Racial Abilities"
@@ -4387,7 +4387,7 @@ msgstr "Equipamento padrão"
 #: crates/cr-gtk/src/create.rs:4708
 #: crates/cr-mac-ffi/src/wizard.rs:1142
 #: crates/cr-store/src/treasure/edit.rs:17
-#: crates/cr-store/src/treasure.rs:478
+#: crates/cr-store/src/treasure.rs:482
 #: crates/cr-win/src/app/create.rs:1325
 msgid "Money"
 msgstr "Dinheiro"
@@ -4932,7 +4932,7 @@ msgstr "Excluir tabela"
 #: crates/cr-gtk/src/encounter.rs:1781
 #: crates/cr-mac-ffi/src/encounter.rs:1032
 #: crates/cr-store/src/encounter.rs:458
-#: crates/cr-store/src/treasure.rs:1256
+#: crates/cr-store/src/treasure.rs:1277
 #: crates/cr-store/src/userdb.rs:786
 #: crates/cr-win/src/app.rs:1502
 msgid "Name already used."
@@ -8119,7 +8119,7 @@ msgstr "Comuns"
 
 #: crates/cr-store/src/catalog.rs:1006
 #: crates/cr-store/src/catalog.rs:1085
-#: crates/cr-store/src/treasure.rs:468
+#: crates/cr-store/src/treasure.rs:472
 #: crates/cr-store/src/userdb/parts.rs:103
 #: crates/cr-store/src/userdb/races.rs:543
 #: crates/cr-store/src/userdb/races.rs:544
@@ -8213,7 +8213,7 @@ msgid "Schools"
 msgstr "Escolas"
 
 #: crates/cr-store/src/catalog.rs:1197
-#: crates/cr-store/src/treasure.rs:480
+#: crates/cr-store/src/treasure.rs:484
 #: crates/cr-store/src/userdb/parts.rs:115
 #: crates/cr-store/src/userdb/spells.rs:154
 #: crates/cr-store/src/userdb/spells.rs:155
@@ -9176,7 +9176,7 @@ msgid "{encounter}: the NPC {name} is a {version} character, which Core Rules 2.
 msgstr "{encounter}: o PdM {name} é um personagem {version}, que o Core Rules 2.0 não consegue ler"
 
 #: crates/cr-store/src/encounter.rs:811
-#: crates/cr-store/src/treasure.rs:1340
+#: crates/cr-store/src/treasure.rs:1361
 msgid "the installation has no UserDbas folder"
 msgstr "a instalação não tem a pasta UserDbas"
 
@@ -9228,19 +9228,19 @@ msgstr "O pacote não tem combinações de raça e classe para a raça {race}"
 msgid "No race/class combinations could be added for the race {race}"
 msgstr "Não foi possível adicionar combinações de raça e classe para a raça {race}"
 
-#: crates/cr-store/src/extract.rs:194
+#: crates/cr-store/src/extract.rs:205
 msgid "The home folder is not known"
 msgstr "A pasta pessoal não é conhecida"
 
-#: crates/cr-store/src/extract.rs:230
+#: crates/cr-store/src/extract.rs:241
 msgid "Cannot save into {path}"
 msgstr "Não é possível salvar em {path}"
 
-#: crates/cr-store/src/extract.rs:264
+#: crates/cr-store/src/extract.rs:275
 msgid "{path} is neither a folder nor a CD image (.iso)"
 msgstr "{path} não é uma pasta nem uma imagem de CD (.iso)"
 
-#: crates/cr-store/src/extract.rs:371
+#: crates/cr-store/src/extract.rs:382
 msgid "{path} already exists; move it away first"
 msgstr "{path} já existe; mova-o para outro lugar antes"
 
@@ -9509,7 +9509,7 @@ msgstr "{file} já existe"
 msgid "The installation has no Chars folder"
 msgstr "A instalação não tem a pasta Chars"
 
-#: crates/cr-store/src/pictures.rs:629
+#: crates/cr-store/src/pictures.rs:638
 msgid "{file} is not a BMP, JPEG, GIF or PNG picture"
 msgstr "{file} não é uma imagem BMP, JPEG, GIF ou PNG"
 
@@ -9880,7 +9880,7 @@ msgstr[0] "{n} rolagem"
 msgstr[1] "{n} rolagens"
 
 #: crates/cr-store/src/treasure/edit.rs:18
-#: crates/cr-store/src/treasure.rs:479
+#: crates/cr-store/src/treasure.rs:483
 #: crates/cr-store/src/userdb/parts.rs:114
 #: crates/cr-store/src/userdb/tables.rs:374
 msgid "Count"
@@ -9978,50 +9978,50 @@ msgstr "Não é possível colocar um item dentro dele mesmo."
 msgid "The selected destination is a spell. Spells cannot hold other objects."
 msgstr "O destino selecionado é uma magia. Magias não podem conter outros objetos."
 
-#: crates/cr-store/src/treasure.rs:466
+#: crates/cr-store/src/treasure.rs:470
 #: crates/cr-store/src/userdb/classes/pages.rs:554
 msgid "Non-Weapon Proficiencies"
 msgstr "Perícias comuns"
 
-#: crates/cr-store/src/treasure.rs:471
+#: crates/cr-store/src/treasure.rs:475
 #: crates/cr-store/src/userdb/parts.rs:104
 msgid "Schools of Magic"
 msgstr "Escolas de magia"
 
-#: crates/cr-store/src/treasure.rs:477
+#: crates/cr-store/src/treasure.rs:481
 msgid "Character Kits"
 msgstr "Kits de personagem"
 
-#: crates/cr-store/src/treasure.rs:481
-#: crates/cr-store/src/treasure.rs:482
+#: crates/cr-store/src/treasure.rs:485
+#: crates/cr-store/src/treasure.rs:486
 msgid "Unknown"
 msgstr "Desconhecido"
 
-#: crates/cr-store/src/treasure.rs:514
+#: crates/cr-store/src/treasure.rs:518
 msgid "GP Value: {value}"
 msgstr "Valor em po: {value}"
 
-#: crates/cr-store/src/treasure.rs:515
+#: crates/cr-store/src/treasure.rs:519
 msgid "XP Value: {value}"
 msgstr "Valor em XP: {value}"
 
-#: crates/cr-store/src/treasure.rs:516
+#: crates/cr-store/src/treasure.rs:520
 msgid "Magical Items: {count}"
 msgstr "Itens mágicos: {count}"
 
-#: crates/cr-store/src/treasure.rs:526
+#: crates/cr-store/src/treasure.rs:530
 msgid "Number of {name}: {count}"
 msgstr "Número de {name}: {count}"
 
-#: crates/cr-store/src/treasure.rs:531
+#: crates/cr-store/src/treasure.rs:535
 msgid "XP Value of {name}: {value}"
 msgstr "Valor em XP de {name}: {value}"
 
-#: crates/cr-store/src/treasure.rs:536
+#: crates/cr-store/src/treasure.rs:540
 msgid "GP Value of {name}: {value}"
 msgstr "Valor em po de {name}: {value}"
 
-#: crates/cr-store/src/treasure.rs:579
+#: crates/cr-store/src/treasure.rs:583
 msgid "no Treasure.dat in the installation"
 msgstr "não há Treasure.dat na instalação"
 

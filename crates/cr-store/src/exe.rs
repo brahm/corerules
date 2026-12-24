@@ -78,7 +78,7 @@ impl Image {
                 file = relative
             )));
         };
-        let bytes = std::fs::read(&path).map_err(|source| Error::Io {
+        let bytes = crate::read_file(&path).map_err(|source| Error::Io {
             path: path.clone(),
             source,
         })?;

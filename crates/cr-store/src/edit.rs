@@ -449,7 +449,7 @@ mod tests {
     /// as an archive unpacked with its links could bring them.
     #[cfg(unix)]
     #[test]
-    // S-033, B-011.
+    // S-033, PL-018.
     fn a_planted_link_is_replaced_and_not_followed() {
         use std::os::unix::fs::{PermissionsExt, symlink};
         let base = std::env::temp_dir().join(format!("cr-edit-links-{}", std::process::id()));

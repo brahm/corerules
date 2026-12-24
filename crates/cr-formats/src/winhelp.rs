@@ -1292,7 +1292,7 @@ mod tests {
     }
 
     #[test]
-    // S-031, B-012: the bound on one record let many share their bytes.
+    // S-031, PL-018: the bound on one record let many share their bytes.
     fn records_that_share_bytes_do_not_multiply_the_text() {
         // Headers of 41 bytes, all pointing at the phrase references
         // after the last of them, each expanding to MAX_EXPANDED.
@@ -1316,7 +1316,7 @@ mod tests {
     }
 
     #[test]
-    // S-032, B-012: the cap of the book reader, missing here.
+    // S-032, PL-018: the cap of the book reader, missing here.
     fn tab_stops_and_links_are_not_multiplied_by_the_paragraphs() {
         let mut data1 = vec![0x80, 0x00, 0x00]; // two sizes, unused here
         data1.extend_from_slice(&[0; 4]);
@@ -1337,7 +1337,7 @@ mod tests {
     }
 
     #[test]
-    // S-031, B-012: a byte of a record can cost a whole paragraph.
+    // S-031, PL-018: a byte of a record can cost a whole paragraph.
     fn paragraphs_are_counted_with_the_text() {
         let mut data1 = vec![0x80, 0x00, 0x00];
         data1.extend_from_slice(&[0; 4]);

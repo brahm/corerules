@@ -1472,7 +1472,7 @@ mod tests {
     }
 
     #[test]
-    // S-035, B-013.
+    // S-035, PL-018.
     fn a_spell_count_from_a_row_is_bounded() {
         let mut rules = looping_rules("");
         rules.spells[0].push((true, 1, "Sleep".into()));
@@ -1489,7 +1489,7 @@ mod tests {
     }
 
     #[test]
-    // S-036, B-013.
+    // S-036, PL-018.
     fn letter_counts_from_a_record_are_bounded_together() {
         let rules = looping_rules("");
         let roll = |counts: &Counts| {

@@ -195,7 +195,7 @@ mod tests {
     }
 
     #[test]
-    // S-030, B-012: the limit was sized with a bundle, the smallest record.
+    // S-030, PL-018: the limit was sized with a bundle, the smallest record.
     fn the_largest_records_nest_to_the_limit_on_a_small_stack() {
         use crate::classes::Class;
         use crate::encounter::NpcPackage;
