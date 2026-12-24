@@ -379,8 +379,13 @@ mod tests {
             std::os::unix::fs::symlink("/dev/zero", root.join(file)).unwrap();
         }
         let install = Installation::open(&root).unwrap();
-        assert!(install.read("Database/Race.dat").is_err());
-        assert!(install.characters().is_err());
+        let errors = [
+            install.read("Database/Race.dat").unwrap_err(),
+            install.characters().unwrap_err(),
+        ];
+        for e in errors {
+            assert!(e.to_string().contains("not a regular file"), "{e}");
+        }
         fs::remove_dir_all(root).unwrap();
     }
 
