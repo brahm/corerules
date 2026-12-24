@@ -369,9 +369,9 @@ pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
 
 /// Makes `path` from what `fill` writes, with the permissions of `like`
 /// when it is there. The folder may come from someone else, with a
-/// symbolic link in place of a name written here: the temporary file is
+/// symbolic link in place of a file written here: the temporary file is
 /// always a new one, and the rename takes the place of a link, so nothing
-/// is written through it.
+/// is written through it. A link in place of the folder is followed.
 fn write_through(
     path: &Path,
     like: &Path,

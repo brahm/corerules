@@ -377,6 +377,10 @@ const MOST_SPELLS: i32 = 100;
 /// times its number, and the original's own records have 1,081 monsters.
 const MOST_TYPE_ROLLS: u32 = 100_000;
 
+/// The most items one treasure makes, over all its types: each roll on a
+/// table has [`MOST_ITEMS`] of its own.
+const MOST_TREASURE_ITEMS: u32 = 1_000_000;
+
 /// One row of a treasure table, as the roller reads it.
 #[derive(Debug, Clone)]
 struct Entry {
@@ -900,9 +904,10 @@ impl TreasureRules {
     /// result is the roller's Accumulate Rolls.
     pub fn roll(&self, rand: &mut Rand, counts: &Counts, coin: Coin, bundle: &mut Bundle) {
         let mut left = MOST_TYPE_ROLLS;
+        let mut items = MOST_TREASURE_ITEMS;
         for (letter, &count) in counts.iter().enumerate() {
             for _ in 0..count.min(left) {
-                self.roll_type(rand, letter, coin, bundle);
+                self.roll_type(rand, letter, coin, bundle, &mut items);
             }
             if count > left {
                 let line = format!("!! Roll limit of {MOST_TYPE_ROLLS} exceeded.");
@@ -914,8 +919,16 @@ impl TreasureRules {
         self.group_gems_and_art(bundle);
     }
 
-    /// One roll of treasure type `letter` (0 for A), without grouping.
-    fn roll_type(&self, rand: &mut Rand, letter: usize, coin: Coin, bundle: &mut Bundle) {
+    /// One roll of treasure type `letter` (0 for A), without grouping,
+    /// with `items` left to make.
+    fn roll_type(
+        &self,
+        rand: &mut Rand,
+        letter: usize,
+        coin: Coin,
+        bundle: &mut Bundle,
+        items: &mut u32,
+    ) {
         for &(percent, step) in TYPES[letter] {
             // One d100 per guarded step; the step runs on a roll at or
             // under the chance.
@@ -940,11 +953,11 @@ impl TreasureRules {
                 }
                 Rolls(a, table) => {
                     let n = amount(rand, a);
-                    self.roll_on(rand, n, table, bundle);
+                    self.roll_on(rand, n, table, bundle, items);
                 }
                 Tables(list) => {
                     for &(n, table) in list {
-                        self.roll_on(rand, n, table, bundle);
+                        self.roll_on(rand, n, table, bundle, items);
                     }
                 }
             }
@@ -952,14 +965,22 @@ impl TreasureRules {
     }
 
     /// `count` rolls on the table `name`, merged into `bundle`; nothing
-    /// when there is no such table (0x54e8bd).
-    fn roll_on(&self, rand: &mut Rand, count: i32, name: &str, bundle: &mut Bundle) {
+    /// when there is no such table (0x54e8bd). `items` is how many the
+    /// treasure may still make.
+    fn roll_on(
+        &self,
+        rand: &mut Rand,
+        count: i32,
+        name: &str,
+        bundle: &mut Bundle,
+        items: &mut u32,
+    ) {
         if let Some(&t) = self.by_name.get(name) {
             for _ in 0..count {
-                bundle.insert(
-                    self.roll_table_at(rand, t, 0, &mut MOST_ITEMS.clone()),
-                    true,
-                );
+                let given = MOST_ITEMS.min(*items);
+                let mut budget = given;
+                bundle.insert(self.roll_table_at(rand, t, 0, &mut budget), true);
+                *items -= given - budget;
             }
         }
     }
@@ -1484,6 +1505,22 @@ mod tests {
         assert_eq!(roll(&counts), 0);
         // Unbounded, these take hours.
         assert_eq!(roll(&[i32::MAX as u32; 26]), 1);
+    }
+
+    #[test]
+    fn the_rolls_of_a_treasure_share_one_item_limit() {
+        // Each roll alone would make MOST_ITEMS.
+        let rules = looping_rules_rolling("Loop", 2);
+        let (mut bundle, mut left) = (Bundle::default(), 2 * MOST_ITEMS + 5);
+        rules.roll_on(&mut Rand::seeded(3), 10, "Loop", &mut bundle, &mut left);
+        assert_eq!(left, 0);
+        let mut stack: Vec<&Item> = bundle.items.iter().collect();
+        let mut gems = 0;
+        while let Some(i) = stack.pop() {
+            gems += u32::from(i.name == "Gem");
+            stack.extend(i.contents.iter().flat_map(|b| &b.items));
+        }
+        assert!(gems <= 2 * MOST_ITEMS + 5, "{gems}");
     }
 
     #[test]

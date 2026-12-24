@@ -171,6 +171,12 @@ impl Tree {
                 .copy_file(node, to, quota)
                 .map_err(|source| io_error(to, source));
         }
+        // Reading the records of a folder costs as much as a file does.
+        if let Node::Iso(e) = node {
+            quota
+                .take(u64::from(e.size))
+                .map_err(|source| io_error(to, source))?;
+        }
         fs::create_dir_all(to).map_err(|source| io_error(to, source))?;
         for child in self.list(node).map_err(|source| io_error(to, source))? {
             let name = Tree::name(&child);
@@ -416,8 +422,7 @@ impl Extraction {
             for exe in ["Tsrp3.exe", "Evermore.exe"] {
                 if let Some(found) = tree.entry(&program, exe) {
                     let path = to.join(Tree::name(&found));
-                    tree.copy_file(&found, &path, quota)
-                        .map_err(|e| io_error(&path, e))?;
+                    tree.copy_tree(&found, &path, 0, quota)?;
                 }
             }
         }
@@ -432,8 +437,7 @@ impl Extraction {
                 });
                 if is_help && !tree.is_dir(&file) {
                     let path = to.join(name);
-                    tree.copy_file(&file, &path, quota)
-                        .map_err(|e| io_error(&path, e))?;
+                    tree.copy_tree(&file, &path, 0, quota)?;
                 }
             }
         }
@@ -490,11 +494,13 @@ mod tests {
             .map(|i| [rec(b"A", 19 + i, 2048, true), rec(b"B", 19 + i, 2048, true)].concat())
             .chain([Vec::new()])
             .collect();
-        assert!(copy(tree("shared.iso", &doubling), quota(1_023, 0)).is_ok());
-        assert!(copy(tree("shared.iso", &doubling), quota(1_022, 0)).is_err());
+        let read = 1_023 * 2_048;
+        assert!(copy(tree("shared.iso", &doubling), quota(1_023, read)).is_ok());
+        assert!(copy(tree("shared.iso", &doubling), quota(1_022, read)).is_err());
+        assert!(copy(tree("shared.iso", &doubling), quota(1_023, read - 1)).is_err());
         // A folder that holds itself.
         let looping = [rec(b"A", 18, 2048, true)];
-        assert!(copy(tree("loop.iso", &looping), quota(1_000, 0)).is_err());
+        assert!(copy(tree("loop.iso", &looping), quota(1_000, 1 << 30)).is_err());
         // Two names of one file of 2,048 bytes.
         let files = [
             [
@@ -504,8 +510,8 @@ mod tests {
             .concat(),
             vec![7; 2048],
         ];
-        assert!(copy(tree("files.iso", &files), quota(10, 4096)).is_ok());
-        assert!(copy(tree("files.iso", &files), quota(10, 4095)).is_err());
+        assert!(copy(tree("files.iso", &files), quota(10, 6144)).is_ok());
+        assert!(copy(tree("files.iso", &files), quota(10, 6143)).is_err());
 
         // A folder on the disk with a file that does not end.
         #[cfg(unix)]

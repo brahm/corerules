@@ -21,8 +21,13 @@ pub struct Entry {
     pub name: String,
     pub is_dir: bool,
     extent: u32,
-    size: u32,
+    /// In bytes; of a folder, the size of its records.
+    pub size: u32,
 }
+
+/// The most bytes the records of one folder take, some 10,000 names: the
+/// list of a folder is kept while those inside it are read.
+const MOST_FOLDER_BYTES: u32 = 1 << 20;
 
 /// An ISO 9660 image, read by sector; Joliet names when it has them.
 pub struct Image {
@@ -111,6 +116,9 @@ impl Image {
 
     /// The entries of a folder, without `.` and `..`.
     pub fn list(&self, dir: &Entry) -> io::Result<Vec<Entry>> {
+        if dir.size > MOST_FOLDER_BYTES {
+            return Err(invalid("folder too large"));
+        }
         let data = self.read(dir)?;
         let mut entries = Vec::new();
         let mut at = 0;
@@ -273,6 +281,15 @@ pub(crate) mod tests {
         let image = Image::open(&path).unwrap();
         let (_, huge) = record(&rec(b"BIG.DAT;1", 19, u32::MAX, false), false).unwrap();
         assert!(image.read(&huge).is_err());
+        // A folder is refused by its size, whatever the image holds.
+        let folder = |size| record(&rec(b"A", 0, size, true), false).unwrap().1;
+        let sparse = std::fs::File::options().write(true).open(&path).unwrap();
+        sparse.set_len(2 * u64::from(MOST_FOLDER_BYTES)).unwrap();
+        assert!(image.list(&folder(18 * SECTOR as u32)).is_err());
+        let last = 17 * SECTOR as u32;
+        assert!(image.read(&folder(MOST_FOLDER_BYTES + last)).is_ok());
+        let refused = image.list(&folder(MOST_FOLDER_BYTES + 1)).unwrap_err();
+        assert_eq!(refused.to_string(), "folder too large");
         std::fs::remove_file(path).unwrap();
     }
 }

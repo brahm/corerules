@@ -218,10 +218,11 @@ pub struct HelpFile {
 /// it is corrupt or hostile and must not drive an allocation.
 const MAX_EXPANDED: usize = 1 << 24;
 
-/// The most text the records of a file may hold together, for each byte
-/// of its topics: records are found by position and may share bytes.
-/// The bound leaves ample room for what phrase compression saves.
-const MAX_GROWTH: usize = 16;
+/// The most memory the topics of a file may take, for each byte of them,
+/// text, paragraphs and runs together, with [`MAX_EXPANDED`] for a small
+/// file: records are found by position and may share bytes, and one byte
+/// can start a paragraph. Leaves room for what phrase compression saves.
+const MAX_GROWTH: usize = 32;
 
 /// The most tab stops a paragraph keeps, as in the book reader: the list
 /// is cloned into every paragraph, so it must stay small.
@@ -705,9 +706,29 @@ struct Builder<'f> {
     format: Format,
     link: Option<Link>,
     paragraphs: Vec<Paragraph>,
+    /// The bytes the topics may still take ([`MAX_GROWTH`]).
+    left: usize,
 }
 
 impl Builder<'_> {
+    /// Takes `bytes` from what is left. Checked before the next command,
+    /// so what is kept passes the bound by one item at most.
+    fn spend(&mut self, bytes: usize) {
+        self.left = self.left.saturating_sub(bytes);
+    }
+
+    fn check_left(&self) -> Result<()> {
+        if self.left == 0 {
+            return Err(Error::Malformed("WinHelp topics out of proportion".into()));
+        }
+        Ok(())
+    }
+
+    fn paragraph(&mut self, template: &Paragraph) {
+        self.spend(size_of::<Paragraph>() + size_of_val(&template.tabs[..]));
+        self.paragraphs.push(template.clone());
+    }
+
     fn text(&mut self, text: &str) {
         if text.is_empty() {
             return;
@@ -725,6 +746,7 @@ impl Builder<'_> {
             format: self.format,
             link: self.link.clone(),
         }));
+        self.spend(size_of::<Item>());
     }
 
     /// Reads one paragraph's formatting commands, taking the text before
@@ -736,6 +758,7 @@ impl Builder<'_> {
         template: &Paragraph,
     ) -> Result<()> {
         loop {
+            self.check_left()?;
             if let Some(t) = texts.next() {
                 self.text(&ansi(t));
             }
@@ -758,10 +781,7 @@ impl Builder<'_> {
                         .map_or_else(Format::default, FontDescriptor::format);
                 }
                 0x81 => self.text("\n"),
-                0x82 => self.paragraphs.push(Paragraph {
-                    items: Vec::new(),
-                    ..template.clone()
-                }),
+                0x82 => self.paragraph(template),
                 0x83 => self.text("\t"),
                 0x86..=0x88 => {
                     let kind = r.u8()?;
@@ -778,6 +798,7 @@ impl Builder<'_> {
                             .unwrap()
                             .items
                             .push(Item::Picture(n));
+                        self.spend(size_of::<Item>());
                     }
                 }
                 0x89 => self.link = None,
@@ -1000,6 +1021,7 @@ impl Parser<'_> {
             format: Format::default(),
             link: None,
             paragraphs: Vec::new(),
+            left: MAX_EXPANDED.max(buffer.len().saturating_mul(MAX_GROWTH)),
         };
         let (mut block, mut chars) = (u32::MAX, 0u32);
         let mut row = 0u32;
@@ -1008,7 +1030,6 @@ impl Parser<'_> {
         // Records chain through `next`; a chain that comes back to a record
         // it visited would repeat it until the buffer bound.
         let mut visited = HashSet::new();
-        let mut left = MAX_EXPANDED.max(buffer.len().saturating_mul(MAX_GROWTH));
         while let Some(at) = position(pos) {
             if at + 21 > buffer.len() || !visited.insert(pos) {
                 break;
@@ -1023,9 +1044,8 @@ impl Parser<'_> {
             let end = (at + size).min(buffer.len());
             let data1 = buffer.get(at + 21..at + size1).unwrap_or_default();
             let data2 = phrases.expand(buffer.get(at + size1..end).unwrap_or_default(), size2);
-            left = left
-                .checked_sub(data1.len() + data2.len())
-                .ok_or_else(|| Error::Malformed("WinHelp topics share their text".into()))?;
+            builder.spend(data1.len() + data2.len());
+            builder.check_left()?;
             let b = pos / POS_BLOCK as u32;
             if b != block {
                 (block, chars) = (b, 0);
@@ -1067,7 +1087,7 @@ impl Parser<'_> {
                         };
                         template.cell = table.then_some(Cell { row, column });
                         template.non_scrolling = !scrolling;
-                        builder.paragraphs.push(template.clone());
+                        builder.paragraph(&template);
                         builder.commands(&mut r, &mut texts, &template)?;
                         // A paragraph end before the record's 0xFF leaves an
                         // empty paragraph behind.
@@ -1240,12 +1260,16 @@ mod tests {
     /// The topics of an uncompressed `|TOPIC` made of `records`, the first
     /// at position 12.
     fn topics_of(records: &[u8], phrases: &Phrases) -> Result<Vec<Topic>> {
-        let mut block = vec![0u8; 12];
-        block.extend_from_slice(records);
-        block.resize(4096.max(block.len()), 0);
+        // Blocks of 4,096 bytes, each after a header of 12.
+        let mut blocks = Vec::new();
+        for part in records.chunks(4084) {
+            blocks.extend_from_slice(&[0; 12]);
+            blocks.extend_from_slice(part);
+        }
+        blocks.resize(blocks.len().next_multiple_of(4096), 0);
         let mut data = Vec::new();
         let mut files = HashMap::new();
-        internal_file(&mut data, &mut files, "|TOPIC", &block);
+        internal_file(&mut data, &mut files, "|TOPIC", &blocks);
         let parser = Parser {
             data: &data,
             files,
@@ -1310,6 +1334,24 @@ mod tests {
         let tabs: Vec<_> = topics[0].paragraphs.iter().map(|p| p.tabs.len()).collect();
         assert!(tabs.len() >= 64, "{tabs:?}");
         assert!(tabs.iter().all(|&n| n == MAX_TABS), "{tabs:?}");
+    }
+
+    #[test]
+    // S-031, B-012: a byte of a record can cost a whole paragraph.
+    fn paragraphs_are_counted_with_the_text() {
+        let mut data1 = vec![0x80, 0x00, 0x00];
+        data1.extend_from_slice(&[0; 4]);
+        data1.extend_from_slice(&0x200u16.to_le_bytes());
+        // 64 tab stops of one byte each.
+        data1.extend_from_slice(&(0x8000u16 | (64 << 1) | 1).to_le_bytes());
+        data1.extend([0x02].repeat(64));
+        data1.extend([0x82].repeat(100_000));
+        data1.push(0xFF);
+        let size1 = 21 + data1.len() as u32;
+        let mut records = record_header(size1, 0, 0, size1, 0x20);
+        records.extend(data1);
+        let read = topics_of(&records, &Phrases::None);
+        assert!(matches!(read, Err(Error::Malformed(_))), "{read:.80?}");
     }
 
     #[test]

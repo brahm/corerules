@@ -232,9 +232,9 @@ mod tests {
                 }))
             }),
         ];
-        // The macOS app reads packages on threads of 512 KiB; a debug
-        // build needs about four times the stack of a release one.
-        let stack = if cfg!(debug_assertions) { 2048 } else { 512 } * 1024;
+        // The macOS app reads packages on threads of 512 KiB. A debug
+        // build takes 950 KiB here, and a release one 220.
+        let stack = if cfg!(debug_assertions) { 1280 } else { 512 } * 1024;
         for (name, nest) in cases {
             let mut object = Object::StringArray(Vec::new());
             for _ in 1..crate::archive::MAX_OBJECT_DEPTH {
