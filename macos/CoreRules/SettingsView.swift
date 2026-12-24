@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// Settings: the interface language, the Core Rules Vs Player's Option
+/// message, and the installation open.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     /// The language chosen, "" for the system's.

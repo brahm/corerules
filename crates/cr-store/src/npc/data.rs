@@ -322,6 +322,7 @@ impl Kit {
         }
     }
 
+    /// An integer member, 0 when absent.
     pub fn i(&self, off: u32) -> i32 {
         self.ints.get(&off).copied().unwrap_or(0)
     }
@@ -331,6 +332,7 @@ impl Kit {
         self.ints.get(&off).copied().unwrap_or(default)
     }
 
+    /// A string member, "" when absent.
     pub fn s(&self, off: u32) -> &str {
         self.strings.get(&off).map_or("", String::as_str)
     }
@@ -340,6 +342,7 @@ impl Kit {
         self.lists.get(&off).map_or(&[], Vec::as_slice)
     }
 
+    /// The kit's members by offset, as the generator reads them.
     pub fn of(d: &PartKitData) -> Self {
         let mut k = Kit::default();
         let mut bytes = |base: u32, v: &[u8]| {
@@ -629,10 +632,12 @@ impl Klass {
         self.values.get(&off).copied().unwrap_or(0)
     }
 
+    /// A flag member, false when absent.
     pub fn flag(&self, off: u32) -> bool {
         self.flags.get(&off).is_some_and(|&f| f != 0)
     }
 
+    /// A string list member, empty when absent.
     pub fn sa(&self, off: u32) -> &[String] {
         self.lists.get(&off).map_or(&[], Vec::as_slice)
     }
@@ -667,6 +672,8 @@ impl Klass {
         out
     }
 
+    /// The class's members by offset, as the generator reads them; a Core
+    /// Rules 2.0 class gives what its record has.
     pub fn of(class: &Class) -> Self {
         match class {
             Class::Expansion { data: d, .. } => {
@@ -930,6 +937,8 @@ impl Data {
         }
     }
 
+    /// Reads everything the generator needs from the installation: the
+    /// databases, the parts and the program's own tables.
     pub fn load(install: &Installation, flavor: Flavor) -> Result<Self> {
         let mut d = Self::empty();
         let image = Image::open(install, flavor)?;
@@ -1052,10 +1061,12 @@ impl Data {
         Ok(d)
     }
 
+    /// The index of the race `name`.
     pub fn race(&self, name: &str) -> Option<usize> {
         self.races.iter().position(|r| r.name == name)
     }
 
+    /// The index of the class `name`.
     pub fn class(&self, name: &str) -> Option<usize> {
         self.classes.iter().position(|c| c.name == name)
     }

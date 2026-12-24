@@ -61,6 +61,7 @@ pub struct ArchiveReader<'a> {
 pub const MAX_OBJECT_DEPTH: u32 = 16;
 
 impl<'a> ArchiveReader<'a> {
+    /// A reader at the start of `data`, with no class or object seen yet.
     pub fn new(data: &'a [u8]) -> Self {
         Self {
             data,
@@ -83,18 +84,22 @@ impl<'a> ArchiveReader<'a> {
         Ok(())
     }
 
+    /// Marks the end of the nested object `enter` began.
     pub fn leave(&mut self) {
         self.depth -= 1;
     }
 
+    /// The offset of the next byte to read.
     pub fn position(&self) -> usize {
         self.pos
     }
 
+    /// How many bytes are left to read.
     pub fn remaining(&self) -> usize {
         self.data.len() - self.pos
     }
 
+    /// Whether everything was read.
     pub fn is_at_end(&self) -> bool {
         self.pos == self.data.len()
     }
@@ -107,6 +112,7 @@ impl<'a> ArchiveReader<'a> {
         }
     }
 
+    /// The next `len` bytes; [`Error::UnexpectedEof`] when fewer are left.
     pub fn read_bytes(&mut self, len: usize) -> Result<&'a [u8]> {
         if self.remaining() < len {
             return Err(Error::UnexpectedEof {
@@ -119,22 +125,27 @@ impl<'a> ArchiveReader<'a> {
         Ok(bytes)
     }
 
+    /// A `BYTE`.
     pub fn read_u8(&mut self) -> Result<u8> {
         Ok(self.read_bytes(1)?[0])
     }
 
+    /// A `WORD`, little-endian.
     pub fn read_u16(&mut self) -> Result<u16> {
         Ok(u16::from_le_bytes(self.read_bytes(2)?.try_into().unwrap()))
     }
 
+    /// A `DWORD`, little-endian.
     pub fn read_u32(&mut self) -> Result<u32> {
         Ok(u32::from_le_bytes(self.read_bytes(4)?.try_into().unwrap()))
     }
 
+    /// An `int` or `long`, little-endian.
     pub fn read_i32(&mut self) -> Result<i32> {
         Ok(self.read_u32()? as i32)
     }
 
+    /// A `float`, as its 4 bytes.
     pub fn read_f32(&mut self) -> Result<f32> {
         Ok(f32::from_bits(self.read_u32()?))
     }
@@ -214,6 +225,7 @@ pub struct ArchiveWriter {
 }
 
 impl ArchiveWriter {
+    /// An empty writer, with no class written yet.
     pub fn new() -> Self {
         Self {
             data: Vec::new(),
@@ -222,34 +234,43 @@ impl ArchiveWriter {
         }
     }
 
+    /// The bytes written.
     pub fn into_bytes(self) -> Vec<u8> {
         self.data
     }
 
+    /// Appends `bytes` as they are.
     pub fn write_bytes(&mut self, bytes: &[u8]) {
         self.data.extend_from_slice(bytes);
     }
 
+    /// A `BYTE`.
     pub fn write_u8(&mut self, v: u8) {
         self.data.push(v);
     }
 
+    /// A `WORD`, little-endian.
     pub fn write_u16(&mut self, v: u16) {
         self.write_bytes(&v.to_le_bytes());
     }
 
+    /// A `DWORD`, little-endian.
     pub fn write_u32(&mut self, v: u32) {
         self.write_bytes(&v.to_le_bytes());
     }
 
+    /// An `int` or `long`, little-endian.
     pub fn write_i32(&mut self, v: i32) {
         self.write_bytes(&v.to_le_bytes());
     }
 
+    /// A `float`, as its 4 bytes.
     pub fn write_f32(&mut self, v: f32) {
         self.write_u32(v.to_bits());
     }
 
+    /// `CArchive::WriteCount`: a `u16`, or `0xFFFF` and a `u32` from 65535
+    /// on.
     pub fn write_count(&mut self, n: u32) {
         if n < 0xFFFF {
             self.write_u16(n as u16);
@@ -259,6 +280,8 @@ impl ArchiveWriter {
         }
     }
 
+    /// An ANSI `CString`: its length prefix, then the text in Windows-1252;
+    /// [`Error::Unencodable`] for a character the code page lacks.
     pub fn write_string(&mut self, s: &str) -> Result<()> {
         let (bytes, _, unmappable) = WINDOWS_1252.encode(s);
         if unmappable {
@@ -279,11 +302,13 @@ impl ArchiveWriter {
         Ok(())
     }
 
+    /// A `CStringArray`: its count, then each string.
     pub fn write_string_array(&mut self, items: &[String]) -> Result<()> {
         self.write_count(items.len() as u32);
         items.iter().try_for_each(|s| self.write_string(s))
     }
 
+    /// The tag of a null object pointer.
     pub fn write_null_object(&mut self) {
         self.write_u16(NULL_TAG);
     }

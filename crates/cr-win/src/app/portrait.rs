@@ -62,6 +62,7 @@ pub struct Chooser {
 }
 
 impl Chooser {
+    /// The dialog for `choosing`, before its pictures are read.
     pub fn new(choosing: Choosing) -> Self {
         Self {
             choosing,

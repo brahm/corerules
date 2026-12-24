@@ -116,6 +116,8 @@ impl Default for Dice {
 }
 
 impl Dice {
+    /// Dice with a fixed seed, for tests; an even seed is made odd, as the
+    /// generator needs.
     pub fn seeded(seed: u64) -> Self {
         Self(seed | 1)
     }
@@ -219,6 +221,7 @@ impl RollMethod {
         methods
     }
 
+    /// The method's name, as the wizard's list shows it.
     pub fn name(self) -> &'static str {
         match self {
             Self::InOrder => tr("Method I"),
@@ -236,6 +239,7 @@ impl RollMethod {
         }
     }
 
+    /// What the method does, as the wizard explains it.
     pub fn description(self) -> &'static str {
         match self {
             Self::InOrder => tr("3d6 for each ability, in order"),
@@ -694,6 +698,7 @@ pub struct Draft {
 }
 
 impl Draft {
+    /// A new draft in `setting`, with every score at 10 and nothing chosen.
     pub fn new(setting: &'static Setting) -> Self {
         Self {
             setting,
@@ -774,6 +779,7 @@ impl Draft {
         self.updating || self.entered.is_some()
     }
 
+    /// The classes joined as "Fighter/Thief".
     pub fn class_title(&self) -> String {
         self.classes.join("/")
     }
@@ -839,6 +845,8 @@ pub struct CreationRules {
 }
 
 impl Installation {
+    /// Reads everything New Character needs from the installation: the races,
+    /// classes, kits, parts, proficiencies, spells and wares.
     pub fn creation_rules(&self) -> Result<CreationRules> {
         let mut classes: Vec<ClassRules> = Vec::new();
         let mut expansion = false;
@@ -1383,10 +1391,12 @@ fn handbook_specialists(race: &str) -> &'static [&'static str] {
 }
 
 impl CreationRules {
+    /// The rules of the race `name`.
     pub fn race(&self, name: &str) -> Option<&RaceRules> {
         self.races.iter().find(|r| r.name == name)
     }
 
+    /// The rules of the class `name`.
     pub fn class(&self, name: &str) -> Option<&ClassRules> {
         self.classes.iter().find(|c| c.name == name)
     }
@@ -1668,17 +1678,20 @@ impl CreationRules {
         self.race(race).map_or([0; 11], |r| r.physical)
     }
 
+    /// The race's starting age: its base plus its dice.
     pub fn roll_age(&self, race: &str, dice: &mut Dice) -> u32 {
         let p = self.physical(race);
         (p[8].max(0) as u32) + dice.roll(p[9].max(0) as u32, p[10].max(0) as u32)
     }
 
+    /// The race's height in inches: the sex's base plus its dice.
     pub fn roll_height(&self, race: &str, male: bool, dice: &mut Dice) -> u32 {
         let p = self.physical(race);
         let base = if male { p[0] } else { p[1] };
         base.max(0) as u32 + dice.roll(p[2].max(0) as u32, p[3].max(0) as u32)
     }
 
+    /// The race's weight in pounds: the sex's base plus its dice.
     pub fn roll_weight(&self, race: &str, male: bool, dice: &mut Dice) -> u32 {
         let p = self.physical(race);
         let base = if male { p[4] } else { p[5] };
@@ -1999,6 +2012,7 @@ impl CreationRules {
             .collect()
     }
 
+    /// What the racial ability costs, or the cost written in its name.
     pub fn racial_ability_cost(&self, name: &str) -> i32 {
         self.racial_abilities
             .iter()
@@ -2054,6 +2068,7 @@ impl CreationRules {
             .collect()
     }
 
+    /// What the class ability costs, or the cost written in its name.
     pub fn class_ability_cost(&self, name: &str) -> i32 {
         self.class_ability_costs
             .get(name)
@@ -2097,18 +2112,22 @@ impl CreationRules {
         racial + classes
     }
 
+    /// The traits with their costs.
     pub fn traits(&self) -> &[(String, u32)] {
         &self.traits
     }
 
+    /// The disadvantages with the points each gives.
     pub fn disadvantages(&self) -> &[(String, u32)] {
         &self.disadvantages
     }
 
+    /// What the trait `name` costs; 0 for one unknown.
     pub fn trait_cost(&self, name: &str) -> u32 {
         self.traits.iter().find(|t| t.0 == name).map_or(0, |t| t.1)
     }
 
+    /// What the disadvantage `name` gives; 0 for one unknown.
     pub fn disadvantage_points(&self, name: &str) -> u32 {
         self.disadvantages
             .iter()
@@ -2450,6 +2469,7 @@ impl CreationRules {
         }
     }
 
+    /// The rogue skill points not yet spent; negative when too many were.
     pub fn rogue_points_left(&self, draft: &Draft) -> i64 {
         let (points, _) = self.rogue_points(draft);
         i64::from(points)
@@ -2548,6 +2568,7 @@ impl CreationRules {
         spells
     }
 
+    /// Whether one of the classes is of the wizard group.
     pub fn is_wizard(&self, classes: &[String]) -> bool {
         classes
             .iter()
@@ -2586,6 +2607,7 @@ impl CreationRules {
         languages
     }
 
+    /// The ware `name` the Equipment page sells.
     pub fn ware(&self, name: &str) -> Option<&Ware> {
         self.wares.iter().find(|w| w.name == name)
     }

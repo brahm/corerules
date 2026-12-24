@@ -7,6 +7,8 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A record of the user databases in its editor: the pages, the form in
+/// view, the dialog or question it waits on, and whether it can save.
 @MainActor
 final class RecordModel: ObservableObject {
     let session: RecordSession
@@ -29,6 +31,7 @@ final class RecordModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the session again after a change.
     func refresh() {
         tabs = session.tabs()
         tab = Int(session.tab())
@@ -45,16 +48,19 @@ final class RecordModel: ObservableObject {
         }
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Answers the editor's question, Yes or No.
     func answer(_ yes: Bool) {
         session.answer(yes: yes)
         refresh()
     }
 
+    /// Saves the record; the session says what came of it.
     func save() {
         session.save()
         refresh()
@@ -103,6 +109,8 @@ final class RecordModel: ObservableObject {
     }
 }
 
+/// The record editor's sheet: the pages as tabs, the form, its dialogs,
+/// and Save and Cancel.
 struct RecordView: View {
     @EnvironmentObject var app: AppModel
     @ObservedObject var model: RecordModel
@@ -152,6 +160,7 @@ struct RecordView: View {
         }
     }
 
+    /// Closes, asking first when there are changes to lose.
     private func cancel() {
         if model.session.changed() {
             discarding = true
@@ -262,12 +271,14 @@ struct PictureChooser: View {
         }
     }
 
+    /// The pictures whose search text holds what was typed.
     private func shown(_ choices: [PictureChoice]) -> [PictureChoice] {
         let needle = search.trimmingCharacters(in: .whitespaces).lowercased()
         if needle.isEmpty { return choices }
         return choices.filter { $0.searched.contains(needle) }
     }
 
+    /// Reads the pictures the field may take, off the main thread.
     private func load() async {
         let session = self.session
         let field = self.field
@@ -280,6 +291,7 @@ struct PictureChooser: View {
         }
     }
 
+    /// Choose File…: a picture of the user's, kept for the record.
     private func chooseFile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.bmp, .jpeg, .gif, .png]
@@ -327,6 +339,7 @@ struct PictureGrid: View {
     }
 }
 
+/// One picture of the grid: its image and its name, chosen on click.
 struct PictureTile: View {
     let choice: PictureChoice
     let pick: (String) -> Void
@@ -376,6 +389,7 @@ final class PartTypeModel: ObservableObject {
     }
 }
 
+/// New in the Other section: the part type to create, chosen in a popup.
 struct PartTypeView: View {
     @ObservedObject var model: PartTypeModel
     let close: () -> Void

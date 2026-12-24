@@ -11,6 +11,8 @@ use windows_reactor::*;
 use super::{Message, Shell};
 use crate::{prefs, ui};
 
+/// The Settings page: the interface language, the Core Rules Vs Player's
+/// Option message, and About.
 pub fn view(shell: &Shell, context: &mut ViewContext<Shell>) -> View {
     let follow = tr!(
         "System Language ({language})",

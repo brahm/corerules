@@ -44,6 +44,9 @@ type Redraw = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
 /// Widgets shown when any of their fields is visible.
 type Shown<W> = Rc<RefCell<Vec<(W, Vec<usize>)>>>;
 
+/// What the user database editors ask of the window: the installation to
+/// read and write, toasts, a reload of the sections, the widget dialogs
+/// open over, and the entry on the detail page.
 pub trait Host {
     fn with_install<T>(&self, run: impl FnOnce(&Installation) -> Result<T>) -> Option<Result<T>>;
     fn toast(&self, message: &str);
@@ -2432,6 +2435,7 @@ pub struct DetailActions {
 }
 
 impl DetailActions {
+    /// The buttons, hidden until [`Self::update`] shows them for an entry.
     pub fn new() -> Self {
         let copy = gtk::Button::builder()
             .icon_name("edit-copy-symbolic")
@@ -2447,6 +2451,7 @@ impl DetailActions {
         Self { copy, menu }
     }
 
+    /// Puts the buttons at the end of `header`.
     pub fn pack(&self, header: &adw::HeaderBar) {
         header.pack_end(&self.menu);
         header.pack_end(&self.copy);

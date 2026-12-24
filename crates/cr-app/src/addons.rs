@@ -412,6 +412,7 @@ impl AddonFolder {
         self.found.iter().filter(|f| f.state == State::Ready)
     }
 
+    /// Whether some package is ready to import.
     pub fn can_import(&self) -> bool {
         self.ready().next().is_some()
     }

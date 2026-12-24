@@ -14,6 +14,8 @@ pub struct Message {
 }
 
 impl Message {
+    /// The key the catalogs file the text under: the msgid, or the context
+    /// and the msgid joined as `po` writes them.
     pub fn key(&self) -> String {
         match &self.context {
             Some(c) => crate::po::context_key(c, &self.msgid),

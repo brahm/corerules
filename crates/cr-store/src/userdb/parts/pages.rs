@@ -27,6 +27,7 @@ pub(crate) fn slot(r: &PartRec, off: usize) -> Option<Slot<'_>> {
     slots::head(&r.part.head, off).or_else(|| slots::data(&r.part.data, off))
 }
 
+/// The member at `off`, to change (see [`slot`]).
 pub(crate) fn slot_mut(r: &mut PartRec, off: usize) -> Option<SlotMut<'_>> {
     let p = &mut r.part;
     if off == 0x728 {
@@ -47,6 +48,7 @@ pub(crate) fn value(r: &PartRec, off: usize) -> Value {
     raw(r, phb_source(r, off))
 }
 
+/// Stores `v` in the member at `off`, if the part has it.
 pub(crate) fn store(r: &mut PartRec, off: usize, v: &Value) {
     if let Some(s) = slot_mut(r, off) {
         s.set(v);
@@ -110,6 +112,7 @@ pub(crate) fn opened_weapon(r: &mut PartRec) {
     materialize(r, WEAPON_FALLBACKS);
 }
 
+/// What the costs page's OK stores besides the changed control.
 pub(crate) fn opened_costs(r: &mut PartRec) {
     materialize(r, COST_FALLBACKS);
 }
@@ -135,6 +138,8 @@ fn bulk(r: &PartRec) -> f32 {
     }
 }
 
+/// What the General page's OK stores besides the changed control: the
+/// weight and bulk as shown.
 pub(crate) fn opened_general(r: &mut PartRec) {
     let (w, b) = (phb_weight(r), bulk(r));
     store(r, 0x1f0, &Value::Int(i64::from(w.to_bits() as i32)));
@@ -271,6 +276,7 @@ fn of(r: &PartRec, types: &[usize]) -> bool {
     types.contains(&r.part_type)
 }
 
+/// Whether the part is magical (+0x224).
 pub(crate) fn magic(r: &PartRec) -> bool {
     int(r, 0x224) != 0
 }

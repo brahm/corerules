@@ -51,6 +51,8 @@ pub struct NpcSession {
 }
 
 impl NpcSession {
+    /// New NPC (`group` false) or New NPC Group over the installation's NPC
+    /// rules, drawing from the dice `rand` the app's generators share.
     pub(crate) fn open(
         install: Arc<Installation>,
         rules: Arc<NpcRules>,
@@ -77,6 +79,7 @@ impl NpcSession {
 
 #[uniffi::export]
 impl NpcSession {
+    /// The window's title: New NPC or New NPC Group.
     pub fn title(&self) -> String {
         match &*self.form_lock() {
             Form::One(_) => tr("New NPC"),

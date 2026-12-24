@@ -17,6 +17,8 @@ pub struct SpellsFile {
 }
 
 impl SpellsFile {
+    /// Reads `Spells.dat` or `SpellsU.dat`: the wizard spells, then the
+    /// priest spells, to the end.
     pub fn parse(data: &[u8]) -> Result<Self> {
         // One reader for both arrays: the priest list refers back to the
         // class tags of the wizard list.
@@ -27,6 +29,8 @@ impl SpellsFile {
         Ok(Self { wizard, priest })
     }
 
+    /// Writes both arrays back with one writer, so the class tags of the
+    /// priest list refer to the wizard list's as the original's do.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         self.wizard.write(&mut w)?;

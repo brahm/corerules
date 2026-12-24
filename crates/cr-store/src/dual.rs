@@ -106,6 +106,8 @@ pub struct ClassRules {
 }
 
 impl ClassRules {
+    /// The rules a class record carries; a Core Rules 2.0 class has the
+    /// defaults.
     pub(crate) fn of(class: &Class) -> Self {
         match class {
             Class::Expansion { data, .. } => Self {
@@ -244,6 +246,8 @@ pub struct ClassTable {
 }
 
 impl Installation {
+    /// Reads the classes, the combinations each race allows and the class
+    /// abilities from the installation's databases.
     pub fn class_table(&self) -> Result<ClassTable> {
         let mut table = ClassTable::default();
         let mut seen = HashSet::new();

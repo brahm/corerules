@@ -33,6 +33,8 @@ pub(crate) struct TemplateEditor {
 }
 
 impl TemplateEditor {
+    /// The editor over `form`, with the NPC rules and the dice NPC Creation
+    /// uses for Add to Template, and NPC Creation closed.
     pub fn new(form: TemplateForm, rules: Arc<NpcRules>, rand: Arc<Mutex<Rand>>) -> Self {
         Self {
             form,
@@ -42,6 +44,8 @@ impl TemplateEditor {
         }
     }
 
+    /// The help topic of what is in view: NPC Creation while it is open,
+    /// else the form's page.
     pub fn help(&self) -> u32 {
         if self.npc.is_some() {
             cr_store::help::topic::NPC_CREATION
@@ -50,6 +54,8 @@ impl TemplateEditor {
         }
     }
 
+    /// Whether Save is enabled: the form says so, and NPC Creation is not
+    /// open over it.
     pub fn can_save(&self) -> bool {
         self.npc.is_none() && self.form.can_save()
     }
@@ -62,6 +68,7 @@ impl TemplateEditor {
             .collect()
     }
 
+    /// The page in view, by its place in [`Self::tabs`].
     pub fn tab(&self) -> u32 {
         TemplatePage::ALL
             .iter()
@@ -77,6 +84,9 @@ impl TemplateEditor {
         }
     }
 
+    /// NPC Creation closed: with `add`, the NPC it makes goes to the line
+    /// that asked for it, and a failure keeps the dialog open with the
+    /// error; without, the dialog is dropped.
     pub fn npc_done(&mut self, add: bool) {
         let Some((purpose, mut npc)) = self.npc.take() else {
             return;

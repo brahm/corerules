@@ -82,10 +82,12 @@ pub(super) struct Scores {
 }
 
 impl Scores {
+    /// The score of ability `a`.
     pub fn score(&self, a: usize) -> i32 {
         self.abilities[a][0]
     }
 
+    /// Subability `s` of ability `a`: 0 is the score itself.
     pub fn sub(&self, a: usize, s: usize) -> i32 {
         self.abilities[a][s]
     }
@@ -188,6 +190,7 @@ impl<'a> Ctx<'a> {
         self.flavor == Flavor::Expansion
     }
 
+    /// The part named `name`, if the databases have it.
     pub fn part(&self, name: &str) -> Option<&'a Part> {
         self.rules.part(name)
     }
@@ -197,10 +200,12 @@ impl<'a> Ctx<'a> {
         self.readied.iter().chain(&self.worn).copied()
     }
 
+    /// Some class is of group `group`.
     pub fn has_group(&self, group: i32) -> bool {
         self.classes.iter().any(|c| c.group == group)
     }
 
+    /// The character's race record, if the databases have it.
     pub fn race(&self) -> Option<&'a cr_formats::race::Race> {
         self.rules.races.get(&self.ch.data.race)
     }
@@ -371,6 +376,7 @@ pub(super) fn rogue_scores(rules: &SheetRules, ch: &Character) -> Result<Vec<(St
         .collect())
 }
 
+/// The character's saving throw against death, as the sheet shows it.
 pub(super) fn death_save(rules: &SheetRules, ch: &Character) -> Result<i32> {
     let ctx = Ctx::new(rules, ch)?;
     Ok(combat::death_save(&ctx))
@@ -424,6 +430,8 @@ pub(super) fn default_sections(rules: &SheetRules, ch: &Character) -> Result<Vec
     Ok(list)
 }
 
+/// Builds the sheet: the character's sections, or Core Rules 2.0's fixed
+/// ones, each filled from the character and the rules.
 pub(super) fn build(rules: &SheetRules, ch: &Character) -> Result<Sheet> {
     let ctx = Ctx::new(rules, ch)?;
     let ids = match rules.flavor {

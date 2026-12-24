@@ -58,6 +58,7 @@ pub struct CharacterDetails {
 pub const ABILITY_RANGE: std::ops::RangeInclusive<u32> = 1..=25;
 
 impl CharacterDetails {
+    /// The character's details as stored.
     pub fn of(character: &Character) -> Self {
         let d = &character.data;
         Self {
@@ -105,6 +106,7 @@ impl CharacterDetails {
         None
     }
 
+    /// Stores the details in the character.
     pub fn apply(&self, character: &mut Character) {
         let d = &mut character.data;
         d.name.clone_from(&self.name);
@@ -378,6 +380,7 @@ pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
     written
 }
 
+/// The path with `suffix` added to its file name.
 pub(crate) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(suffix);

@@ -28,22 +28,26 @@ FREE = re.compile(r"public domain|^pd\b|^pd-|cc0", re.I)
 
 
 def get(url):
+    """Fetches `url` with the site's user agent and returns its bytes."""
     req = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
 
 def query(**params):
+    """Calls the Commons API with `params` and returns the JSON answer."""
     params.update(format="json", formatversion="2")
     return json.loads(get(API + "?" + urllib.parse.urlencode(params)))
 
 
 def text(value):
+    """The plain text of an HTML snippet from the API: tags removed, entities decoded, spaces folded."""
     value = re.sub(r"<[^>]+>", " ", value or "")
     return re.sub(r"\s+", " ", html.unescape(value)).strip()
 
 
 def info(title, width):
+    """The Commons file `title` and its image info at `width` pixels, or None when it does not exist."""
     pages = query(action="query", titles=title, prop="imageinfo",
                   iiprop="url|extmetadata", iiurlwidth=width)["query"]["pages"]
     page = pages[0]
@@ -53,12 +57,14 @@ def info(title, width):
 
 
 def candidates(search):
+    """The titles of the Commons files a search for `search` finds, up to eight."""
     found = query(action="query", list="search", srnamespace=6,
                   srsearch=search, srlimit=8)["query"]["search"]
     return [f["title"] for f in found]
 
 
 def fetch_art(out):
+    """Downloads the pictures of `site/art.json` from Wikimedia Commons into `out/art` and returns their credits; exits the build when one is missing or not free."""
     (out / "art").mkdir(parents=True, exist_ok=True)
     credits, failed = [], False
     for art in json.loads((SITE / "art.json").read_text()):
@@ -102,6 +108,7 @@ def fetch_art(out):
 
 
 def credit_list(credits):
+    """The credits of the box art as HTML list items, with artist and date when known."""
     items = []
     for c in credits:
         by = f", {html.escape(c['artist'])}" if c["artist"] else ""
@@ -114,6 +121,7 @@ def credit_list(credits):
 
 
 def main():
+    """Builds the site into the folder given (default `_site`), fetching the box art unless `--no-art`."""
     args = [a for a in sys.argv[1:] if a != "--no-art"]
     out = Path(args[0] if args else "_site").resolve()
     if out.exists():

@@ -314,6 +314,7 @@ impl Installation {
         })
     }
 
+    /// The `Chars` folder, or an error when the installation has none.
     pub(crate) fn chars_folder(&self) -> Result<PathBuf> {
         self.path("Chars")
             .ok_or_else(|| Error::Invalid(tr("The installation has no Chars folder").into()))
@@ -329,6 +330,7 @@ impl Installation {
         Ok(bytes)
     }
 
+    /// Writes the character index, replacing it in place or creating it.
     pub(crate) fn write_index(&self, bytes: &[u8]) -> Result<()> {
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, bytes),

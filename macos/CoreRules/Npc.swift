@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// New NPC or New NPC Group over its session: the form, and the
+/// creation while it runs.
 @MainActor
 final class NpcModel: ObservableObject {
     let session: NpcSession
@@ -20,15 +22,18 @@ final class NpcModel: ObservableObject {
         refresh()
     }
 
+    /// Reads the form again after a change.
     func refresh() {
         form = session.form()
     }
 
+    /// A control of the form changed to `value`.
     func act(_ id: UInt32, _ value: FormValue) {
         session.act(id: id, value: value)
         refresh()
     }
 
+    /// Creates the NPC or the group, off the main thread, and reports.
     func create() {
         guard !creating else { return }
         creating = true
@@ -48,6 +53,7 @@ final class NpcModel: ObservableObject {
     }
 }
 
+/// The New NPC or New NPC Group sheet: the form, and Create and Cancel.
 struct NpcView: View {
     @ObservedObject var model: NpcModel
     let close: () -> Void

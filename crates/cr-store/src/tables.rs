@@ -97,6 +97,7 @@ pub struct Dice {
     pub plus: i32,
 }
 
+/// `count` dice of `sides` sides.
 pub const fn d(count: i32, sides: i32) -> Dice {
     Dice {
         count,
@@ -106,6 +107,7 @@ pub const fn d(count: i32, sides: i32) -> Dice {
 }
 
 impl Dice {
+    /// The dice with `plus` added to the roll.
     pub const fn plus(self, plus: i32) -> Dice {
         Dice { plus, ..self }
     }
@@ -146,6 +148,7 @@ impl TableBook {
         }
     }
 
+    /// The book's title.
     pub fn title(self) -> &'static str {
         BOOKS[self.book_number() as usize - 1].title
     }
@@ -220,6 +223,8 @@ pub struct RollSpec {
 }
 
 impl RollSpec {
+    /// A roll on table `id` with `dice`, titled `title`, with its heading and
+    /// columns; the rest is set by the builder methods.
     pub const fn new(
         id: i32,
         dice: Dice,
@@ -242,26 +247,31 @@ impl RollSpec {
         }
     }
 
+    /// With a subtitle under the title.
     pub const fn subtitle(mut self, subtitle: Txt) -> Self {
         self.subtitle = Some(subtitle);
         self
     }
 
+    /// Rolled as many times as `rolls` gives.
     pub const fn rolls(mut self, rolls: Dice) -> Self {
         self.rolls = Some(rolls);
         self
     }
 
+    /// With what else the roll adds.
     pub const fn extra(mut self, extra: Extra) -> Self {
         self.extra = extra;
         self
     }
 
+    /// With footnote lines under the rows.
     pub const fn notes(mut self, notes: &'static [Txt]) -> Self {
         self.notes = notes;
         self
     }
 
+    /// Rolling the dice written in the entry's text.
     pub const fn dice_text(mut self, list: DiceList) -> Self {
         self.dice_text = Some(list);
         self
@@ -407,6 +417,7 @@ pub enum Options {
     ByParam(usize, &'static [&'static [Txt]]),
 }
 
+/// A parameter a table asks before the roll: its label and choices.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParamSpec {
     pub label: &'static str,
@@ -777,6 +788,7 @@ impl Installation {
 }
 
 impl TableRolls {
+    /// Which program the tables were read from.
     pub fn flavor(&self) -> Flavor {
         self.flavor
     }

@@ -776,6 +776,7 @@ impl NpcRules {
         options
     }
 
+    /// Which program the rules were read from.
     pub fn flavor(&self) -> Flavor {
         self.flavor
     }

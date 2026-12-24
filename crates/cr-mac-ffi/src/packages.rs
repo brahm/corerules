@@ -30,6 +30,8 @@ pub struct ExportSession {
 }
 
 impl ExportSession {
+    /// Export… over the installation: what it can export, nothing chosen
+    /// yet.
     pub(crate) fn open(install: Arc<Installation>) -> Result<Arc<Self>, CoreError> {
         let items = install.exportable()?;
         Ok(Arc::new(Self {
@@ -76,10 +78,12 @@ impl ExportSession {
         self.chooser().set_all(on);
     }
 
+    /// Whether every item is chosen.
     pub fn all(&self) -> bool {
         self.chooser().all()
     }
 
+    /// Whether at least one item is chosen, so Export is enabled.
     pub fn any(&self) -> bool {
         self.chooser().any()
     }

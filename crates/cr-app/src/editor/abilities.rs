@@ -59,6 +59,7 @@ impl Editor {
         self.needs.abilities.subraces(&self.original)
     }
 
+    /// The subrace chosen, as an index of the subraces offered.
     pub fn subrace_index(&self) -> Option<usize> {
         self.subraces()
             .iter()
@@ -368,6 +369,7 @@ impl Editor {
             .or_else(|| self.needs.combat.problem(&self.original, &self.combat))
     }
 
+    /// Handles an input on the Abilities tab.
     pub(super) fn abilities_input(&mut self, input: EditInput) {
         match input {
             EditInput::Subrace(i) => {

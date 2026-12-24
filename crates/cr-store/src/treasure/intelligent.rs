@@ -96,6 +96,8 @@ pub(super) struct Texts {
 }
 
 impl Texts {
+    /// Reads the texts from the program; a line the program cannot give is
+    /// a placeholder that names the missing file.
     pub(super) fn read(install: &Installation, flavor: Flavor) -> Texts {
         let image = Image::open(install, flavor).ok();
         let column = usize::from(flavor == Flavor::Core20);

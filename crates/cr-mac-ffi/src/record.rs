@@ -108,6 +108,8 @@ pub struct RecordSession {
 }
 
 impl RecordSession {
+    /// A session over `editor` (a record, a treasure table, Allowed Classes
+    /// or a template) on the installation, with nothing asked yet.
     pub(crate) fn new(install: Arc<Installation>, editor: Editor) -> Arc<Self> {
         Arc::new(Self {
             install,
@@ -324,6 +326,7 @@ impl RecordSession {
         }
     }
 
+    /// Shows the page at `index` of the pages shown ([`Self::tabs`]).
     pub fn set_tab(&self, index: u32) {
         let page = match &*self.editor() {
             Editor::Record(form) => Self::shown(form)
@@ -389,6 +392,7 @@ impl RecordSession {
         }
     }
 
+    /// Answers the question the editor is waiting on, Yes or No.
     pub fn answer(&self, yes: bool) {
         let answer = if yes { Answer::Yes } else { Answer::No };
         let mut editor = self.editor();
@@ -411,6 +415,7 @@ impl RecordSession {
         }
     }
 
+    /// Whether Save is enabled, as the editor in use says.
     pub fn can_save(&self) -> bool {
         match &*self.editor() {
             Editor::Record(form) => form.can_save(),
@@ -420,6 +425,7 @@ impl RecordSession {
         }
     }
 
+    /// Whether a save is under way, during which the form takes no input.
     pub fn saving(&self) -> bool {
         match &*self.editor() {
             Editor::Record(form) => form.saving,

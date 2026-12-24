@@ -287,6 +287,7 @@ impl<I: 'static> Default for Builder<I> {
 }
 
 impl<I: 'static> Builder<I> {
+    /// A builder with no group and no control yet.
     pub fn new() -> Self {
         Self {
             groups: Vec::new(),
@@ -315,6 +316,7 @@ impl<I: 'static> Builder<I> {
         self.act(move |v| v.number().map(|n| make(n.clamp(min, max))))
     }
 
+    /// A control whose text makes `make`'s input.
     pub fn on_text(&mut self, make: impl Fn(String) -> I + Send + Sync + 'static) -> u32 {
         self.act(move |v| v.text().map(&make))
     }
@@ -329,6 +331,7 @@ impl<I: 'static> Builder<I> {
         })
     }
 
+    /// A control whose on or off state makes `make`'s input.
     pub fn on_toggle(&mut self, make: impl Fn(bool) -> I + Send + Sync + 'static) -> u32 {
         self.act(move |v| v.on().map(&make))
     }
@@ -395,6 +398,7 @@ impl<I: 'static> Builder<I> {
         self
     }
 
+    /// A line of text with no control, in the group being described.
     pub fn note(&mut self, text: &str) -> &mut Self {
         self.row(FormRow::Note {
             text: text.to_owned(),
@@ -410,6 +414,8 @@ impl<I: 'static> Builder<I> {
         })
     }
 
+    /// A row that only shows: its title and subtitle, and `value` at the
+    /// right.
     pub fn value(&mut self, title: &str, subtitle: &str, value: &str) -> &mut Self {
         self.row(FormRow::Value {
             title: title.to_owned(),
@@ -526,6 +532,8 @@ impl<I: 'static> Builder<I> {
         })
     }
 
+    /// A text field titled `title` holding `value`, on one line or several,
+    /// with `buttons` beside it; a change makes `make`'s input.
     pub fn text(
         &mut self,
         title: &str,
@@ -544,6 +552,8 @@ impl<I: 'static> Builder<I> {
         })
     }
 
+    /// A switch with its title and subtitle, `on` or off; a change makes
+    /// `make`'s input.
     pub fn toggle(
         &mut self,
         (title, subtitle): (&str, &str),
@@ -590,6 +600,7 @@ impl<I: 'static> Builder<I> {
         })
     }
 
+    /// A banner across the group: a notice, or an error when `error`.
     pub fn banner(&mut self, text: &str, error: bool) -> &mut Self {
         self.row(FormRow::Banner {
             text: text.to_owned(),

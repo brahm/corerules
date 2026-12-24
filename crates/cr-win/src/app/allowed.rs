@@ -17,6 +17,8 @@ fn input(input: AllowedInput) -> Message {
     Message::Allowed(input)
 }
 
+/// The Allowed Classes page: `form`'s rows with Remove on the user's,
+/// and the boxes that add a class or a multi-class.
 pub fn view(form: &AllowedForm, context: &mut ViewContext<Shell>) -> View {
     let enabled = !form.saving;
     let rows: Vec<KeyedView> = form

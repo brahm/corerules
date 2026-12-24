@@ -91,6 +91,7 @@ pub const COINS: [(&str, u32); 5] = [
 /// Memorized spells per class slot and spell level: wizard, priest.
 pub type Memorized = [[(Vec<String>, Vec<String>); 11]; 5];
 
+/// The character's lists, as the editor's pages edit them.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CharacterLists {
     pub weapon_proficiencies: Vec<String>,
@@ -143,6 +144,7 @@ pub struct Item {
 }
 
 impl Item {
+    /// One new item named `name`, holding nothing.
     pub fn new(name: &str) -> Self {
         Self {
             name: name.into(),
@@ -166,12 +168,14 @@ pub struct Spellbook {
 }
 
 impl Spellbook {
+    /// The pages the spells take together.
     pub fn pages_used(&self) -> u32 {
         self.spells.iter().map(|s| s.1).sum()
     }
 }
 
 impl CharacterLists {
+    /// The character's lists as stored.
     pub fn of(character: &Character) -> Self {
         let d = &character.data;
         Self {
@@ -245,6 +249,8 @@ impl CharacterLists {
         }
     }
 
+    /// Stores the lists in the character, with the weights and pages the
+    /// parts give.
     pub fn apply(&self, character: &mut Character, parts: &PartTable) -> Result<()> {
         let skills_and_powers = character.skills_and_powers();
         // Core Rules 2.0 leaves the weight and the worn lists empty.
@@ -507,6 +513,7 @@ pub struct PartTable {
 }
 
 impl PartTable {
+    /// The slots or points the nonweapon proficiency costs; 1 for one unknown.
     pub(crate) fn nonweapon_cost(&self, name: &str, skills_and_powers: bool) -> u32 {
         self.nonweapon_costs.get(name).map_or(
             1,
@@ -537,6 +544,7 @@ impl PartTable {
         self.weights.contains_key(name)
     }
 
+    /// Whether the item is armor.
     pub fn is_armor(&self, name: &str) -> bool {
         self.armor.contains(name)
     }

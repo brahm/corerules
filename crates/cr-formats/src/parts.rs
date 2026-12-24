@@ -47,6 +47,7 @@ pub struct PartsFile {
 }
 
 impl PartsFile {
+    /// Reads a parts file: the 21 arrays, one per part type, to the end.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let arrays = Field::read(&mut r)?;
@@ -54,6 +55,7 @@ impl PartsFile {
         Ok(Self { arrays })
     }
 
+    /// Writes the 21 arrays back, byte for byte.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         self.arrays.write(&mut w)?;

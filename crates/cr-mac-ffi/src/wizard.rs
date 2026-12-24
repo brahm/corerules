@@ -35,6 +35,9 @@ pub struct WizardSession {
 }
 
 impl WizardSession {
+    /// New Character (`entering` false) or Enter Character over the
+    /// installation; `core_vs_option` shows the original's Core Rules Vs
+    /// Player's Option message first.
     pub(crate) fn open(
         install: Arc<Installation>,
         entering: bool,

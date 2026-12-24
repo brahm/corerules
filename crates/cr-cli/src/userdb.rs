@@ -8,6 +8,9 @@ use cr_store::{Error, Installation, Result};
 
 pub const KINDS: &str = "spells, powers, traps, monster-types, monsters, races, classes, parts";
 
+/// `cr userdb KIND list|copy|delete`: lists the records of one user
+/// database, copies a record under a new name or deletes a user record,
+/// for the kinds of `KINDS`.
 pub fn cmd(install: &Installation, args: &[String]) -> Result<()> {
     let (Some(kind), Some(action)) = (args.first(), args.get(1)) else {
         return Err(Error::Invalid(format!(

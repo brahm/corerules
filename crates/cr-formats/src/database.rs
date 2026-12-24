@@ -14,6 +14,7 @@ pub struct ObjectList {
 }
 
 impl ObjectList {
+    /// Reads a whole database file: one `CObList` of objects.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let objects = Field::read(&mut r)?;
@@ -21,6 +22,7 @@ impl ObjectList {
         Ok(Self { objects })
     }
 
+    /// Writes the list back, byte for byte.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         self.objects.write(&mut w)?;
@@ -36,6 +38,8 @@ pub struct Survey {
     pub class: Option<ClassInfo>,
 }
 
+/// How many records a database file holds and of which class, without
+/// decoding them; an empty file holds none.
 pub fn survey(data: &[u8]) -> Result<Survey> {
     if data.is_empty() {
         return Ok(Survey {

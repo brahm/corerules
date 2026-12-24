@@ -122,6 +122,9 @@ pub fn core_vs_option_shown() -> bool {
     value(&load(), CORE_VS_OPTION_OFF).is_none_or(|v| v != "true")
 }
 
+/// Keeps whether New Character shows the "Core Rules Vs Player's
+/// Option" message: "Do not show this window again" ticked turns it
+/// off.
 pub fn set_core_vs_option_shown(shown: bool) -> std::io::Result<()> {
     save(CORE_VS_OPTION_OFF, (!shown).then_some("true"))
 }

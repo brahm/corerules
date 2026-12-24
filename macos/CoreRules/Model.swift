@@ -58,6 +58,9 @@ enum Confirm {
     case openExtracted(path: String, text: String)
 }
 
+/// The main window's state: the installation opened, the section and
+/// entry in view with the search and filters, the sheets, windows and
+/// alerts over them, and every action of the app.
 @MainActor
 final class AppModel: ObservableObject {
     @Published private(set) var library: Library?
@@ -138,8 +141,9 @@ final class AppModel: ObservableObject {
 
     // MARK: The library
 
-    /// Shows `library`; `reopened` says it is the same folder read again,
-    /// whose windows stay open.
+    /// Shows `library` (or nothing) in the window: its sections, and the
+    /// section and entry kept when they are still there. `reopened` says
+    /// it is the same folder read again, whose windows stay open.
     private func show(_ library: Library?, reopened: Bool = false) {
         if !reopened {
             help = nil
@@ -171,6 +175,7 @@ final class AppModel: ObservableObject {
         refreshDetails()
     }
 
+    /// Reads the section's filters and their choices again.
     private func refreshFilters() {
         guard let library, let section else {
             filters = AppModel.noFilters
@@ -184,6 +189,8 @@ final class AppModel: ObservableObject {
         refreshEntries()
     }
 
+    /// Lists the section's entries again, as the search and filters show
+    /// them.
     private func refreshEntries() {
         guard let library, let section else {
             entries = []
@@ -195,6 +202,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Reads the selected entry's details and commands again.
     private func refreshDetails() {
         fullScreen = false
         frame = 0
@@ -289,6 +297,7 @@ final class AppModel: ObservableObject {
         library?.sheetExports() ?? []
     }
 
+    /// Does `action`, in the main window or on `sheet`, when it is enabled.
     func perform(_ action: Action, sheet: SheetModel? = nil) {
         guard enabled(action, sheet: sheet) else { return }
         switch action {
@@ -378,6 +387,8 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Extract Data from CD… finished: opens the package made, or says why
+    /// it failed.
     private func extracted(_ result: Result<Extracted, Error>) {
         working = nil
         switch result {
@@ -395,6 +406,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Open Folder…: an installation, a CD or a data package.
     func chooseFolder() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
@@ -453,6 +465,7 @@ final class AppModel: ObservableObject {
             text: "")
     }
 
+    /// Edit Character on the selected character.
     func editCharacter() {
         guard let library, let file = character else { return }
         do {
@@ -702,16 +715,19 @@ final class AppModel: ObservableObject {
     /// whether it is the user's.
     private var pendingTrap: (String, Bool)?
 
+    /// New on the section in view: an empty record of its kind.
     private func newRecord() {
         guard let section else { return }
         openRecord(section: section, custom: false, name: "", act: .new)
     }
 
+    /// Copy or Edit on the selected record.
     private func actOnRecord(_ act: RecordAct) {
         guard let record = recordEntry else { return }
         openRecord(section: record.section, custom: record.custom, name: record.name, act: act)
     }
 
+    /// Copy or Edit on the trap an encounter's list asked for.
     private func actOnTrap(_ act: RecordAct) {
         guard let trap = pendingTrap else { return }
         pendingTrap = nil
@@ -801,6 +817,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Deletes the user record `name` of `section`, once confirmed.
     private func deleteRecord(section: String, name: String) {
         guard let library else { return }
         do {
@@ -925,11 +942,13 @@ final class AppModel: ObservableObject {
         tables = nil
     }
 
+    /// Delete on the selected character: asks first.
     func askDelete() {
         guard let file = character, let details else { return }
         confirm = .delete(file: file, name: details.title)
     }
 
+    /// Convert to NPC on the selected character: asks first.
     func askToNpc() {
         guard let file = character else { return }
         confirm = .toNpc(file: file)
@@ -968,6 +987,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Convert to Character on the selected NPC.
     func toCharacter() {
         guard let library, let file = character else { return }
         do {
@@ -978,6 +998,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Import…: a package chosen in the Open panel.
     private func chooseImport() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = ["xpx", "xpt"].compactMap { UTType(filenameExtension: $0) }
@@ -1058,6 +1079,7 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// New Package…: an empty package in its editor.
     private func newPackage() {
         guard let library else { return }
         modal = .package(PackageModel(library.newPackage(), library: library))
@@ -1121,16 +1143,19 @@ final class AppModel: ObservableObject {
         present(sheet)
     }
 
+    /// Opens `sheet` in a window of its own.
     private func present(_ sheet: SheetModel) {
         let id = UUID()
         sheets[id] = sheet
         openSheet(id)
     }
 
+    /// The sheet of window `id`, while it is open.
     func sheet(_ id: UUID) -> SheetModel? {
         sheets[id]
     }
 
+    /// Window `id` of a sheet closed.
     func closeSheet(_ id: UUID) {
         sheets[id] = nil
     }
@@ -1159,10 +1184,12 @@ final class AppModel: ObservableObject {
         openHelp(programHelp(number: screenHelp(screen: .books)))
     }
 
+    /// The book of window `id`, while it is open.
     func book(_ id: UUID) -> BookModel? {
         books[id]
     }
 
+    /// Window `id` of a book closed.
     func closeBook(_ id: UUID) {
         books[id] = nil
     }
@@ -1224,6 +1251,8 @@ final class AppModel: ObservableObject {
         showHelp(library.monsterHelp(section: section, index: entry), print: print)
     }
 
+    /// Shows what an entry's Help found: a topic, a text, a page (printed
+    /// with `print`), or the message that there is nothing.
     private func showHelp(_ found: EntryHelp, print: Bool = false) {
         switch found {
         case .open(let spec):
@@ -1252,6 +1281,7 @@ final class AppModel: ObservableObject {
             ["folder": dataPackageShown()])
     }
 
+    /// Shows `error` in an alert titled `title`.
     func fail(_ title: String, _ error: Error) {
         notice = Notice(title: title, text: message(error))
     }

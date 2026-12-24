@@ -422,6 +422,7 @@ fn next_button(label: &str) -> gtk::Button {
         .build()
 }
 
+/// The flat button with the refresh icon that rolls again, with `tooltip`.
 pub(crate) fn roll_button(tooltip: &str) -> gtk::Button {
     gtk::Button::builder()
         .icon_name("view-refresh-symbolic")
@@ -524,6 +525,8 @@ fn radio_rows(
     rows
 }
 
+/// A combo row titled `title` over `items`, with `selected` chosen when
+/// it is one of them.
 pub(crate) fn combo_row(title: &str, items: &[String], selected: &str) -> adw::ComboRow {
     let model = gtk::StringList::new(&items.iter().map(String::as_str).collect::<Vec<_>>());
     let row = adw::ComboRow::builder().title(title).model(&model).build();
@@ -533,6 +536,7 @@ pub(crate) fn combo_row(title: &str, items: &[String], selected: &str) -> adw::C
     row
 }
 
+/// The text of the item chosen in `row`; empty when none is.
 pub(crate) fn combo_value(row: &adw::ComboRow) -> String {
     row.selected_item()
         .and_downcast::<gtk::StringObject>()

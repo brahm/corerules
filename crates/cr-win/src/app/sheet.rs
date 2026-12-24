@@ -33,6 +33,7 @@ pub struct SheetPage {
 }
 
 impl SheetPage {
+    /// A page over `sheet`, with its image blocks' pictures made once.
     pub fn new(sheet: Sheet, file: Option<String>, choice: Option<SheetChoice>) -> Self {
         let mut images = HashMap::new();
         for section in &sheet.sections {
@@ -68,6 +69,8 @@ pub fn export_action(export: Export) -> action::Action {
     }
 }
 
+/// The sheet page: its commands (Print, Save as PDF, Options and the
+/// exports, as the page allows) over its boxes in columns.
 pub fn view(shell: &Shell, page: &SheetPage, context: &mut ViewContext<Shell>) -> View {
     let busy = shell.busy;
     let mut primary = vec![
@@ -448,6 +451,7 @@ pub struct SheetOptions {
 }
 
 impl SheetOptions {
+    /// The options of the character `file` as they are, to change from.
     pub fn new(file: String, choice: SheetChoice) -> Self {
         Self {
             file,
@@ -458,6 +462,7 @@ impl SheetOptions {
         }
     }
 
+    /// The options as they are now.
     pub fn choice(&self) -> SheetChoice {
         SheetChoice {
             sections: self.sections.clone(),
@@ -465,6 +470,7 @@ impl SheetOptions {
         }
     }
 
+    /// Whether the options differ from what they started as.
     pub fn changed(&self) -> bool {
         self.choice() != self.start
     }
@@ -482,6 +488,8 @@ pub enum OptionsEdit {
 }
 
 impl SheetOptions {
+    /// Applies one change of the options: the border, or a section added,
+    /// moved or removed.
     pub fn edit(&mut self, edit: OptionsEdit) {
         match edit {
             OptionsEdit::Border(Some(i)) => {
@@ -504,6 +512,8 @@ impl SheetOptions {
     }
 }
 
+/// Character Sheet Options: the border style, the sections in their
+/// order with Up, Down and Remove, the box that adds one, and Save.
 pub fn options_view(options: &SheetOptions, context: &mut ViewContext<Shell>) -> View {
     let border = ui::setting(
         tr("Border Style"),

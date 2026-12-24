@@ -1,5 +1,6 @@
-//! Spells (0x4cc683 → `CNPCGenerationSpells` 0x4dd930) and psionics
-//! (0x4cce66 → `CNPCGenerationPsionics` 0x4dc5d0), Core Rules paths.
+//! Spells (0x4cc683, which calls `CNPCGenerationSpells` 0x4dd930) and
+//! psionics (0x4cce66, which calls `CNPCGenerationPsionics` 0x4dc5d0),
+//! Core Rules paths.
 
 use std::collections::HashMap;
 
@@ -108,6 +109,7 @@ const PSI_DISC: [[i32; 16]; 2] = [
     [0, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5],
 ];
 
+/// Devotions at psionicist level `l`, with the adept's bonus when `b`.
 pub(crate) fn psi_dev(l: i32, b: bool) -> i32 {
     if l < 21 {
         PSI_DEV[usize::from(b)][l.max(0) as usize]
@@ -118,6 +120,7 @@ pub(crate) fn psi_dev(l: i32, b: bool) -> i32 {
     }
 }
 
+/// Sciences at psionicist level `l`, with the adept's bonus when `b`.
 pub(crate) fn psi_sci(l: i32, b: bool) -> i32 {
     if l < 21 {
         PSI_SCI[usize::from(b)][l.max(0) as usize]
@@ -128,6 +131,7 @@ pub(crate) fn psi_sci(l: i32, b: bool) -> i32 {
     }
 }
 
+/// Disciplines at psionicist level `l`, with the adept's bonus when `b`.
 pub(crate) fn psi_disc(l: i32, b: bool) -> i32 {
     if l < 16 {
         PSI_DISC[usize::from(b)][l.max(0) as usize]
@@ -227,7 +231,7 @@ impl<'a> Gen<'a> {
         0
     }
 
-    /// 0x4792d3 → 0x660d2d: the school or sphere part `name` (0x465e59)
+    /// 0x4792d3, then 0x660d2d: the school or sphere part `name` (0x465e59)
     /// lists the spell in its `CSpellsOb`s (+0x748, compared by name).
     fn part_lists(&self, t: usize, name: &str, spell: &str) -> bool {
         self.d.find_in(t, name).is_some_and(|p| {

@@ -30,6 +30,8 @@ pub struct RoguePicks {
     pub shown: bool,
 }
 
+/// New Character's Rogue Skills page: the points spent on each skill and
+/// the kit's bonus.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RoguePage {
     pub rows: Vec<RogueRow>,
@@ -178,6 +180,7 @@ impl Wizard {
         }
     }
 
+    /// Handles an input on the Rogue Skills page.
     pub(super) fn rogue_input(&mut self, input: Input) {
         let Page::Rogue(page) = self.page() else {
             return;

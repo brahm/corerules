@@ -123,6 +123,8 @@ pub struct CharacterIndex {
 }
 
 impl CharacterIndex {
+    /// Reads `Chars/index.chr`: the count, then each entry with its class
+    /// tag, the schema taken from the first.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let count = r.read_count()?;
@@ -146,6 +148,7 @@ impl CharacterIndex {
         Ok(Self { schema, entries })
     }
 
+    /// Writes the list as the original does, byte for byte.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let class = ClassInfo {
             name: MINI_CLASS.into(),
@@ -196,6 +199,7 @@ impl Field for Character {
 }
 
 impl Character {
+    /// Reads a character file to its end; a byte left over is an error.
     pub fn parse(data: &[u8]) -> Result<Self> {
         let mut r = ArchiveReader::new(data);
         let character = Self::read(&mut r)?;
@@ -203,6 +207,7 @@ impl Character {
         Ok(character)
     }
 
+    /// Writes the character in the layout its version string names.
     pub fn to_bytes(&self) -> Result<Vec<u8>> {
         let mut w = ArchiveWriter::new();
         self.write(&mut w)?;
@@ -535,6 +540,8 @@ pub struct SheetOptions {
     pub entries: SheetEntries,
 }
 
+/// The character sheet's section list, in the layout the options' own
+/// version number selects.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SheetEntries {
     /// Version 1.

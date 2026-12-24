@@ -64,6 +64,8 @@ pub struct SheetSession {
 }
 
 impl SheetSession {
+    /// The sheet of the character `file`, with its options; `writable` when
+    /// the installation takes changes, so that the options can be saved.
     pub(crate) fn character(
         install: Arc<Installation>,
         file: &str,
@@ -79,6 +81,8 @@ impl SheetSession {
         }))
     }
 
+    /// The page of the record `key` (an encounter, a table, a template or a
+    /// saved treasure) as it prints, read only.
     pub(crate) fn page(install: Arc<Installation>, key: &str) -> Result<Arc<Self>, CoreError> {
         let sheet = install
             .page(key)

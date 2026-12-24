@@ -446,7 +446,6 @@ impl Library {
     }
 }
 
-/// What an entry's Help, or a monster's View and Print, show.
 /// A portrait Choose Portrait offers.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct PortraitChoice {
@@ -457,6 +456,7 @@ pub struct PortraitChoice {
     pub path: String,
 }
 
+/// What an entry's Help, or a monster's View and Print, show.
 #[derive(uniffi::Enum)]
 pub enum EntryHelp {
     /// A topic of the help, by its spec for [`HelpSession::open`].
@@ -469,14 +469,14 @@ pub enum EntryHelp {
     Nothing { message: String },
 }
 
-/// The program help's topic of the library's section `section`, as Help
-/// on This Screen opens it.
 /// The section of the characters, which Create shows.
 #[uniffi::export]
 pub fn character_section() -> String {
     library::CHARACTERS.to_owned()
 }
 
+/// The program help's topic of the library's section `section`, as Help
+/// on This Screen opens it.
 #[uniffi::export]
 pub fn section_help(section: String) -> u32 {
     cr_store::help::topic::of_section(&section)
@@ -494,6 +494,8 @@ pub enum HelpScreen {
 }
 
 #[uniffi::export]
+/// The program help's topic of `screen`, as Help on This Screen opens
+/// it there.
 pub fn screen_help(screen: HelpScreen) -> u32 {
     use cr_store::help::topic;
     match screen {
@@ -564,6 +566,8 @@ pub struct AboutInfo {
 }
 
 #[uniffi::export]
+/// What About shows on the Mac: the version, the description, the
+/// credits, What's New and the legal notice.
 pub fn about() -> AboutInfo {
     use cr_app::about;
     AboutInfo {
@@ -876,6 +880,8 @@ impl Library {
         )?))
     }
 
+    /// A help session over the installation's help files, with nothing
+    /// shown yet; the caller opens a topic.
     pub fn help(&self) -> Result<Arc<HelpSession>, CoreError> {
         Ok(HelpSession::new(self.help_files()?))
     }

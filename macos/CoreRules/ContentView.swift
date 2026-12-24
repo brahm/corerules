@@ -4,6 +4,8 @@
 
 import SwiftUI
 
+/// The main window: the sections, the entries and the details in three
+/// columns, with the sheets and alerts over them.
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.openSettings) private var openSettings
@@ -63,6 +65,8 @@ struct ContentView: View {
     }
 }
 
+/// What the window shows before an installation is open: Open Folder…
+/// and Extract Data from CD….
 struct NoInstallation: View {
     @EnvironmentObject var model: AppModel
 
@@ -78,6 +82,7 @@ struct NoInstallation: View {
     }
 }
 
+/// The first column: the library's sections, with their icons.
 struct SectionList: View {
     @EnvironmentObject var model: AppModel
 
@@ -250,6 +255,8 @@ struct WorkingView: View {
     }
 }
 
+/// The second column: the section's entries, with the search and the
+/// filters the section offers.
 struct EntryList: View {
     @EnvironmentObject var model: AppModel
 
@@ -374,6 +381,7 @@ struct FilterBar: View {
         .help(tr("Show Standard or Custom Records"))
     }
 
+    /// A filter's picker, over its choices.
     private func choices(_ help: String, _ choices: [FilterChoice], _ value: Binding<String?>)
         -> some View
     {
@@ -388,6 +396,7 @@ struct FilterBar: View {
     }
 }
 
+/// One entry of the list: its title and subtitle, and an item's icon.
 struct EntryRowView: View {
     @EnvironmentObject var model: AppModel
     let row: EntryRow
@@ -419,6 +428,7 @@ struct EntryRowView: View {
     }
 }
 
+/// The third column: the selected entry's details, or a hint.
 struct DetailView: View {
     @EnvironmentObject var model: AppModel
 
@@ -436,6 +446,8 @@ struct DetailView: View {
     }
 }
 
+/// An entry's details: its picture, its groups of label and value rows
+/// and its text, with the entry's commands above.
 struct EntryDetailsView: View {
     @EnvironmentObject var model: AppModel
     let details: EntryDetails

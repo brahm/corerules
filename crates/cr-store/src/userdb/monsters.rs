@@ -26,6 +26,8 @@ use crate::pictures::{Kind, split_stored};
 use crate::treasure::{Bundle, LETTERS};
 use crate::{Installation, Result};
 
+/// The monster types database: the shipped types and
+/// `UserDbas/MonTypeU.dat`.
 pub struct MonsterTypes;
 
 impl UserKind for MonsterTypes {
@@ -115,6 +117,7 @@ fn pick_type(o: Object) -> Option<MonsterType> {
     }
 }
 
+/// The monsters database: the shipped monsters and `UserDbas/MonsterU.dat`.
 pub struct Monsters;
 
 /// The Frequency radio of IDD 263: the percentage each button sets.

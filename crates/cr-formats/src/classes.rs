@@ -29,10 +29,10 @@ pub fn version_of(version_string: &str) -> i32 {
     }
 }
 
-/// One class (`CClassOb`), in the layout of the program that wrote it.
-#[derive(Debug, Clone, PartialEq)]
 // Always boxed inside `Object`; boxing the variants too would only add
 // indirection.
+/// One class (`CClassOb`), in the layout of the program that wrote it.
+#[derive(Debug, Clone, PartialEq)]
 #[allow(clippy::large_enum_variant)]
 pub enum Class {
     Expansion {
@@ -44,6 +44,7 @@ pub enum Class {
 }
 
 impl Class {
+    /// The class's name, in either layout.
     pub fn name(&self) -> &str {
         match self {
             Self::Expansion { data, .. } => &data.name,

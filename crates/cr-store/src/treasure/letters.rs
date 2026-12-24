@@ -14,6 +14,7 @@ pub struct MonsterTreasure {
 }
 
 impl MonsterTreasure {
+    /// The monster's treasure types as stored.
     pub fn of(monster: &Monster) -> Self {
         Self {
             outside: monster.unknown_0x25c.map(|(_, outside)| outside),

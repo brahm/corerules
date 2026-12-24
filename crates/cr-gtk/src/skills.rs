@@ -84,6 +84,8 @@ impl State {
     }
 }
 
+/// The Edit dialog's Skills page: the rogue skills, the psionics or wild
+/// talents, and the attack and defense modes.
 pub struct SkillsEditor {
     pub page: adw::PreferencesPage,
     state: State,
@@ -92,6 +94,8 @@ pub struct SkillsEditor {
 pub(crate) use cr_app::skills::power_text;
 
 impl SkillsEditor {
+    /// Builds the page for `character` under `rules`; `hooks` reads and
+    /// lowers the ability scores Test for Wild Talents works on.
     pub fn new(rules: Rc<SkillRules>, character: &Character, hooks: WildHooks) -> Self {
         let original = Rc::new(rules.skills_of(character));
         let wild = Rc::new(Cell::new((original.wild_talent, original.tested)));

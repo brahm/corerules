@@ -5,6 +5,8 @@
 import AppKit
 import SwiftUI
 
+/// The About window: the app's description, its credits, What's New and
+/// the legal notice, from `about()`.
 struct AboutView: View {
     @EnvironmentObject var model: AppModel
     private let info = about()
@@ -65,6 +67,7 @@ struct AboutHeading: View {
     }
 }
 
+/// The What's New paragraphs of the newest release.
 struct AboutWhatsNew: View {
     let info: AboutInfo
 

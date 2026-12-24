@@ -423,6 +423,7 @@ pub(crate) fn font_name(face: &str) -> String {
         .collect()
 }
 
+/// A colour as CSS writes it: `#rrggbb`.
 pub(crate) fn hex(Rgb(r, g, b): Rgb) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
@@ -439,6 +440,7 @@ pub(crate) fn on_dark(color: Rgb) -> Rgb {
     Rgb(lift(r), lift(g), lift(b))
 }
 
+/// Text escaped for HTML: `&`, `<`, `>` and `"`.
 pub(crate) fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -472,6 +474,7 @@ fn picture(help: &HelpFile, n: u16) -> Option<(String, u32)> {
     Some((src, bitmap.width.min(PICTURE_WIDTH)))
 }
 
+/// The bytes in base64, for a picture inlined as a data URL.
 pub(crate) fn base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);

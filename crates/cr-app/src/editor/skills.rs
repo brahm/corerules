@@ -31,6 +31,7 @@ impl Editor {
         self.skills.skills() != self.original_skills
     }
 
+    /// Handles an input on the Skills tab.
     pub(super) fn skills_input(&mut self, input: EditInput) {
         match input {
             EditInput::SkillPoints(row, points) => {

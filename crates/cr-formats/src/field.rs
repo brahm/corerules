@@ -159,12 +159,16 @@ macro_rules! record {
         }
 
         impl $name {
+            /// Reads the fields in archive order, for a file of version `$v`:
+            /// a field the version predates is left `None`.
             #[allow(unused_variables)]
             pub fn read_fields(r: &mut $crate::ArchiveReader, $v: i32) -> $crate::Result<Self> {
                 $( let $field = $crate::record!(@read r, $ty $(, $cond)?); )*
                 Ok(Self { $($field),* })
             }
 
+            /// Writes the fields in archive order, for a file of version `$v`;
+            /// a field present or absent against its version is an error.
             #[allow(unused_variables)]
             pub fn write_fields(&self, w: &mut $crate::ArchiveWriter, $v: i32) -> $crate::Result<()> {
                 $( $crate::record!(@write w, self.$field, stringify!($field) $(, $cond)?); )*

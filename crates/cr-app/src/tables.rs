@@ -71,10 +71,12 @@ impl TableRoller {
         roller
     }
 
+    /// The tables and how they roll.
     pub fn rolls(&self) -> &Arc<TableRolls> {
         &self.rolls
     }
 
+    /// The titles of the books offered.
     pub fn book_titles(&self) -> Vec<String> {
         self.books.iter().map(|b| b.title().to_owned()).collect()
     }
@@ -138,6 +140,8 @@ impl TableRoller {
         self.open = false;
     }
 
+    /// Handles an input; `leftovers` collects what a closed session leaves,
+    /// and `rand` rolls.
     pub fn input(&mut self, input: TableInput, leftovers: &mut Leftovers, rand: &mut Rand) {
         match input {
             // A new table is a new Roll Results session.

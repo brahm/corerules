@@ -48,6 +48,8 @@ pub struct ImportSession {
 }
 
 impl ImportSession {
+    /// Opens the package at `path` for import into the installation, with
+    /// everything it holds listed and chosen.
     pub(crate) fn open(install: Arc<Installation>, path: &str) -> Result<Arc<Self>, CoreError> {
         let path = Path::new(path);
         let file = packages::read(path).map_err(CoreError::new)?;

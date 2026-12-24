@@ -20,6 +20,7 @@ use super::{ABILITIES, ALIGNMENTS, Class, GROUPS, data, data_mut, group};
 use crate::userdb::{FieldDesc, FieldKind, Options, UserKind, Value};
 use cr_i18n::tr_noop;
 
+/// The member at `off` of an Expansion class; 0 for a Core Rules 2.0 one.
 pub(crate) fn value(r: &Class, off: usize) -> Value {
     data(r)
         .and_then(|d| slots::class(d, off))
@@ -30,6 +31,7 @@ fn int(r: &Class, off: usize) -> i64 {
     value(r, off).int()
 }
 
+/// Stores `v` in the member at `off`, if the class has it.
 pub(crate) fn store(r: &mut Class, off: usize, v: &Value) {
     if let Some(s) = data_mut(r).and_then(|d| slots::class_mut(d, off)) {
         s.set(v);
@@ -128,6 +130,7 @@ const GENDERS: [&str; 3] = [
     tr_noop!("Female Only"),
 ];
 
+/// The fields of the class editor, page by page.
 pub(crate) fn fields() -> Vec<FieldDesc<Class>> {
     let mut f = vec![
         FieldDesc::new(

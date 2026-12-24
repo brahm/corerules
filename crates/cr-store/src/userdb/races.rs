@@ -20,6 +20,7 @@ use super::{
 use crate::pictures::{Kind, joined, split_stored};
 use crate::{Installation, Result};
 
+/// The races database: `Database/Race.dat` and `UserDbas/RaceU.dat`.
 pub struct Races;
 
 /// The folder a new race's portraits are looked for in.
@@ -99,6 +100,7 @@ pub fn set_unlimited(r: &mut Race, row: usize, on: bool) {
     r.unknown_0x84[row] = i32::from(on);
 }
 
+/// Whether the record is a subrace rather than a main race.
 pub fn is_subrace(r: &Race) -> bool {
     r.unknown_0x184 != 0
 }

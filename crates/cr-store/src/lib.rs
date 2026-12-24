@@ -43,6 +43,7 @@ use std::path::{Path, PathBuf};
 
 use cr_formats::character::CharacterIndex;
 
+/// What can go wrong reading or writing an installation.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("{}", not_an_installation(.0))]
@@ -65,6 +66,7 @@ fn not_an_installation(path: &Path) -> String {
     )
 }
 
+/// A result with the crate's [`Error`].
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Where Extract Data from CD… (`cr extract-data`) puts the data package:
@@ -142,11 +144,14 @@ pub const DATA_PACKAGE_SHOWN: &str = r"Documents\Core Rules\data";
 /// Folder where the installer puts Core Rules inside a Wine prefix.
 pub const DEFAULT_WINE_PATH: &str = "drive_c/Program Files/AD&D Core Rules 2.0";
 
+/// A folder with the original program's files: the installation, the
+/// CD, or the data package.
 pub struct Installation {
     root: PathBuf,
 }
 
 impl Installation {
+    /// Opens `root`, which must hold a `Database` folder.
     pub fn open(root: impl Into<PathBuf>) -> Result<Self> {
         let root = root.into();
         if find_entry(&root, "Database").is_none() {
@@ -174,6 +179,7 @@ impl Installation {
         Self::open(prefix.join(DEFAULT_WINE_PATH)).ok()
     }
 
+    /// The folder opened.
     pub fn root(&self) -> &Path {
         &self.root
     }
@@ -213,6 +219,7 @@ impl Installation {
             .try_fold(self.root.clone(), |dir, name| find_entry(&dir, name))
     }
 
+    /// The bytes of the file at `relative`, found without regard to case.
     pub fn read(&self, relative: &str) -> Result<Vec<u8>> {
         let path = match self.path(relative) {
             Some(path) => path,

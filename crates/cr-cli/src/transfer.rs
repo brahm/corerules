@@ -38,6 +38,9 @@ fn pick<'a, T>(
     }
 }
 
+/// `cr export`: `--list` prints what the installation can export, one
+/// `category<TAB>name` per line; otherwise writes the named items (or
+/// everything) into the package FILE, as the DM Toolkit's Export does.
 pub fn cmd_export(install: &Installation, args: &[String]) -> Result<()> {
     let invalid = |m: &str| Error::Invalid(m.into());
     let all = install.exportable()?;
@@ -89,6 +92,8 @@ fn write_package(path: &Path, file: &ExportFile) -> Result<()> {
     cr_store::edit::write_file(path, &bytes)
 }
 
+/// Reads and parses the package at `path` (`.xpx` or `.xpt`), naming the
+/// file in the error when it cannot be read or is not a package.
 pub fn read_package(path: &Path) -> Result<ExportFile> {
     let data = std::fs::read(path).map_err(|source| Error::Io {
         path: path.to_path_buf(),
@@ -100,6 +105,10 @@ pub fn read_package(path: &Path) -> Result<ExportFile> {
     })
 }
 
+/// `cr import`: imports a package file, or the content of a Core Rules
+/// 2.0 installation given as a folder, into the installation; `--list`
+/// only prints what the source holds, and named items limit the import
+/// to them.
 pub fn cmd_import(install: &Installation, args: &[String]) -> Result<()> {
     let invalid = |m: &str| Error::Invalid(m.into());
     let Some(input) = args.first() else {
@@ -173,6 +182,9 @@ pub fn cmd_import(install: &Installation, args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// `cr package`: edits the package FILE in place, or makes it with
+/// `--new`, adding (`--add`) and removing (`--remove`) items by name, as
+/// New Package… and Edit Package… do.
 pub fn cmd_package(install: &Installation, args: &[String]) -> Result<()> {
     let invalid = |m: &str| Error::Invalid(m.into());
     let usage = "usage: cr package INSTALL_DIR FILE [--new] [--add ITEM]... [--remove ITEM]...";

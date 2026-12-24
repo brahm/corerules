@@ -87,6 +87,7 @@ impl Installation {
 }
 
 impl ProficiencyRules {
+    /// The character's nonweapon proficiencies as stored.
     pub fn nonweapon_of(&self, character: &Character) -> CharacterNonweapon {
         let d = &character.data;
         CharacterNonweapon {

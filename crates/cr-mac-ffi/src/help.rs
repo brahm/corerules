@@ -109,6 +109,8 @@ pub struct HelpSession {
 }
 
 impl HelpSession {
+    /// A help session over the installation's help `files`, with no topic
+    /// shown yet.
     pub(crate) fn new(files: Arc<Files>) -> Arc<Self> {
         Arc::new(Self {
             files,
@@ -226,6 +228,8 @@ impl HelpSession {
         state.row = None;
     }
 
+    /// What was searched for; empty when the list beside the topic is not
+    /// a search's.
     pub fn query(&self) -> String {
         self.state().query.clone()
     }

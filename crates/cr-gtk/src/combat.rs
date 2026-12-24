@@ -30,6 +30,8 @@ pub(crate) struct WeaponCombo {
 }
 
 impl WeaponCombo {
+    /// A combo row titled `title`, offering None and `options`, with
+    /// `selected` chosen when it is one of them.
     pub(crate) fn new(
         title: &str,
         subtitle: &str,
@@ -67,6 +69,7 @@ impl WeaponCombo {
         }
     }
 
+    /// The name chosen, or `None` for None.
     pub(crate) fn value(&self) -> Option<String> {
         let i = self.row.selected() as usize;
         (i > 0)
@@ -421,6 +424,10 @@ fn asking_list(
 }
 
 #[derive(Clone)]
+/// The Edit dialog's Combat page: the weapon proficiencies and groups,
+/// the specializations, unarmed combat, the kit's weapons, shields,
+/// armor, fighting styles, traits and disadvantages, with the points
+/// left.
 pub struct CombatEditor {
     pub page: adw::PreferencesPage,
     state: State,
@@ -439,6 +446,8 @@ fn switch_row(title: &str, subtitle: &str, active: bool) -> adw::SwitchRow {
 }
 
 impl CombatEditor {
+    /// Builds the page for `character` under `rules`, with `levels` giving
+    /// the class levels as the editor has them now.
     pub fn new(rules: Rc<CombatRules>, character: &Character, levels: Levels) -> Self {
         let skills_and_powers = character.skills_and_powers();
         let original = Rc::new(rules.combat_of(character));

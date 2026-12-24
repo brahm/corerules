@@ -24,6 +24,7 @@ pub struct Editing {
     pub set: Box<dyn Fn(Bundle)>,
 }
 
+/// The bundle being edited, shared by the rows and the dialogs.
 pub type Edit = Rc<Editing>;
 
 /// A menu entry: its label and what it does.
