@@ -452,14 +452,14 @@ pub fn auto_fill(to: &mut ClassData, from: &ClassData, fill: AutoFill) {
     match fill {
         AutoFill::Levels => {
             to.unknown_0x54[1] = from.unknown_0x54[1];
-            to.experience = from.experience;
+            to.experience.clone_from(&from.experience);
             copy_option(&mut to.unknown_0x27c, &from.unknown_0x27c);
             copy_option(&mut to.unknown_0x3380, &from.unknown_0x3380);
             copy_option(&mut to.unknown_0x356c, &from.unknown_0x356c);
             copy_option(&mut to.unknown_0x3050, &from.unknown_0x3050);
             copy_option(&mut to.unknown_0x31e8, &from.unknown_0x31e8);
-            to.unknown_0x414 = from.unknown_0x414;
-            to.unknown_0x159c = from.unknown_0x159c;
+            to.unknown_0x414.clone_from(&from.unknown_0x414);
+            to.unknown_0x159c.clone_from(&from.unknown_0x159c);
             copy_option(&mut to.unknown_0x27a8, &from.unknown_0x27a8);
             to.free_spells.clone_from(&from.free_spells);
             to.bonus_nwps.clone_from(&from.bonus_nwps);

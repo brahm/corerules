@@ -784,7 +784,7 @@ fn level_row(d: &ClassData, level: usize) -> Vec<i64> {
         at(d.unknown_0x3050.as_ref().map(|a| &a[..])),
         at(d.unknown_0x31e8.as_ref().map(|a| &a[..])),
     ];
-    let saves = d.unknown_0x27a8.map_or([0; 5], |s| s[level]);
+    let saves = d.unknown_0x27a8.as_ref().map_or([0; 5], |s| s[level]);
     row.extend(saves.map(i64::from));
     row
 }
@@ -1010,7 +1010,7 @@ fn levels_page(f: &mut Vec<FieldDesc<Class>>) {
             0,
             25,
             |d: &ClassData, l: usize| {
-                let row = d.unknown_0x356c.map_or([0; 12], |t| t[l]);
+                let row = d.unknown_0x356c.as_ref().map_or([0; 12], |t| t[l]);
                 (0..12)
                     .map(|c| i64::from(row[bonus_index(c)]))
                     .collect::<Vec<i64>>()

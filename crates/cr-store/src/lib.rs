@@ -269,12 +269,10 @@ impl Installation {
 
 fn can_write_in(dir: &Path) -> bool {
     let probe = dir.join(format!(".corerules-write-test-{}", std::process::id()));
-    let made = fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .open(&probe)
-        .is_ok();
+    // One left by a run that was cut short, or a link put there by the
+    // folder's author, which must not be written through.
+    let _ = fs::remove_file(&probe);
+    let made = fs::File::create_new(&probe).is_ok();
     made && fs::remove_file(&probe).is_ok()
 }
 
@@ -336,6 +334,23 @@ mod tests {
         assert_eq!(install.path("./outside.dat"), None);
         assert!(install.read("Database/../outside.dat").is_err());
         assert_eq!(install.read("outside.dat").unwrap(), b"x");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    // S-033, B-011.
+    fn the_write_test_does_not_follow_a_planted_link() {
+        let root = std::env::temp_dir().join(format!("cr-store-probe-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let outside = root.join("outside.txt");
+        fs::write(&outside, b"mine").unwrap();
+        let folder = root.join("Chars");
+        fs::create_dir_all(&folder).unwrap();
+        let probe = format!(".corerules-write-test-{}", std::process::id());
+        std::os::unix::fs::symlink(&outside, folder.join(probe)).unwrap();
+        assert!(can_write_in(&folder));
+        assert_eq!(fs::read(&outside).unwrap(), b"mine");
         fs::remove_dir_all(root).unwrap();
     }
 

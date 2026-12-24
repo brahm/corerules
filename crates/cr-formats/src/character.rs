@@ -391,15 +391,15 @@ record! {
         /// `classes.names`) and spell level 0 to 10 (0 unused), the wizard
         /// spells (member 0x3c8) and the priest spells (member 0x814).
         /// What is written in a spellbook belongs to the spellbook item.
-        unknown_0x3c8: [[(Vec<String>, Vec<String>); 11]; 5],
+        unknown_0x3c8: Box<[[(Vec<String>, Vec<String>); 11]; 5]>,
         unknown_0x1878: Vec<String>,
         /// Thief and bard skills, named as the class abilities that grant
         /// them ("Thief, Pick pockets* (10)"), with the discretionary
         /// points added at each level in `values[level - 1]`, for Core
         /// Rules and Skills & Powers characters alike.
         rogue_skills: RogueSkills,
-        unknown_0xc60: [[u32; 100]; 5],
-        unknown_0x1430: [u32; 100],
+        unknown_0xc60: Box<[[u32; 100]; 5]>,
+        unknown_0x1430: Box<[u32; 100]>,
         /// What each nonweapon proficiency cost (slots, or Skills & Powers
         /// character points), parallel to `nonweapon_proficiencies`.
         nonweapon_costs: Vec<u32>,

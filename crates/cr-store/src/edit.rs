@@ -9,7 +9,8 @@
 //! it as `<file>.bak`, and the new file is written to a temporary name
 //! first so a failed write never leaves half a character behind.
 
-use std::fs;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use cr_formats::character::{Character, CharacterIndex};
@@ -352,12 +353,9 @@ pub(crate) fn character_path(file: &str) -> Result<String> {
 /// Keeps the current contents of `path` as `<path>.bak`, then replaces it
 /// through a temporary file in the same folder.
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
-    let io = |path: &Path| {
-        let path = path.to_path_buf();
-        move |source| Error::Io { path, source }
-    };
-    let backup = with_suffix(path, ".bak");
-    fs::copy(path, &backup).map_err(io(&backup))?;
+    write_through(&with_suffix(path, ".bak"), path, |out| {
+        io::copy(&mut File::open(path)?, out).map(|_| ())
+    })?;
     write_file(path, bytes)
 }
 
@@ -366,14 +364,40 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
 /// the old file as it was instead of a truncated one, and no temporary
 /// file beside it.
 pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
+    write_through(path, path, |out| out.write_all(bytes))
+}
+
+/// Makes `path` from what `fill` writes, with the permissions of `like`
+/// when it is there. The folder may come from someone else, with a
+/// symbolic link in place of a name written here: the temporary file is
+/// always a new one, and the rename takes the place of a link, so nothing
+/// is written through it.
+fn write_through(
+    path: &Path,
+    like: &Path,
+    fill: impl FnOnce(&mut File) -> io::Result<()>,
+) -> Result<()> {
     let io = |path: &Path| {
         let path = path.to_path_buf();
         move |source| Error::Io { path, source }
     };
     let temporary = with_suffix(path, ".tmp");
-    let written = fs::write(&temporary, bytes)
-        .map_err(io(&temporary))
-        .and_then(|()| fs::rename(&temporary, path).map_err(io(path)));
+    // One left by a write that was cut short, or a link: the link goes,
+    // not what it points at.
+    let _ = fs::remove_file(&temporary);
+    let mut out = File::create_new(&temporary).map_err(io(&temporary))?;
+    // Windows gives a new file the permissions of its folder.
+    #[cfg(unix)]
+    if let Ok(kept) = fs::metadata(like) {
+        // A disk without permissions (FAT) refuses them; the file is good.
+        let _ = out.set_permissions(kept.permissions());
+    }
+    #[cfg(not(unix))]
+    let _ = like;
+    let filled = fill(&mut out).map_err(io(&temporary));
+    // Closed first: Windows does not rename an open file.
+    drop(out);
+    let written = filled.and_then(|()| fs::rename(&temporary, path).map_err(io(path)));
     if written.is_err() {
         let _ = fs::remove_file(&temporary);
     }
@@ -419,6 +443,46 @@ mod tests {
             "no temporary file left after a failure"
         );
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Every name a save writes is a link to a file outside the folder,
+    /// as an archive unpacked with its links could bring them.
+    #[cfg(unix)]
+    #[test]
+    // S-033, B-011.
+    fn a_planted_link_is_replaced_and_not_followed() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let base = std::env::temp_dir().join(format!("cr-edit-links-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let dir = base.join("Chars");
+        fs::create_dir_all(&dir).unwrap();
+        let outside = base.join("outside.txt");
+        fs::write(&outside, b"mine").unwrap();
+        let path = dir.join("index.chr");
+        fs::write(&path, b"old").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        for name in ["index.chr.bak", "index.chr.tmp", "index.chr.bak.tmp"] {
+            symlink(&outside, dir.join(name)).unwrap();
+        }
+
+        replace(&path, b"new").unwrap();
+        assert_eq!(fs::read(&outside).unwrap(), b"mine");
+        assert_eq!(fs::read(&path).unwrap(), b"new");
+        assert_eq!(fs::read(dir.join("index.chr.bak")).unwrap(), b"old");
+        for name in ["index.chr", "index.chr.bak"] {
+            let meta = fs::symlink_metadata(dir.join(name)).unwrap();
+            assert!(meta.is_file(), "{name} is still a link");
+            assert_eq!(meta.permissions().mode() & 0o777, 0o600, "{name}");
+        }
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 2, "no temporary file");
+
+        // A new file, at a name that is a link to nothing.
+        let missing = base.join("made.txt");
+        symlink(&missing, dir.join("new.dat")).unwrap();
+        write_file(&dir.join("new.dat"), b"new").unwrap();
+        assert!(!missing.exists());
+        assert_eq!(fs::read(dir.join("new.dat")).unwrap(), b"new");
+        fs::remove_dir_all(base).unwrap();
     }
 
     fn copy_of_fixtures(name: &str) -> PathBuf {

@@ -76,8 +76,8 @@ impl Entered {
     pub fn take(&mut self, character: &Character) {
         let d = &character.data;
         self.experience = d.unknown_0x1618;
-        self.rolls = d.unknown_0xc60;
-        self.psionic = d.unknown_0x1430;
+        self.rolls = *d.unknown_0xc60;
+        self.psionic = *d.unknown_0x1430;
         self.character_points = d.unknown_0x1778[0];
         self.level_limits = d.unknown_0x1dc4;
         self.class_abilities = d
@@ -93,8 +93,8 @@ impl Entered {
     pub fn apply(&self, character: &mut Character) {
         let d = &mut character.data;
         d.unknown_0x1618 = self.experience;
-        d.unknown_0xc60 = self.rolls;
-        d.unknown_0x1430 = self.psionic;
+        *d.unknown_0xc60 = self.rolls;
+        *d.unknown_0x1430 = self.psionic;
         if character.skills_and_powers() {
             character.data.unknown_0x1778[0] = self.character_points;
         }

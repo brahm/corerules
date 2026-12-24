@@ -184,7 +184,7 @@ impl CharacterLists {
             languages: d.languages.clone(),
             wizard_spells: d.spells.clone(),
             priest_spells: d.priest_spells.clone(),
-            memorized: d.unknown_0x3c8.clone(),
+            memorized: (*d.unknown_0x3c8).clone(),
             equipment: std::array::from_fn(|b| {
                 d.inventory[b]
                     .items
@@ -350,8 +350,8 @@ impl CharacterLists {
             }
         }
 
-        if d.unknown_0x3c8 != self.memorized {
-            d.unknown_0x3c8.clone_from(&self.memorized);
+        if *d.unknown_0x3c8 != self.memorized {
+            (*d.unknown_0x3c8).clone_from(&self.memorized);
         }
 
         // Spellbooks first, while positions are as read.

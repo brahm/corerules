@@ -190,12 +190,12 @@ pub fn new_class() -> Class {
     let zeros = vec![0u8; 1 << 16];
     let mut d = ClassData::read_fields(&mut ArchiveReader::new(&zeros), CURRENT_VERSION)
         .expect("zero bytes read as a class");
-    d.unknown_0x3050 = Some([1; 102]);
-    d.unknown_0x31e8 = Some([1; 102]);
-    d.unknown_0x3380 = Some([10; 101]);
+    d.unknown_0x3050 = Some(Box::new([1; 102]));
+    d.unknown_0x31e8 = Some(Box::new([1; 102]));
+    d.unknown_0x3380 = Some(Box::new([10; 101]));
     let mut row = [0; 12];
     row[6..].fill(25);
-    d.unknown_0x356c = Some([row; 101]);
+    d.unknown_0x356c = Some(Box::new([row; 101]));
     d.unknown_0x4a70 = Some(row);
     d.flags_0x3044 = Some([1, 0, 0, 0, 0]);
     d.unknown_0x3000 = Some("Any".into());

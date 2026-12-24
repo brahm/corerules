@@ -35,20 +35,21 @@ const POS_BLOCK: usize = 0x4000;
 /// `TOPICOFFSET` block size.
 const OFFSET_BLOCK: u32 = 0x8000;
 
-/// Where a hotspot leads.
+/// Where a hotspot leads. Its texts are shared, not copied: every run of
+/// the hotspot's text has the link.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Link {
     /// A topic by context hash, in `file` when another help file names it;
     /// a popup shows it in a small window.
     Topic {
         hash: u32,
-        file: Option<String>,
+        file: Option<Arc<str>>,
         popup: bool,
     },
     /// A topic by offset (WinHelp 3.0 hotspots).
     Offset { offset: u32, popup: bool },
     /// A WinHelp macro.
-    Macro(String),
+    Macro(Arc<str>),
 }
 
 /// What a hotspot's macro does, for the macros help files use as links.
@@ -216,6 +217,15 @@ pub struct HelpFile {
 /// topic's text or one paragraph, far below this; a declared size past
 /// it is corrupt or hostile and must not drive an allocation.
 const MAX_EXPANDED: usize = 1 << 24;
+
+/// The most text the records of a file may hold together, for each byte
+/// of its topics: records are found by position and may share bytes.
+/// The bound leaves ample room for what phrase compression saves.
+const MAX_GROWTH: usize = 16;
+
+/// The most tab stops a paragraph keeps, as in the book reader: the list
+/// is cloned into every paragraph, so it must stay small.
+const MAX_TABS: usize = 64;
 
 struct Reader<'a> {
     data: &'a [u8],
@@ -560,6 +570,10 @@ impl<'a> Parser<'a> {
             r.u16()?;
             r.u32()?;
             let offsets = (0..=n).map(|_| r.u16()).collect::<Result<Vec<_>>>()?;
+            // Offsets that go back would copy the same text many times.
+            if !offsets.is_sorted() {
+                return Err(Error::Malformed("WinHelp phrases out of order".into()));
+            }
             let text = lz77(&file[r.at..]);
             let base = 2 * (n + 1) + 4;
             let list = offsets
@@ -667,10 +681,12 @@ fn paragraph_format(r: &mut Reader, table: bool) -> Result<Option<(Paragraph, u1
             } else {
                 TabKind::Left
             };
-            p.tabs.push(TabStop {
-                pos: (stop & 0x3FFF) as i32 * 10,
-                kind,
-            });
+            if p.tabs.len() < MAX_TABS {
+                p.tabs.push(TabStop {
+                    pos: (stop & 0x3FFF) as i32 * 10,
+                    kind,
+                });
+            }
         }
     }
     p.align = if bits & 0x400 != 0 {
@@ -771,7 +787,7 @@ impl Builder<'_> {
                     let n = usize::from(r.u16()?);
                     let macro_text = r.bytes(n)?;
                     let end = macro_text.iter().position(|&b| b == 0).unwrap_or(n);
-                    self.link = Some(Link::Macro(ansi(&macro_text[..end])));
+                    self.link = Some(Link::Macro(ansi(&macro_text[..end]).into()));
                 }
                 c @ (0xE0 | 0xE1) => {
                     self.link = Some(Link::Offset {
@@ -796,7 +812,7 @@ impl Builder<'_> {
                         b.u8()?;
                     }
                     let file = if kind == 4 || kind == 6 {
-                        Some(b.cstring()?).filter(|f| !f.is_empty())
+                        Some(b.cstring()?.into()).filter(|f: &Arc<str>| !f.is_empty())
                     } else {
                         None
                     };
@@ -992,6 +1008,7 @@ impl Parser<'_> {
         // Records chain through `next`; a chain that comes back to a record
         // it visited would repeat it until the buffer bound.
         let mut visited = HashSet::new();
+        let mut left = MAX_EXPANDED.max(buffer.len().saturating_mul(MAX_GROWTH));
         while let Some(at) = position(pos) {
             if at + 21 > buffer.len() || !visited.insert(pos) {
                 break;
@@ -1006,6 +1023,9 @@ impl Parser<'_> {
             let end = (at + size).min(buffer.len());
             let data1 = buffer.get(at + 21..at + size1).unwrap_or_default();
             let data2 = phrases.expand(buffer.get(at + size1..end).unwrap_or_default(), size2);
+            left = left
+                .checked_sub(data1.len() + data2.len())
+                .ok_or_else(|| Error::Malformed("WinHelp topics share their text".into()))?;
             let b = pos / POS_BLOCK as u32;
             if b != block {
                 (block, chars) = (b, 0);
@@ -1152,6 +1172,28 @@ mod tests {
     }
 
     #[test]
+    fn phrases_that_overlap_are_refused() {
+        // Two phrases of the same bytes: 0 to 4, back, and 0 to 4 again.
+        let base = 2 * 4 + 4u16;
+        let mut file = 3u16.to_le_bytes().to_vec();
+        file.extend_from_slice(&[0; 6]);
+        for offset in [base, base + 4, base, base + 4] {
+            file.extend_from_slice(&offset.to_le_bytes());
+        }
+        file.extend_from_slice(b"\0text");
+        let mut data = Vec::new();
+        let mut files = HashMap::new();
+        internal_file(&mut data, &mut files, "|Phrases", &file);
+        let parser = Parser {
+            data: &data,
+            files,
+            minor: 21,
+            flags: 0,
+        };
+        assert!(matches!(parser.phrases(), Err(Error::Malformed(_))));
+    }
+
+    #[test]
     fn a_hall_phrase_count_is_bounded_by_the_image() {
         let mut data = Vec::new();
         let mut files = HashMap::new();
@@ -1178,28 +1220,29 @@ mod tests {
 
     #[test]
     fn a_cycle_of_topic_records_is_walked_once() {
-        // An uncompressed |TOPIC of one block: record A at position 12
-        // points to record B, which points back to A.
-        let mut block = vec![0u8; 12];
+        // Record A at position 12 points to record B, which points back.
         let record = |next: u32, title: &[u8]| {
-            let mut r = Vec::new();
             let size1 = 21 + 20u32;
-            let size = size1 + title.len() as u32;
-            r.extend_from_slice(&size.to_le_bytes());
-            r.extend_from_slice(&(title.len() as u32).to_le_bytes());
-            r.extend_from_slice(&[0; 4]);
-            r.extend_from_slice(&next.to_le_bytes());
-            r.extend_from_slice(&size1.to_le_bytes());
-            r.push(2);
+            let size2 = title.len() as u32;
+            let mut r = record_header(size1 + size2, size2, next, size1, 2);
             r.extend_from_slice(&[0; 20]);
             r.extend_from_slice(title);
             r
         };
-        let a = record(12 + 43, b"A\0");
-        assert_eq!(a.len(), 43);
-        block.extend(a);
-        block.extend(record(12, b"B\0"));
-        block.resize(4096, 0);
+        let mut records = record(12 + 43, b"A\0");
+        assert_eq!(records.len(), 43);
+        records.extend(record(12, b"B\0"));
+        let topics = topics_of(&records, &Phrases::None).unwrap();
+        let titles: Vec<_> = topics.iter().map(|t| t.title.as_str()).collect();
+        assert_eq!(titles, ["A", "B"]);
+    }
+
+    /// The topics of an uncompressed `|TOPIC` made of `records`, the first
+    /// at position 12.
+    fn topics_of(records: &[u8], phrases: &Phrases) -> Result<Vec<Topic>> {
+        let mut block = vec![0u8; 12];
+        block.extend_from_slice(records);
+        block.resize(4096.max(block.len()), 0);
         let mut data = Vec::new();
         let mut files = HashMap::new();
         internal_file(&mut data, &mut files, "|TOPIC", &block);
@@ -1209,9 +1252,64 @@ mod tests {
             minor: 21,
             flags: 0,
         };
-        let topics = parser.topics(&[], &Phrases::None).unwrap();
-        let titles: Vec<_> = topics.iter().map(|t| t.title.as_str()).collect();
-        assert_eq!(titles, ["A", "B"]);
+        parser.topics(&[], phrases)
+    }
+
+    /// The header of a topic record, `next` the position of the one after.
+    fn record_header(size: u32, size2: u32, next: u32, size1: u32, kind: u8) -> Vec<u8> {
+        let mut r = Vec::new();
+        r.extend_from_slice(&size.to_le_bytes());
+        r.extend_from_slice(&size2.to_le_bytes());
+        r.extend_from_slice(&[0; 4]);
+        r.extend_from_slice(&next.to_le_bytes());
+        r.extend_from_slice(&size1.to_le_bytes());
+        r.push(kind);
+        r
+    }
+
+    #[test]
+    // S-031, B-012: the bound on one record let many share their bytes.
+    fn records_that_share_bytes_do_not_multiply_the_text() {
+        // Headers of 41 bytes, all pointing at the phrase references
+        // after the last of them, each expanding to MAX_EXPANDED.
+        let headers = 8u32;
+        let mut records = Vec::new();
+        for i in 0..headers {
+            let size1 = (headers - i) * 41;
+            let next = if i + 1 < headers {
+                12 + (i + 1) * 41
+            } else {
+                0
+            };
+            let size2 = MAX_EXPANDED as u32;
+            records.extend(record_header(size1 + 512, size2, next, size1, 2));
+            records.extend_from_slice(&[0; 20]);
+        }
+        records.extend([1u8, 0].repeat(256));
+        let phrases = Phrases::Old(vec![vec![b'a'; 65_527]]);
+        let read = topics_of(&records, &phrases);
+        assert!(matches!(read, Err(Error::Malformed(_))), "{read:.80?}");
+    }
+
+    #[test]
+    // S-032, B-012: the cap of the book reader, missing here.
+    fn tab_stops_and_links_are_not_multiplied_by_the_paragraphs() {
+        let mut data1 = vec![0x80, 0x00, 0x00]; // two sizes, unused here
+        data1.extend_from_slice(&[0; 4]);
+        data1.extend_from_slice(&0x200u16.to_le_bytes()); // has tab stops
+        data1.extend_from_slice(&(0x8000u16 | (1000 << 1) | 1).to_le_bytes());
+        data1.extend([0x02].repeat(1000));
+        data1.extend([0x82].repeat(64));
+        data1.push(0xFF);
+        let size1 = 21 + data1.len() as u32;
+        let mut records = record_header(41, 0, 12 + 41, 41, 2);
+        records.extend_from_slice(&[0; 20]);
+        records.extend(record_header(size1, 0, 0, size1, 0x20));
+        records.extend(data1);
+        let topics = topics_of(&records, &Phrases::None).unwrap();
+        let tabs: Vec<_> = topics[0].paragraphs.iter().map(|p| p.tabs.len()).collect();
+        assert!(tabs.len() >= 64, "{tabs:?}");
+        assert!(tabs.iter().all(|&n| n == MAX_TABS), "{tabs:?}");
     }
 
     #[test]

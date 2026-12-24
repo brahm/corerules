@@ -809,7 +809,7 @@ pub(crate) fn replace_or_create(
     let folder = install
         .path("UserDbas")
         .ok_or_else(|| Error::Invalid(tr("the installation has no UserDbas folder").into()))?;
-    crate::create::write_new(&folder.join(file), bytes)
+    crate::edit::write_file(&folder.join(file), bytes)
 }
 
 /// Reads an `EncountU.dat` (a `CObList` of `CEncounterOb`).

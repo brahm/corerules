@@ -49,8 +49,8 @@ use cr_formats::export::ExportFile;
 use cr_formats::parts::{PART_TYPE_COUNT, PART_TYPES, PartVersion, PartsFile};
 use cr_formats::spells::SpellsFile;
 
-use crate::create::{new_file_name, write_new};
-use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace};
+use crate::create::new_file_name;
+use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace, write_file};
 use crate::encounter::{flavor_of, replace_or_create};
 use crate::exe::Image;
 use crate::userdb::Flavor;
@@ -1050,11 +1050,11 @@ impl Installation {
         let index_bytes = index.to_bytes().map_err(format("Chars/index.chr"))?;
         CharacterIndex::parse(&index_bytes).map_err(format("Chars/index.chr"))?;
         for (file, bytes) in &files {
-            write_new(&chars.join(file), bytes)?;
+            write_file(&chars.join(file), bytes)?;
         }
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, &index_bytes)?,
-            None => write_new(&chars.join("index.chr"), &index_bytes)?,
+            None => write_file(&chars.join("index.chr"), &index_bytes)?,
         }
         Ok(written)
     }

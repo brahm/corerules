@@ -55,7 +55,7 @@ use cr_formats::parts::{Part, PartsFile};
 use cr_formats::spells::SpellsFile;
 
 use crate::dual::ClassRules;
-use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace, with_suffix};
+use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace, write_file};
 use crate::groups::WeaponGroups;
 use crate::lists::{CARRIED, CharacterLists, Item, PartTable, carried_weight};
 use crate::npc::data::Kit;
@@ -1243,10 +1243,10 @@ impl Installation {
         let index_bytes = index.to_bytes().map_err(format("Chars/index.chr"))?;
         CharacterIndex::parse(&index_bytes).map_err(format("Chars/index.chr"))?;
 
-        write_new(&chars.join(&file), &bytes)?;
+        write_file(&chars.join(&file), &bytes)?;
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, &index_bytes)?,
-            None => write_new(&chars.join("index.chr"), &index_bytes)?,
+            None => write_file(&chars.join("index.chr"), &index_bytes)?,
         }
         Ok(file)
     }
@@ -1313,19 +1313,6 @@ pub(crate) fn new_file_name(chars: &Path, index: &CharacterIndex) -> String {
         }
         n = if n >= 99_999_999 { 10_000_000 } else { n + 1 };
     }
-}
-
-/// Writes a file that does not exist yet, through a temporary name.
-pub(crate) fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
-    let temporary = with_suffix(path, ".tmp");
-    fs::write(&temporary, bytes).map_err(|source| Error::Io {
-        path: temporary.clone(),
-        source,
-    })?;
-    fs::rename(&temporary, path).map_err(|source| Error::Io {
-        path: path.to_path_buf(),
-        source,
-    })
 }
 
 /// Languages a character knows for Intelligence (Player's Handbook,

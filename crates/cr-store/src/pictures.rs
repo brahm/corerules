@@ -124,6 +124,9 @@ pub fn joined(folder: &str, file: &str) -> String {
     }
 }
 
+/// The largest picture file read, as Import Add-ons takes them.
+const MOST_PICTURE_BYTES: u64 = 64 << 20;
+
 /// Finds pictures in an installation without regard to case, listing
 /// each folder once.
 pub struct Finder {
@@ -142,8 +145,14 @@ impl Finder {
         }
     }
 
-    /// The file for a path [`relative`] made, when it is there.
+    /// The file for a path [`relative`] made, when it is there. The path
+    /// comes from a record: one that leaves the installation finds
+    /// nothing, nor does a name that is no picture's: a device, or a file
+    /// past [`MOST_PICTURE_BYTES`], would not end when read.
     pub fn find(&mut self, relative: &str) -> Option<PathBuf> {
+        if !crate::stays_inside(relative) {
+            return None;
+        }
         let (folder, file) = relative.rsplit_once('/').unwrap_or(("", relative));
         let root = &self.root;
         self.folders
@@ -163,6 +172,7 @@ impl Finder {
             })
             .as_ref()?
             .get(&file.to_lowercase())
+            .filter(|p| fs::metadata(p).is_ok_and(|m| m.is_file() && m.len() <= MOST_PICTURE_BYTES))
             .cloned()
     }
 
@@ -641,7 +651,7 @@ impl Installation {
             })
             .unwrap();
         let path = folder.join(&file);
-        crate::create::write_new(&path, &bitmap)?;
+        crate::edit::write_file(&path, &bitmap)?;
         Ok(path)
     }
 
@@ -894,6 +904,30 @@ mod tests {
         assert_eq!(finder.picture("6.bmp", Kind::Monster), None);
         assert_eq!(finder.picture("x.bmp", Kind::Portrait), None);
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    // S-037, B-013.
+    fn a_stored_path_does_not_leave_the_installation() {
+        let base = std::env::temp_dir().join(format!("cr-pictures-out-{}", std::process::id()));
+        let root = base.join("data");
+        fs::create_dir_all(root.join("Bitmaps/Monsters")).unwrap();
+        fs::write(base.join("outside.bmp"), b"BM").unwrap();
+        let mut finder = Finder::new(&root);
+        for stored in ["..\\outside.bmp", "Bitmaps\\..\\..\\outside.bmp"] {
+            assert_eq!(finder.picture(stored, Kind::Monster), None, "{stored}");
+        }
+        // A sparse file past the bound, and a device behind a link.
+        let monsters = root.join("Bitmaps/Monsters");
+        fs::File::create(monsters.join("big.bmp"))
+            .and_then(|f| f.set_len(MOST_PICTURE_BYTES + 1))
+            .unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("/dev/zero", monsters.join("zero.bmp")).unwrap();
+        for stored in ["big.bmp", "zero.bmp"] {
+            assert_eq!(finder.picture(stored, Kind::Monster), None, "{stored}");
+        }
+        fs::remove_dir_all(base).unwrap();
     }
 
     #[test]

@@ -55,9 +55,11 @@ pub struct ArchiveReader<'a> {
 /// in a backpack is the deepest the original program makes, and no file
 /// of the original or of the test corpus nests past 6; a file that nests
 /// deeper than this is corrupt or hostile, and reading it recursively
-/// would exhaust the stack. A debug build needs about 32 KiB of stack
-/// per level, so 16 levels fit the 1 MiB main thread of Windows with
-/// room; 64 did not.
+/// would exhaust the stack. The largest records that nest in themselves
+/// (a class, a part, a character inside an encounter) take up to 14 KiB
+/// of stack per level in a release build, so 16 levels fit the 512 KiB
+/// of the worker threads of macOS; a debug build takes 60 KiB. A record
+/// with a large array keeps it in a `Box` for this reason.
 pub const MAX_OBJECT_DEPTH: u32 = 16;
 
 impl<'a> ArchiveReader<'a> {

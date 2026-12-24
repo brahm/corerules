@@ -30,8 +30,8 @@ use std::path::PathBuf;
 
 use cr_formats::character::{CharacterEntry, CharacterIndex};
 
-use crate::create::{new_file_name, write_new};
-use crate::edit::{replace, with_suffix};
+use crate::create::new_file_name;
+use crate::edit::{replace, with_suffix, write_file};
 use crate::export::expansion_entry;
 use crate::userdb::parts::{KITS, all_names};
 use crate::{Error, Installation, Result};
@@ -156,7 +156,7 @@ impl Installation {
             .push(expansion_entry(&character, &new, &kits, Some(&levels)));
         let index_bytes = index.to_bytes().map_err(format("Chars/index.chr"))?;
         CharacterIndex::parse(&index_bytes).map_err(format("Chars/index.chr"))?;
-        write_new(&chars.join(&new), &bytes)?;
+        write_file(&chars.join(&new), &bytes)?;
         self.write_index(&index_bytes)?;
         let old = chars.join(file);
         fs::remove_file(&old).map_err(|source| Error::Io { path: old, source })?;
@@ -306,7 +306,7 @@ impl Installation {
         let index_bytes = self.index_bytes(&index)?;
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, &index_bytes)?,
-            None => write_new(&chars.join("index.chr"), &index_bytes)?,
+            None => write_file(&chars.join("index.chr"), &index_bytes)?,
         }
         Ok(Rebuilt {
             characters: index.entries.len(),
@@ -334,7 +334,7 @@ impl Installation {
     pub(crate) fn write_index(&self, bytes: &[u8]) -> Result<()> {
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, bytes),
-            None => write_new(&self.chars_folder()?.join("index.chr"), bytes),
+            None => write_file(&self.chars_folder()?.join("index.chr"), bytes),
         }
     }
 }

@@ -50,8 +50,8 @@ use cr_formats::character::{
 
 use cr_i18n::{tr, tr_noop};
 
-use crate::create::{INDEX_SCHEMA, new_file_name, write_new};
-use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace};
+use crate::create::{INDEX_SCHEMA, new_file_name};
+use crate::edit::{CLASS_LINE, LEVEL_LINE, PLAYER_LINE, replace, write_file};
 use crate::encounter::flavor_of;
 use crate::lists::PartTable;
 pub use crate::treasure::{Flavor, Rand};
@@ -415,10 +415,10 @@ impl Installation {
         index.entries.push(npc_entry(npc, party, &file));
         let index_bytes = index.to_bytes().map_err(format("Chars/index.chr"))?;
         CharacterIndex::parse(&index_bytes).map_err(format("Chars/index.chr"))?;
-        write_new(&chars.join(&file), &bytes)?;
+        write_file(&chars.join(&file), &bytes)?;
         match self.path("Chars/index.chr") {
             Some(path) => replace(&path, &index_bytes)?,
-            None => write_new(&chars.join("index.chr"), &index_bytes)?,
+            None => write_file(&chars.join("index.chr"), &index_bytes)?,
         }
         Ok(file)
     }
@@ -460,7 +460,7 @@ impl Installation {
         let old = self
             .path(&format!("Chars/{file}"))
             .ok_or_else(|| Error::Invalid(tr!("{file} not found", file)))?;
-        write_new(&chars.join(&new), &bytes)?;
+        write_file(&chars.join(&new), &bytes)?;
         self.write_index(&index_bytes)?;
         fs::remove_file(&old).map_err(|source| Error::Io { path: old, source })?;
         Ok(new)
