@@ -83,7 +83,8 @@ def changes(ref, after=None):
         if not record.strip():
             continue
         sha, date, refs, title, body = record.lstrip('\n').split(SEP, 4)
-        tags = [r.removeprefix('tag: ') for r in refs.split(', ') if r.startswith('tag: ')]
+        # The tag of the add-ons moves with them: only a version is a release.
+        tags = [r.removeprefix('tag: ') for r in refs.split(', ') if r.startswith('tag: v')]
         merged = re.match(r'Merge pull request #(\d+) from ', title)
         if merged:                      # a merge commit: the title is the first line of its body
             first, _, body = body.strip().partition('\n')

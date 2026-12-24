@@ -371,7 +371,7 @@ pub fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
 /// when it is there. The folder may come from someone else, with a
 /// symbolic link in place of a file written here: the temporary file is
 /// always a new one, and the rename takes the place of a link, so nothing
-/// is written through it. A link in place of the folder is followed.
+/// is written through it. A link in place of the folder is followed (D-060).
 fn write_through(
     path: &Path,
     like: &Path,
@@ -482,6 +482,27 @@ mod tests {
         write_file(&dir.join("new.dat"), b"new").unwrap();
         assert!(!missing.exists());
         assert_eq!(fs::read(dir.join("new.dat")).unwrap(), b"new");
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    /// A user may keep a folder of the installation elsewhere, such as a
+    /// synced one, and link it: saves go there and the link stays.
+    #[cfg(unix)]
+    #[test]
+    // D-060.
+    fn a_link_in_place_of_the_folder_is_followed() {
+        let base = std::env::temp_dir().join(format!("cr-edit-folder-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let synced = base.join("synced");
+        fs::create_dir_all(&synced).unwrap();
+        fs::write(synced.join("index.chr"), b"old").unwrap();
+        let chars = base.join("Chars");
+        std::os::unix::fs::symlink(&synced, &chars).unwrap();
+
+        replace(&chars.join("index.chr"), b"new").unwrap();
+        assert_eq!(fs::read(synced.join("index.chr")).unwrap(), b"new");
+        assert_eq!(fs::read(synced.join("index.chr.bak")).unwrap(), b"old");
+        assert!(fs::symlink_metadata(&chars).unwrap().is_symlink());
         fs::remove_dir_all(base).unwrap();
     }
 
