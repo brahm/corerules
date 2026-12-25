@@ -47,6 +47,52 @@ kit 2.0.
 
 ### 2026-12-24
 
+#### Release 1.2.1: the fixes of the audits, on Linux, Windows 11 and macOS (#153) (v1.2.1)
+
+_Requested by **Brahm** · [project thread](https://claude.ai/code/project/chan_01URWbQAptjwtgLsyXiAiWtn?thread=cmsg_01URWbQAptjwtgLsyXiAiWtn4h8ZLnCWKZ8UaEijWA6w6Q)_
+
+##### What this changes
+
+Core Rules 1.2.1, a maintenance release with the fixes of the audits of 2026-12-23 and 2026-12-24 (#145 to #152), is ready to be tagged. The version is 1.2.1 in Cargo, the lock file and the PKGBUILD; the release notes, the metainfo and the rpm changelog say what the release holds; the README and the landing page link the 1.2.1 files and tell what changed; the roadmap, the project log and HISTORY.md record it. No line of code changes.
+
+The README also lists the three differences from the original that the audits brought and that it did not have yet: a file that asks for too much is refused or cut short (D-058, D-059), the HTML export of the sheet escapes its cells and the portrait's path (D-059), and every file is saved through a new file.
+
+After the merge, the tag `v1.2.1` on `main` runs `release.yml`, which builds the Linux packages, the MSIX and the `.dmg`, tests each on clean systems and publishes the GitHub release; `pages.yml` then republishes the site with the new Flatpak. The MSIX still goes to the Microsoft Store by hand.
+
+##### Inventory rows and decisions
+
+- PL-020 (Maintenance, P6), new in this change, with its line in the scope ledger. Follows D-053 (development stays paused: this is maintenance), D-028 and D-040 (the three systems together), D-048 (the site is deployed by `pages.yml` alone).
+
+##### Decisions assumed
+
+- D-061 (assumed): the fixes ship as 1.2.1, the third number, because nothing new was added and no file format changed. 1.3.0 would promise a feature the version does not have.
+
+##### How it was tested
+
+- `cargo test -p cr-app --lib about` passes: the newest release of the metainfo is the version of Cargo, and its notes are one HTML paragraph. `cargo test -p cr-i18n --test catalogs metainfo` passes.
+- `cargo metadata --locked` accepts the lock file with the new versions.
+- `scripts/check-prose.py`, `check-docs.py`, `check-backlog.py`, `dashboard.py --check`, `security.py check`, `brain.py check` and `check-evidence.py` pass. The README carries a whole-file prose exception (B-018, below).
+- The local review is recorded (14 of 14 files, 2 low findings: one deferred, one dismissed).
+- Not run here: the full `scripts/check-all.sh` (no code changed; clippy and the tests of the workspace were not rerun), `reuse lint`, and `site/build.py`, which fetches the art from Wikimedia and this host cannot reach it. The CI runs all three. The packages themselves are built by `release.yml` on the tag.
+
+##### Risk of merging
+
+The merge is a two-way door: a revert takes the version back. The tag and the release that follow are not: a published release and its Flatpak in the website's repository stay. Nothing in the app changes with this pull request, so a wrong line in the notes or the README is fixed by another pull request.
+
+##### Left undone
+
+- B-018 (P6): shorten the README's long sentences. 83 of its 222 sentences pass 25 words (37%, the limit is 30%), almost all of them the feature lists written before `docs/writing-style.md`; the failure predates this change, which only touches the version, the downloads and the differences. Until then a prose exception on the README's first line covers the file.
+- The tag `v1.2.1`, the upload of the MSIX to the Microsoft Store and the record of the release in HISTORY.md (`scripts/records.py` after the tag) come after the merge.
+
+##### Records updated
+
+- [x] Inventory rows and `docs/dashboard/phases.tsv` (no phase changed)
+- [x] `docs/backlog/deferred.tsv` (and `scripts/check-backlog.py` passes)
+- [x] The title, one change in plain words: it becomes the line of `HISTORY.md`
+- [x] This description: it becomes the entry of the project log (`scripts/records.py`)
+- [x] `docs/decisions.md` (D-061, assumed)
+- [ ] `docs/lessons.md`: nothing to correct
+
 #### Keep following a linked folder when saving (#152)
 
 _Requested by **Brahm** · [project
